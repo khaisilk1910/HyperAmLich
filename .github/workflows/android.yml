@@ -1,0 +1,86 @@
+name: Hyper Lich Am Android 17 + Rust CI
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Rust stable + Android ABI targets
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android
+      - name: Android SDK command-line tools
+        uses: android-actions/setup-android@v4
+        with:
+          # The discontinued SDK package 'tools' must not be requested.
+          packages: 'platform-tools'
+          log-accepted-android-sdk-licenses: 'false'
+      - name: Install Android 17.0 platform + NDK
+        run: |
+          # Android 17.0 is published as android-37.0, NOT android-37.
+          # Preview/beta channel includes stable and prerelease packages.
+          sdkmanager --channel=3 --install \
+            'platforms;android-37.0' \
+            'build-tools;36.0.0' \
+            'ndk;28.2.13676358' \
+            'cmake;3.22.1'
+          test -f "$ANDROID_HOME/platforms/android-37.0/android.jar" || {
+            echo '::error::Android 17.0 SDK platform missing after installation'; exit 1;
+          }
+          test -d "$ANDROID_HOME/ndk/28.2.13676358/toolchains/llvm" || {
+            echo '::error::Android NDK r28c missing after installation'; exit 1;
+          }
+      # Fail fast on Java checked-exception errors before cross-compiling Rust for 3 ABIs.
+      - name: Compile Android Java (catch widget errors early)
+        run: |
+          cd android
+          sh ./gradlew :app:compileDebugJavaWithJavac --no-daemon
+      - name: Install cargo-ndk
+        run: cargo install cargo-ndk --locked
+      - name: UI smoke test
+        run: node scripts/ui-smoke.cjs
+      - name: Rust/Android bridge contracts
+        run: python3 scripts/verify-native-bridge.py
+      - name: Android runtime startup contracts
+        run: python3 scripts/check-startup-contracts.py
+      - name: Ten native widget contracts
+        run: python3 scripts/check-widget-contracts.py
+      - name: Ten independent Xiaomi widget-picker entries
+        run: python3 scripts/check-widget-picker.py
+      - name: v0.5.0 features and notification contracts
+        run: python3 scripts/check-v050-features.py
+      - name: Calendar and native widget visual alignment contracts
+        run: python3 scripts/check-v052-calendar-widget.py
+      - name: Eight lunar-first widget layouts and icon assets
+        run: python3 scripts/check-v053-lunar-widgets.py
+      - name: Rust calendar and event engine tests
+        run: cargo test --manifest-path rust-core/Cargo.toml
+      - name: Validate build entrypoints
+        run: |
+          bash -n scripts/build-android.sh
+          bash -n scripts/test-build-android-entrypoint.sh
+          sh -n android/gradlew
+          bash scripts/test-build-android-entrypoint.sh
+      - name: Assemble debug APK
+        run: |
+          export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/28.2.13676358"
+          bash scripts/build-android.sh debug
+      - name: Verify APK contains Rust and JNI binaries
+        run: python3 scripts/check-apk-contents.py android/app/build/outputs/apk/debug/app-debug.apk
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: HyperLichAm-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error

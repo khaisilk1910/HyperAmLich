@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Hyper Lịch Âm</string>
+    <string name="widget_description">10 kiểu widget âm dương, Can Chi và thời tiết</string>
+    <string name="widget_name_hero">Hyper Lịch Âm - Ngày âm tinh hoa</string>
+    <string name="widget_description_hero">Ngày âm chủ đạo, ngày dương và Can Chi</string>
+    <string name="widget_name_month">Hyper Lịch Âm - Lịch tháng</string>
+    <string name="widget_description_month">42 ô lịch, xem ngày âm và chuyển tháng năm</string>
+    <string name="widget_name_agenda">Hyper Lịch Âm - Sự kiện âm lịch</string>
+    <string name="widget_description_agenda">Ngày âm lớn, sự kiện sắp tới và Can Chi</string>
+    <string name="widget_name_lunar">Hyper Lịch Âm - Trăng và ngày âm</string>
+    <string name="widget_description_lunar">Ngày âm lớn với Can Chi</string>
+    <string name="widget_name_minimal">Hyper Lịch Âm - Chữ tinh giản</string>
+    <string name="widget_description_minimal">Số ngày âm cỡ lớn, tối giản</string>
+    <string name="widget_name_weather">Hyper Lịch Âm - Thời tiết &amp; ngày âm</string>
+    <string name="widget_description_weather">Thời tiết theo thành phố cùng lịch Việt</string>
+    <string name="widget_name_classic">Hyper Lịch Âm - Lịch Việt cổ điển</string>
+    <string name="widget_description_classic">Lịch âm Việt Nam theo phong cách truyền thống</string>
+    <string name="widget_name_neon">Hyper Lịch Âm - Dạ quang âm lịch</string>
+    <string name="widget_description_neon">Ngày âm dạ quang, Can Chi và ngày dương</string>
+    <string name="widget_name_week">Hyper Lịch Âm - Lịch tuần</string>
+    <string name="widget_description_week">Bảy ngày âm dương, ngày đặc biệt</string>
+    <string name="widget_name_month_pro">Hyper Lịch Âm - Vạn niên chi tiết</string>
+    <string name="widget_description_month_pro">Ngày âm lớn, Can Chi và lịch vạn niên chi tiết</string>
+</resources>

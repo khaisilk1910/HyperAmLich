@@ -1,0 +1,15 @@
+# Build output
+**/build/
+**/target/
+**/.gradle/
+**/.cxx/
+**/jniLibs/
+*.apk
+*.aab
+*.jks
+*.keystore
+local.properties
+.DS_Store
+.idea/
+*.iml
+node_modules/

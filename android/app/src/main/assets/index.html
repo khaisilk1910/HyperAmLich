@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0b211e">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Hyper Lịch Âm</title>
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="luxe-ui.css">
+</head>
+<body>
+<svg class="sprites" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18M8 15h3M8 18h6"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 15.3A8 8 0 0 1 8.7 4a8.2 8.2 0 1 0 11.3 11.3Z"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></symbol>
+<symbol id="i-sparkles" viewBox="0 0 24 24"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3ZM19 16l.9 2.1L22 19l-2.1.9L19 22l-.9-2.1L16 19l2.1-.9L19 16ZM4 3l.7 1.3L6 5l-1.3.7L4 7l-.7-1.3L2 5l1.3-.7L4 3Z"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+<symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+<symbol id="i-gift" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M2 8h20M12 8C3 7 6 1 10 4l2 4Zm0 0c9-1 6-7 2-4l-2 4Z"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+<symbol id="i-cloud" viewBox="0 0 24 24"><path d="M3 17a4 4 0 0 1 4-4 6 6 0 0 1 11.5-1.5A3.8 3.8 0 0 1 18 19H7a4 4 0 0 1-4-2Z"/></symbol>
+<symbol id="i-cloud-sun" viewBox="0 0 24 24"><circle cx="8" cy="7" r="3"/><path d="M8 1v2M3.5 2.5l1.5 1.5M1 7h3M15 4l-1.7 1.2M20 18a4.2 4.2 0 0 0-3.8-6 6 6 0 0 0-11.6 2.4A4 4 0 0 0 8 21h10a4 4 0 0 0 2-3Z"/></symbol>
+<symbol id="i-cloud-rain" viewBox="0 0 24 24"><path d="M3 15a4 4 0 0 1 4-4 6 6 0 0 1 11.5-1.5A4 4 0 0 1 18 17H7a4 4 0 0 1-4-2Z M9 19l-1 3M15 19l-1 3"/></symbol>
+<symbol id="i-cloud-lightning" viewBox="0 0 24 24"><path d="M3 14a4 4 0 0 1 4-4 6 6 0 0 1 11.5-1.5A4 4 0 0 1 18 16H7a4 4 0 0 1-4-2Z M12 16l-3 5h4l-1 3 6-7h-4l1-1"/></symbol>
+<symbol id="i-fog" viewBox="0 0 24 24"><path d="M3 12a4 4 0 0 1 4-4 6 6 0 0 1 11.5-1.5A4 4 0 0 1 18 14H7a4 4 0 0 1-4-2Z M3 18h18M6 22h12"/></symbol>
+<symbol id="i-snow" viewBox="0 0 24 24"><path d="M3 12a4 4 0 0 1 4-4 6 6 0 0 1 11.5-1.5A4 4 0 0 1 18 14H7a4 4 0 0 1-4-2Z M9 17v6M6 20h6M17 17v6M14 20h6"/></symbol>
+<symbol id="i-settings" viewBox="0 0 24 24"><path d="M10 2h4l.6 2.3L17 5l2-1 2.5 3.5-1.5 1.7.3 2.8 2 1.6-1.2 3.8-2.5.1-1.6 2-1 2.2h-4l-.6-2.3-2.3-.7-2 1-2.5-3.5L5.1 15l-.3-2.7-2-1.5L4 7l2.5-.1L8 4.7 10 2Z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="m12 22 7-4V6l-7-4-7 4v12l7 4Z"/><path d="m9 12 2 2 4-4"/></symbol>
+<symbol id="i-widget" viewBox="0 0 24 24"><rect x="2" y="2" width="9" height="9" rx="2"/><rect x="13" y="2" width="9" height="9" rx="2"/><rect x="2" y="13" width="9" height="9" rx="2"/><rect x="13" y="13" width="9" height="9" rx="2"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 17v4h16v-4"/></symbol>
+<symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4m0 0L7 9m5-5 5 5M4 16v5h16v-5"/></symbol>
+<symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5M5.4 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.6-3"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 11v6M12 7h.01"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15M10 10v7M14 10v7"/></symbol>
+<symbol id="i-map" viewBox="0 0 24 24"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6ZM9 3v15M15 6v15"/></symbol>
+<symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2 3.1 6.2L22 9l-5 4.8 1.2 7-6.2-3.3-6.2 3.3 1.2-7L2 9l6.9-.8L12 2Z"/></symbol>
+<symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+<symbol id="i-layout" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="18" rx="3"/><path d="M2 9h20M9 9v12"/></symbol>
+<symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 22V4m0 1c5-3 9 3 14 0v12c-5 3-9-3-14 0"/></symbol>
+</svg>
+<div id="app-shell">
+  <header class="topbar">
+    <div class="brand-icon"><img src="brand-icon.png" alt=""></div>
+    <div class="brand-copy"><div class="brand-caption brand-overline">✦ TINH HOA LỊCH VIỆT</div><div class="brand-title">Âm lịch Việt</div></div>
+    <button id="theme-shortcut" class="icon-button top-tool" type="button" data-action="cycle-theme" aria-label="Đổi giao diện"></button>
+  </header>
+  <main id="screen" tabindex="-1" aria-live="polite"></main>
+  <nav id="bottom-nav" class="nav" aria-label="Điều hướng chính"></nav>
+</div>
+<div id="modal" class="modal" aria-hidden="true"></div>
+<div id="color-modal" class="color-modal" aria-hidden="true">
+  <div class="color-dialog" role="dialog" aria-modal="true" aria-label="Chọn màu nền widget">
+    <div class="color-dialog-heading"><h2>Chọn màu nền widget</h2><button type="button" class="icon-button" id="picker-close" aria-label="Đóng">✕</button></div>
+    <p>Chạm vào bảng để chọn sắc độ, kéo thanh màu hoặc nhập mã HEX.</p>
+    <div id="picker-sv" class="picker-sv"><span class="picker-point" id="picker-point"></span></div>
+    <div id="picker-hue" class="picker-hue"><span id="picker-hue-point"></span></div>
+    <div class="picker-preview-row"><div><span id="picker-original" class="picker-swatch"></span><small>Ban đầu</small></div><div><span id="picker-current" class="picker-swatch"></span><small>Đang chọn</small></div></div>
+    <label class="picker-hex"><span>Mã màu HEX</span><input id="picker-hex" type="text" maxlength="7" autocomplete="off" spellcheck="false" placeholder="#126F60"></label>
+    <div class="picker-actions"><button class="button ghost" id="picker-cancel" type="button">Hủy</button><button class="button" id="picker-apply" type="button">Áp dụng</button></div>
+  </div>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="app.js" defer></script>
+</body>
+</html>

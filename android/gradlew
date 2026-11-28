@@ -1,0 +1,24 @@
+#!/bin/sh
+# Bootstrap if Gradle is not installed. No opaque wrapper JAR is checked in.
+set -eu
+HERE=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+if command -v gradle >/dev/null 2>&1; then exec gradle -p "$HERE" "$@"; fi
+VER=9.3.1
+CACHE=${GRADLE_USER_HOME:-$HOME/.gradle}/hyper-wrapper
+ZIP="$CACHE/gradle-$VER-bin.zip"
+BIN="$CACHE/gradle-$VER/bin/gradle"
+if [ ! -x "$BIN" ]; then
+  mkdir -p "$CACHE"
+  if command -v curl >/dev/null 2>&1; then curl -fL --retry 3 "https://services.gradle.org/distributions/gradle-$VER-bin.zip" -o "$ZIP"
+  elif command -v wget >/dev/null 2>&1; then wget "https://services.gradle.org/distributions/gradle-$VER-bin.zip" -O "$ZIP"
+  else echo "Install Gradle $VER or curl/wget" >&2; exit 1; fi
+  EXPECTED=b266d5ff6b90eada6dc3b20cb090e3731302e553a27c5d3e4df1f0d76beaff06
+  if command -v sha256sum >/dev/null 2>&1; then
+    ACTUAL=$(sha256sum "$ZIP" | cut -d ' ' -f 1)
+  elif command -v shasum >/dev/null 2>&1; then
+    ACTUAL=$(shasum -a 256 "$ZIP" | cut -d ' ' -f 1)
+  else echo 'SHA-256 checker required (sha256sum or shasum)' >&2; exit 1; fi
+  if [ "$ACTUAL" != "$EXPECTED" ]; then echo 'Gradle checksum mismatch' >&2; rm -f "$ZIP"; exit 1; fi
+  unzip -oq "$ZIP" -d "$CACHE"
+fi
+exec "$BIN" -p "$HERE" "$@"

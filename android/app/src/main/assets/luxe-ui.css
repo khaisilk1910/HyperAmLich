@@ -1,0 +1,263 @@
+/* Hyper Lich Am / Sắc Ngọc 0.6.0 — offline-first, Android WebView safe.
+   Styling only; no permissions, JNI APIs, stored events or widget provider changes. */
+:root {
+  --bg:#edf4f0;--surface:#fcfffd;--surface-alt:#e9f4ef;--ink:#123b31;
+  --muted:#4d756a;--outline:rgba(19,100,77,.16);--green:#087c64;
+  --green-strong:#075f4b;--green-soft:#ddf6e9;--gold:#90601e;
+  --gold-soft:#fff0d0;--red:#b8504d;--nav:rgba(250,255,251,.96);
+  --sat:#2675d4;--sun:#d46b65;
+  --shadow:0 13px 34px rgba(22,85,67,.12);
+  --lux-panel:rgba(255,255,255,.88);
+  --lux-text:#10382d;--lux-border:rgba(17,102,77,.19);
+  --lux-gloss:linear-gradient(150deg,rgba(255,255,255,.82),rgba(255,255,255,.03) 52%,rgba(18,99,79,.04));
+}
+:root[data-theme=dark] {
+  --bg:#071916;--surface:#102a25;--surface-alt:#17392f;--ink:#f2fbf5;
+  --muted:#b3cfc3;--outline:rgba(182,241,208,.14);--green:#71debb;
+  --green-strong:#a4f2cf;--green-soft:#153e33;--gold:#ffe0a2;
+  --gold-soft:#3b3022;--red:#ffaba5;--nav:rgba(10,31,27,.95);
+  --sat:#8fcbff;--sun:#ffad9e;
+  --shadow:0 16px 36px rgba(0,0,0,.25);
+  --lux-panel:rgba(17,43,36,.92);--lux-text:#effbf5;
+  --lux-border:rgba(181,240,204,.17);
+  --lux-gloss:linear-gradient(145deg,rgba(255,255,255,.10),transparent 50%,rgba(0,0,0,.05));
+}
+html,body {background:var(--bg);font-family:system-ui,-apple-system,'Roboto','Noto Sans',Arial,sans-serif}
+#app-shell {
+  background:
+    radial-gradient(ellipse 70% 28% at 98% -4%,rgba(63,171,135,.21),transparent 80%),
+    radial-gradient(ellipse 80% 36% at -16% 58%,rgba(202,158,76,.10),transparent 85%),
+    linear-gradient(170deg,var(--bg),var(--bg));
+}
+.topbar {height:79px;padding-top:11px;padding-bottom:11px;gap:12px;isolation:isolate}
+.topbar:before {content:'';position:absolute;inset:4px 11px 3px;pointer-events:none;z-index:-1;
+  background:linear-gradient(125deg,rgba(26,133,99,.13),rgba(234,194,115,.035) 48%,rgba(8,83,69,.09));
+  border:1px solid rgba(146,207,177,.13);border-radius:20px}
+.brand-icon {width:47px;height:47px;border-radius:15px;
+  border:1px solid rgba(255,222,145,.55);box-shadow:0 0 0 3px rgba(191,156,82,.09),0 7px 18px rgba(0,0,0,.22)}
+.brand-overline {color:var(--gold);font-weight:850;letter-spacing:1.45px;font-size:9px;margin-bottom:2px}
+.brand-title {font-size:20px;font-weight:850;letter-spacing:-.55px;line-height:1.1}
+.topbar .top-tool {background:linear-gradient(150deg,rgba(214,244,225,.18),rgba(14,78,58,.11));
+  border:1px solid var(--lux-border);color:var(--ink);width:45px;height:45px;box-shadow:inset 0 1px rgba(255,255,255,.12)}
+#screen {padding-top:8px;padding-bottom:34px}
+.page {padding-bottom:9px}
+.page-heading {position:relative;isolation:isolate;overflow:hidden;min-height:154px;
+  display:flex;align-items:center;gap:12px;border-radius:27px;padding:23px 20px 20px;margin:3px 0 21px;
+  border:1px solid rgba(255,227,177,.27);box-shadow:0 13px 35px rgba(0,0,0,.14),inset 0 1px rgba(255,255,255,.16);color:#f9fff9}
+.page-heading:before {content:'';position:absolute;width:210px;height:210px;border:1px solid rgba(255,255,255,.12);
+  border-radius:50%;right:-55px;top:-102px;box-shadow:0 0 0 24px rgba(255,255,255,.025),0 0 0 50px rgba(255,255,255,.02);z-index:-1}
+.page-heading:after {content:'';position:absolute;inset:0;z-index:-2;
+  background:radial-gradient(circle at 94% 12%,rgba(255,229,164,.23),transparent 47%)}
+.events-heading {background:linear-gradient(126deg,#6c3657 0%,#33283e 56%,#172e36 100%)}
+.convert-heading {background:linear-gradient(123deg,#0b8475 0%,#124d60 54%,#1b354c 100%)}
+.good-heading {background:linear-gradient(126deg,#68503b 0%,#373247 56%,#263e3b 100%)}
+.widget-heading {background:linear-gradient(123deg,#116e62 0%,#0d493e 60%,#27392e 100%)}
+.heading-copy {position:relative;z-index:1;min-width:0;flex:1}
+.heading-kicker {display:block;color:#ffe3a9;font-size:10px;font-weight:850;letter-spacing:1.35px;margin-bottom:7px}
+.page-heading .page-title {font-size:clamp(21px,5.1vw,29px);line-height:1.15;margin:0 0 8px;letter-spacing:-.6px;color:#fff}
+.page-heading .page-title .ico {color:#ffdf9b;width:23px;height:23px}
+.page-heading .page-sub {font-size:11.5px;line-height:1.5;margin:0;color:#e3e9e4;max-width:310px}
+.heading-art {width:69px;height:69px;flex:none;object-fit:cover;border-radius:19px;
+  border:1px solid rgba(255,245,207,.62);box-shadow:0 8px 19px rgba(0,0,0,.2),0 0 0 4px rgba(255,255,255,.09)}
+.section-head {margin:25px 2px 12px;gap:8px}
+.section-head h2 {font-size:17px;line-height:1.28;gap:10px;letter-spacing:-.35px}
+.section-head h2 .ico {width:22px;height:22px;color:var(--green)}
+.section-head h2:before {content:'';width:3px;height:24px;flex:none;border-radius:99px;
+  background:linear-gradient(#ffe0a0,#1db58e);box-shadow:0 0 11px rgba(200,158,77,.24)}
+.card {position:relative;isolation:isolate;background:var(--lux-panel);border:1px solid var(--lux-border);border-radius:24px;
+  box-shadow:var(--shadow),inset 0 1px rgba(255,255,255,.10);overflow:hidden}
+.card:before {content:'';position:absolute;inset:0 0 auto;height:63%;background:var(--lux-gloss);pointer-events:none;z-index:-1}
+.card.flat {box-shadow:0 9px 24px rgba(0,0,0,.075)}
+.icon-circle {background:linear-gradient(155deg,#1e8b71,#0d4b42);color:#f3d999;border:1px solid rgba(254,234,171,.24);
+  border-radius:14px;box-shadow:inset 0 1px rgba(255,255,255,.20),0 5px 13px rgba(0,0,0,.15)}
+.icon-circle.gold {background:linear-gradient(142deg,#f7d898,#bf8746);color:#50351d;border-color:rgba(255,242,202,.48)}
+.icon-circle.red {background:linear-gradient(142deg,#e5999d,#8c5064);color:#fff}
+.button {min-height:47px;border-radius:15px;font-weight:800;letter-spacing:.12px;
+  background:linear-gradient(115deg,#23a787 0%,#0f785f 48%,#075a52 100%);
+  border:1px solid rgba(164,245,206,.24);color:#f9fffc;
+  box-shadow:0 8px 23px rgba(5,114,83,.20),inset 0 1px rgba(255,255,255,.24)}
+.button.ghost {background:linear-gradient(155deg,var(--surface),var(--surface-alt));color:var(--green-strong);
+  border:1px solid var(--lux-border);box-shadow:inset 0 1px rgba(255,255,255,.08)}
+.button.tiny {min-height:37px}
+.icon-button {background:linear-gradient(150deg,var(--surface),var(--surface-alt));border-color:var(--lux-border);
+  box-shadow:0 5px 14px rgba(0,0,0,.07),inset 0 1px rgba(255,255,255,.10)}
+.pill {background:linear-gradient(120deg,rgba(42,185,142,.23),rgba(25,112,92,.16));color:var(--green-strong);
+  border:1px solid rgba(73,198,149,.16);font-weight:780}
+.pill.gold {background:linear-gradient(120deg,rgba(245,196,99,.25),rgba(198,125,43,.17));color:var(--gold);
+  border-color:rgba(247,197,113,.20)}
+.pill.red {background:linear-gradient(120deg,rgba(232,135,130,.23),rgba(148,54,81,.13));color:var(--red)}
+.pill.slate {background:var(--surface-alt);color:var(--muted)}
+/* Compact premium floating bottom dock. */
+.nav {padding:8px 8px 10px;background:var(--nav);border-top:1px solid var(--lux-border);
+  box-shadow:0 -13px 39px rgba(0,0,0,.10);backdrop-filter:blur(20px)}
+.nav button {border-radius:17px;min-width:0;min-height:57px;font-size:10px;gap:5px;transition:background .16s ease}
+.nav button .ico {width:22px;height:22px}
+.nav button.active {position:relative;background:linear-gradient(145deg,rgba(37,150,116,.25),rgba(93,208,165,.09));
+  color:var(--green-strong);box-shadow:inset 0 1px rgba(145,233,188,.11);border:1px solid rgba(102,206,164,.22)}
+.nav button.active:before {content:'';position:absolute;width:24px;height:2px;top:0;border-radius:10px;
+  background:linear-gradient(90deg,transparent,#eccc86,transparent)}
+/* Hero of the calendar: a luminous ceramic lunar-date tile with content tiers. */
+.hero.hero-v2 {min-height:270px;grid-template-columns:minmax(0,1fr) 128px;gap:12px;padding:20px 17px 25px;
+  color:#f3fff9;border:1px solid rgba(245,215,140,.40);border-radius:29px;
+  background:radial-gradient(circle at 85% 7%,rgba(171,219,128,.21),transparent 36%),
+    radial-gradient(circle at 14% 88%,rgba(78,197,154,.20),transparent 45%),
+    linear-gradient(135deg,#147b63 0%,#065b50 47%,#052f30 100%);
+  box-shadow:0 17px 35px rgba(4,60,48,.27),inset 0 1px rgba(255,255,255,.18)}
+.hero.hero-v2:after {content:'✧';font-size:29px;right:20px;top:8px;color:#ffd993;text-shadow:0 0 14px rgba(255,227,168,.68)}
+.hero-v2 .hero-top {font-size:11px;color:#e8fdf2;opacity:.95;font-weight:750;letter-spacing:.06px;margin:1px 0 8px}
+.hero-v2 .hero-eyebrow {display:inline-flex;align-items:center;gap:5px;
+  color:#f8db9b;font-size:9px;letter-spacing:1.07px;font-weight:900;margin:4px 0 5px;
+  padding:4px 8px;border:1px solid rgba(247,220,147,.24);border-radius:99px;
+  background:rgba(255,255,255,.07)}
+.hero-v2 .hero-head {margin:5px 0 14px;line-height:1.11;max-width:none}
+.hero-v2 .hero-head-label {color:#c5ebdc;font-size:11px;font-weight:650;letter-spacing:.2px}
+.hero-v2 .hero-head em {font-size:clamp(31px,8vw,41px);font-weight:900;letter-spacing:-.7px;
+  background:linear-gradient(170deg,#fff0c4 7%,#f3c26d 75%,#e2a550);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  text-shadow:none}
+.hero-v2 .hero-facts {display:flex;flex-direction:column;gap:8px}
+.hero-v2 .hero-facts span {display:flex;align-items:center;gap:6px;font-size:10.6px;color:#edfcf4;line-height:1.32}
+.hero-v2 .hero-facts span .ico {color:#f5c77f;width:15px;height:15px}
+.hero-v2 .hero-date {width:126px;height:166px;border-radius:27px;align-self:center;justify-self:center;
+  border:3px solid rgba(255,250,219,.78);background:
+  radial-gradient(circle at 46% 12%,#fffefa,transparent 42%),linear-gradient(155deg,#fff9e6,#f2dcb2 72%,#dca65a);
+  box-shadow:0 18px 32px rgba(0,29,23,.40),inset 0 2px 4px rgba(255,255,255,.76),0 0 0 1px rgba(203,156,62,.42)}
+.hero-v2 .hero-date-crown {font-size:15px;color:#aa742b;margin-bottom:4px}
+.hero-v2 .hero-date-label {font-size:10px;color:#93703a;font-weight:900;letter-spacing:1.45px}
+.hero-v2 .hero-date strong {font-size:70px;letter-spacing:-3px;color:#075d4b;text-shadow:0 1px rgba(255,255,255,.70)}
+.hero-v2 .hero-date small {font-size:13px;color:#08745d}
+.hero-v2 .tiny-badge {bottom:-14px;border:1px solid #f5db95;
+  background:linear-gradient(150deg,#ffe49a,#e5a947);color:#50371b;
+  box-shadow:0 4px 11px rgba(40,34,13,.24);font-size:10px}
+.hero-holiday {display:inline-flex;margin-top:10px;max-width:100%;font-size:10px;color:#ffdd96;gap:5px}
+.remind-banner {background:linear-gradient(115deg,rgba(244,206,126,.24),rgba(41,157,120,.08));
+  border:1px solid rgba(221,180,100,.19);border-radius:17px;box-shadow:0 8px 18px rgba(0,0,0,.07)}
+.month-head {margin-top:24px;margin-bottom:13px}
+.month-head strong {font-size:19px;letter-spacing:-.5px}
+.month-head small {font-size:11px;margin-top:4px}
+.month-head .arrow-set .icon-button {border-radius:14px}
+.month-card {background:linear-gradient(150deg,var(--lux-panel),var(--surface-alt));border:1px solid var(--lux-border);
+  border-radius:26px;padding:13px 8px 17px;box-shadow:var(--shadow)}
+.weekdays {padding:0 2px;border-bottom:1px solid var(--outline);margin-bottom:6px}
+.weekdays>span {font-size:11px;letter-spacing:.6px;padding:10px 0 12px}
+.weekdays>span.saturday {color:var(--sat)}
+.weekdays>span.sunday {color:var(--sun)}
+.cal-day {border-radius:13px;min-height:58px;gap:3px}
+.cal-day .solar {font-size:15.5px;font-weight:800}
+.cal-day .lunar {font-size:10px}
+.cal-day.today {border-color:rgba(222,181,97,.9);
+  background:linear-gradient(145deg,rgba(254,221,146,.34),rgba(216,165,81,.11));
+  box-shadow:inset 0 0 0 1px rgba(255,236,181,.17),0 4px 13px rgba(133,101,36,.08)}
+.cal-day.picked:not(.today) {background:rgba(40,164,129,.16);border-color:rgba(48,181,139,.76)}
+.cal-day.saturday .solar {color:var(--sat)}
+.cal-day.sunday .solar {color:var(--sun)}
+.calendar-key {padding:9px 2px 1px;gap:14px}
+/* A different, editorial ivory-gold detail panel under the calendar. */
+.luxe-detail {border:1px solid rgba(224,169,93,.28);background:
+  radial-gradient(circle at 100% 0,rgba(247,204,131,.15),transparent 55%),
+  linear-gradient(165deg,var(--lux-panel),var(--surface-alt))}
+.detail-card:after {color:rgba(220,181,111,.12)}
+.detail-lunar {width:71px;height:76px;border-radius:18px;
+  background:linear-gradient(150deg,#ffecb4,#dba353);color:#513719;
+  box-shadow:0 7px 15px rgba(66,44,23,.18),inset 0 2px #fff6da}
+.detail-lunar strong {font-size:32px;line-height:36px}
+.detail-top h3 {font-weight:850}
+.detail-grid {gap:11px}
+.detail-field {border-radius:16px;border:1px solid var(--outline);background:linear-gradient(145deg,rgba(78,159,123,.11),rgba(201,175,105,.04))}
+.detail-field:nth-child(2) {background:linear-gradient(145deg,rgba(206,167,105,.12),rgba(151,110,62,.035))}
+.detail-field:nth-child(3) {background:linear-gradient(145deg,rgba(75,141,170,.11),rgba(108,76,168,.04))}
+.detail-field:nth-child(4) {background:linear-gradient(145deg,rgba(159,114,173,.10),rgba(94,137,113,.055))}
+.detail-field .ico {color:var(--gold)}
+.detail-note {border-color:var(--outline)}
+/* Events: amethyst title, separate copper and mint ledgers, luminous notifications. */
+.page-events>.button.full {background:linear-gradient(115deg,#b57b52,#995b52 44%,#6a3c60);
+  border:1px solid rgba(255,229,179,.35);box-shadow:0 9px 21px rgba(125,62,85,.22)}
+.event-ledger {background:radial-gradient(circle at 95% 0%,rgba(218,145,134,.13),transparent 49%),var(--lux-panel)}
+.upcoming-ledger {background:radial-gradient(circle at 95% 0%,rgba(114,171,229,.13),transparent 49%),var(--lux-panel)}
+.lunar-reminders {background:radial-gradient(circle at 98% 1%,rgba(242,206,126,.13),transparent 45%),var(--lux-panel)}
+.notification-settings {background:linear-gradient(130deg,rgba(57,160,125,.15),rgba(90,126,168,.09)),var(--lux-panel);
+  border-color:rgba(99,201,165,.26)}
+.page-events .event-name {font-size:13px;font-weight:820}
+.page-events .event-sub {line-height:1.55}
+.event-row {min-height:68px}
+/* The convert and good-day pages have their own color story. */
+.solar-form {border-color:rgba(74,171,149,.31);background:
+  radial-gradient(circle at 98% 0%,rgba(41,167,163,.16),transparent 50%),var(--lux-panel)}
+.lunar-form {border-color:rgba(213,175,102,.3);background:
+  radial-gradient(circle at 96% 1%,rgba(233,180,99,.16),transparent 53%),var(--lux-panel)}
+.conversion-result {border-color:rgba(94,193,153,.35)}
+.conversion-result-title {margin:0 0 10px;font-size:15px;color:var(--green-strong)}
+.purpose-choices {gap:10px}
+.purpose-choices .choice {border-color:var(--lux-border);box-shadow:0 5px 15px rgba(0,0,0,.07)}
+.purpose-choices .choice.active {border-color:rgba(221,185,101,.60);
+  background:linear-gradient(140deg,rgba(240,205,129,.26),rgba(39,144,110,.16));color:var(--green-strong)}
+.good-filters {border-color:rgba(217,180,104,.25);background:
+  radial-gradient(circle at 100% 0,rgba(223,164,114,.14),transparent 60%),var(--lux-panel)}
+.good-results {background:radial-gradient(circle at 100% 0,rgba(96,179,147,.11),transparent 40%),var(--lux-panel)}
+.result-date {border:1px solid rgba(208,175,101,.20);border-radius:14px}
+/* Widget control panels: jade glass with well-separated selections. */
+.page-widget .widget-stage {border:1px solid rgba(255,222,147,.43);
+  box-shadow:0 14px 35px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.23)}
+.widget-style-chooser {background:linear-gradient(125deg,rgba(37,171,127,.12),rgba(239,200,121,.09)),var(--lux-panel)}
+.luxe-controls {background:radial-gradient(circle at 99% 0,rgba(236,192,100,.15),transparent 50%),var(--lux-panel)}
+.color-picker-open {border:1px solid var(--lux-border);border-radius:17px}
+.weather-data-grid>div {background:linear-gradient(140deg,rgba(63,178,147,.11),rgba(192,174,109,.045));border-radius:15px}
+/* Fields, modals, small badges and feedback. */
+.field input,.field select,select,input[type=date],input[type=time],input[type=number],input[type=text] {
+  border-color:var(--lux-border)}
+.sheet {border-top:1px solid rgba(251,223,164,.3);box-shadow:0 -16px 45px rgba(0,0,0,.28)}
+.sheet-title {font-weight:850}
+.color-dialog {box-shadow:0 22px 66px rgba(0,0,0,.43)}
+.notice {border-radius:17px;border:1px solid var(--lux-border)}
+.notice.warn {border-color:rgba(224,170,91,.28)}
+/* Keep tap targets and text legible on narrow Android WebView devices. */
+@media(max-width:390px) {
+  .topbar {height:74px}
+  .page-heading {padding:20px 16px;min-height:139px}
+  .heading-art {width:57px;height:57px;border-radius:16px}
+  .page-heading .page-title {font-size:21px}
+  .page-heading .page-sub {font-size:11px}
+  .hero.hero-v2 {grid-template-columns:minmax(0,1fr) 111px;gap:8px;padding:18px 13px 24px;min-height:267px}
+  .hero-v2 .hero-date {width:111px;height:154px}
+  .hero-v2 .hero-date strong {font-size:61px}
+  .hero-v2 .hero-head em {font-size:33px}
+  .hero-v2 .hero-facts span {font-size:10px}
+  .cal-day {min-height:54px}
+  .month-head .arrow-set {gap:5px}
+  .month-head .arrow-set .icon-button {width:36px;min-width:36px;height:36px}
+  .section-head h2 {font-size:16px}
+  .card {padding:15px}
+}
+@media(max-width:340px) {
+  .hero.hero-v2 {grid-template-columns:minmax(0,1fr) 93px;gap:7px}
+  .hero-v2 .hero-date {width:94px;height:143px}
+  .hero-v2 .hero-date strong {font-size:56px}
+  .hero-v2 .hero-head em {font-size:27px}
+  .hero-v2 .hero-facts span {font-size:9.5px}
+  .heading-art {width:47px;height:47px}
+  .page-heading .page-title {font-size:19px}
+  .cal-day {min-height:50px}
+  .nav button {font-size:9px;min-height:54px}
+}
+@media(prefers-reduced-motion:reduce) {
+  .page {animation:none}
+  .nav button {transition:none}
+}
+/* Widget preview's 'hero' is a template name, not the calendar's two-column .hero card. */
+.widget-stage.hero {display:block;min-height:256px;grid-template-columns:none;gap:0;
+  padding:18px 16px;background:var(--wp-bg);border-radius:25px;align-items:initial}
+.widget-stage.hero:after {content:none}
+.widget-stage.hero .wp-folio {grid-template-columns:minmax(0,42%) minmax(0,1fr);gap:12px}
+.widget-stage.hero .wp-folio-date {min-height:166px}
+.widget-stage.hero .wp-folio-facts strong {font-size:clamp(15px,4.5vw,20px);white-space:normal;overflow-wrap:normal}
+.widget-stage.hero .wp-folio-facts {gap:8px}
+.widget-stage.hero .wp-folio-facts span {line-height:1.35}
+@media(max-width:360px) {
+ .widget-stage.hero .wp-folio {gap:9px}
+ .widget-stage.hero .wp-folio-date .wp-big-lunar {font-size:62px}
+ .widget-stage.hero .wp-folio-date {min-height:162px}
+ .widget-stage.hero .wp-folio-facts strong {font-size:15px}
+}
+@media(max-width:340px) {
+ .hero-v2 .tiny-badge {display:none}
+}
