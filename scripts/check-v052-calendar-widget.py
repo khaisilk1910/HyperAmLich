@@ -26,13 +26,17 @@ assert 'wp-moon-marker' in js and 'wp-moon-marker' in css
 assert 'moonMarker(' in java and 'Path.Op.DIFFERENCE' in java
 assert 'moonMarker(centerX+columnWidth*.31f,y+10,4.7f,true)' in java
 assert 'moonMarker(centerX+columnWidth*.31f,y+10,4.7f,false)' in java
-assert 'todayHighlight(centerX,y-2,y+rowH-3,columnWidth-8f)' in java
+assert 'todayHighlight(centerX,highlightTop,highlightBottom,columnWidth-7f)' in java
+# 6th row bottom = 85 + 5*29.6 + 29.6 + 1.5 = 264.1, below last lunar text and above legend line y=267.
+assert 'final float highlightTop=y-3.5f;' in java
+assert 'final float highlightBottom=y+rowH+1.5f;' in java
+assert 85+5*29.6+29.6+1.5 < 267
 assert 'Paint.Align.CENTER' in java and 'p.setTextAlign(align)' in java
 assert 'float centerX=gridLeft+(col+.5f)*columnWidth' in java
 assert 'float centerX=gridLeft+(i+.5f)*columnWidth' in java
 assert 'txtCenter(WEEK[i],centerX,top,12,cc,true)' in java
-assert 'txtCenter(String.valueOf(day),centerX,y+17' in java
-assert 'txtCenter(small,centerX,y+29' in java
+assert 'centerTextInBox(String.valueOf(day),centerX,y+10.5f' in java
+assert 'txtCenter(small,centerX,y+25.5f' in java
 assert 'txtCenter(WEEK[i],centerX,62' in java
 assert 'txtCenter(String.valueOf(dd),centerX,94' in java
 assert 'setImageViewBitmap' in (root/'android/app/src/main/java/com/hyperlicham/app/TodayWidgetProvider.java').read_text()
@@ -50,6 +54,11 @@ marker_bottom=last_row+rowsize-6+2.6
 assert marker_bottom < 267,(start,rowsize,marker_bottom)
 assert 'float foot=274;' in java
 assert 'float rowH=29.6f;' in java
+# Today frame contains both day baselines, and even the sixth row stays above footer.
+assert 'final float highlightTop=y-3.5f;' in java
+assert 'final float highlightBottom=y+rowH+1.5f;' in java
+assert 25.5 + 2.0 < rowsize + 1.5, 'Lunar baseline must stay inside golden border'
+assert last_row+rowsize+1.5 < 267, 'Sixth-row highlight must stay above the legend'
 # 2026-11 starts on a Sunday; 28 is Saturday, so it must be blue.
 assert calendar.weekday(2026,11,1)==6
 assert calendar.weekday(2026,11,28)==5

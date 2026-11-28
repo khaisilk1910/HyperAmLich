@@ -1,0 +1,151 @@
+/* v0.6.7 - phone-first density improvements across ALL five tabs.
+   Keep primary text >= 12px, navigation touch targets >= 48px, and maintain
+   the user's emerald/gold theme and current Rust-backed functionality. */
+@media (max-width: 679px) {
+  .topbar {height:64px;min-height:64px;padding:7px 12px 6px;gap:9px}
+  .topbar:before {inset:1px 6px 2px;border-radius:20px}
+  .brand-icon {width:40px;height:40px;border-radius:13px}
+  .brand-icon .ico {width:23px;height:23px}
+  .brand-title {font-size:19px;line-height:1.18}
+  .brand-caption.brand-overline {font-size:9px}
+  .topbar .top-tool {width:40px;height:40px;min-width:40px}
+  #screen {padding:6px 12px 22px;scroll-padding-top:8px}
+  .page {padding-bottom:7px}
+  .page-heading,.events-heading,.convert-heading,.good-heading,.widget-heading {
+    min-height:94px;margin:3px 0 12px;padding:12px 14px;
+    border-radius:22px;display:flex;align-items:center;gap:9px;
+  }
+  .page-heading .page-title {font-size:clamp(18px,5.0vw,22px);line-height:1.2;margin:4px 0}
+  .page-heading .page-title .ico {width:21px;height:21px}
+  .heading-kicker {font-size:10px;line-height:1.25}
+  .page-heading .page-sub {font-size:11.5px;line-height:1.4;margin:3px 0 0}
+  .heading-art {width:49px;height:49px;flex:none;border-radius:14px}
+  .section-head,.ref-section-head {margin:13px 2px 7px;gap:7px}
+  .section-head h2 {padding:6px 12px;line-height:1.3;font-size:clamp(13px,3.6vw,15px);gap:6px}
+  .section-head h2 .ico {width:17px;height:17px}
+  .section-head>.pill {font-size:10.5px;padding:5px 8px}
+  .card {padding:12px;margin:8px 0;border-radius:21px}
+  .card.flat {padding:12px}
+  .stack {gap:8px}
+  .button {min-height:41px;padding:8px 13px;border-radius:13px;font-size:13px}
+  .button.tiny {min-height:36px}
+  .icon-button {min-width:38px;height:38px;border-radius:12px}
+  .icon-circle {height:34px;width:34px;border-radius:12px}
+  .icon-circle .ico {height:18px;width:18px}
+  .pill {padding:4px 9px}
+  .field {margin:6px 0 8px}
+  .field>span {margin-bottom:4px;font-size:11.5px}
+  .field input,.field select {height:42px;padding:8px 11px;font-size:13px}
+  .field-grid {gap:7px}
+  .field-grid .field {margin:3px 0 7px}
+  .choices,.purpose-choices {gap:6px;margin:5px 0}
+  .choice {min-height:37px;padding:7px 10px;font-size:12px}
+  .switch-row {padding:9px 0;gap:9px}
+  .switch-row b {font-size:12.5px}
+  .switch-row small {font-size:10.5px;line-height:1.35}
+  .event-row {min-height:56px;padding:8px 0;gap:9px}
+  .event-row .event-sub {font-size:10.5px;line-height:1.4;margin-top:2px}
+  .event-row .remove {padding:9px}
+  .empty-state {padding:18px 8px}
+  .empty-state .icon-circle {margin-bottom:7px}
+  .empty-state b {margin:3px 0;font-size:14px}
+  .empty-state p {font-size:11.5px;max-width:290px}
+  .result-row {padding:9px 0;gap:8px}
+  .result-date {width:44px;height:48px}
+  .detail-card {margin-top:10px}
+  .detail-top {gap:10px}
+  .detail-lunar {width:76px;height:80px;border-radius:16px}
+  .detail-lunar strong {font-size:39px;line-height:1.12}
+  .detail-lunar span {font-size:10px}
+  .detail-top h3 {font-size:clamp(14px,3.8vw,17px)}
+  .detail-pills {margin:9px 0 6px;gap:5px}
+  .detail-grid {gap:7px;margin-top:9px}
+  .detail-field {padding:9px;border-radius:13px}
+  .detail-note {padding:7px 0;line-height:1.45}
+  .detail-action {margin-top:10px;gap:6px}
+  .jade-home-title {margin:5px 2px 8px}
+  .jade-today-action {padding:6px 9px}
+  .hero.hero-v2[data-jade-hero] {min-height:216px;padding:10px;border-radius:26px}
+  [data-jade-hero] .hero-date {min-height:196px;margin-right:8px;padding:8px 2px;border-radius:21px}
+  [data-jade-hero] .hero-date strong {font-size:clamp(67px,21vw,94px);line-height:1.02;letter-spacing:-3px}
+  [data-jade-hero] .hero-date-label {font-size:11px}
+  [data-jade-hero] .hero-date small {font-size:clamp(11px,3.4vw,14px)}
+  [data-jade-hero] .hero-info {padding:2px 0 2px 9px}
+  .hero-solar-label {font-size:11px}
+  .hero-solar-day {font-size:clamp(17px,4.6vw,24px);margin-top:3px;letter-spacing:-.4px}
+  .hero-weekday {font-size:13px;margin-top:2px}
+  .hero-rule {margin:7px 0}
+  .hero-year {font-size:12px}
+  [data-jade-hero] .hero-facts {gap:4px;margin-top:6px}
+  [data-jade-hero] .hero-facts span {font-size:11px;line-height:1.27;gap:5px}
+  [data-jade-hero] .hero-facts .ico {width:12px;height:12px}
+  .card.jade-weather {min-height:105px;padding:12px 33px 12px 11px;gap:8px;margin-top:10px;border-radius:23px}
+  .jade-weather-main {width:49%;gap:6px;padding-right:8px}
+  .jade-weather-icon {width:35px;height:35px}
+  .jade-weather-value strong {font-size:clamp(22px,5.5vw,29px)}
+  .jade-weather-value span {font-size:11px}
+  .jade-weather-value small {font-size:10px}
+  .jade-weather-stats {gap:4px}
+  .jade-weather-stats>div {gap:4px}
+  .jade-weather-stats span {font-size:9px}
+  .jade-weather-stats b {font-size:10px}
+  .jade-weather-refresh {width:26px;height:26px;top:7px;right:6px}
+  .ref-home-summary {gap:7px;margin:9px 0 11px}
+  .ref-mini {min-height:78px;padding:9px}
+  .ref-mini>b {font-size:15px}
+  .ref-mini>small {font-size:10.5px}
+  .month-head {margin:15px 0 8px}
+  .month-head strong {font-size:18px}
+  .month-head small {font-size:10px}
+  .month-head .arrow-set {gap:5px}
+  .month-head .arrow-set .icon-button {min-width:36px;width:36px;height:36px}
+  .month-card {padding:9px 7px 10px;border-radius:23px}
+  .weekdays {margin-bottom:4px}
+  .weekdays>span {padding:6px 0 8px}
+  .cal-day {min-height:49px;padding:4px 1px 2px;gap:2px}
+  .cal-day .solar {font-size:15px}
+  .cal-day .lunar {font-size:10px}
+  .calendar-key {margin:6px 3px;gap:10px;padding:6px 2px 0}
+  .ref-top-intro {font-size:11.5px;line-height:1.42;margin:0 2px 9px}
+  .ref-tools-grid {gap:8px;margin-bottom:10px}
+  .ref-tool {min-height:66px;padding:8px;gap:7px;border-radius:16px}
+  .ref-tool-icon {flex-basis:32px;height:32px;border-radius:10px}
+  .ref-tool-icon .ico {width:17px;height:17px}
+  .ref-tool b {font-size:12px}
+  .ref-tool small {font-size:10.5px;line-height:1.3}
+  .ref-view {padding:11px!important;margin-bottom:12px;border-radius:20px!important}
+  .ref-back {margin-bottom:6px}
+  .ref-heading {margin-bottom:8px}
+  .ref-heading h2 {font-size:17px}
+  .ref-heading p {font-size:11.5px;line-height:1.45}
+  .ref-info-slab {min-height:86px;padding:11px;margin:8px 0;border-radius:16px}
+  .ref-info-slab>strong {font-size:clamp(20px,5.8vw,25px)}
+  .ref-hours-grid,.ref-paired {gap:7px;margin:8px 0}
+  .ref-hour {min-height:52px;padding:8px;border-radius:13px}
+  .ref-row {min-height:56px;padding:7px;gap:8px;border-radius:13px}
+  .ref-row-date {min-height:46px;min-width:46px;font-size:21px}
+  .ref-list,.ref-journal-form {gap:7px;margin:8px 0}
+  .ref-week-day {min-height:72px;padding:6px 1px;gap:3px}
+  .ref-stat {min-height:64px;padding:9px}
+  .ref-journal-form .field {gap:4px}
+  .ref-journal-form select,.ref-journal-form textarea,.ref-date-field input {padding:9px;font-size:13px}
+  .widget-style-chooser,.luxe-controls {padding:12px}
+  .widget-stage.hero {min-height:205px}
+  .weather-data-grid {gap:6px;margin:9px 0}
+  .weather-data-grid>div {padding:8px 3px}
+  .nav {margin:0 8px 5px;padding:5px 4px;border-radius:21px}
+  .nav button {min-height:50px;font-size:10.5px;padding:5px 3px;gap:2px;border-radius:14px}
+  .nav button .ico {width:20px;height:20px}
+}
+@media(max-width:360px) {
+  #screen {padding-left:9px;padding-right:9px}
+  .page-heading {padding:10px 11px}
+  .heading-art {width:42px;height:42px}
+  .hero.hero-v2[data-jade-hero] {grid-template-columns:44% 56%;padding:9px}
+  [data-jade-hero] .hero-date {margin-right:5px}
+  [data-jade-hero] .hero-date strong {font-size:clamp(63px,20vw,77px)}
+  .hero-solar-day {font-size:clamp(16px,4.4vw,19px)}
+  .ref-tool {padding:7px 6px;gap:5px}
+  .ref-tool-icon {flex-basis:27px;height:28px}
+  .nav button {font-size:9.7px;min-width:0}
+}

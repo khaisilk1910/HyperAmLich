@@ -1,3 +1,7 @@
+## Bản 0.6.8 — Nhóm tính năng gọn và tiện thao tác
+
+Mục **Tiện ích** đã được chia thành **Tra cứu lịch / Sự kiện & cá nhân / Widget & giao diện**, và mục widget chia tiếp thành **Mẫu widget / Màu & thời tiết / Ứng dụng & dữ liệu**. Tab Đổi ngày chuyển đổi một chiều mỗi lần, tab Sự kiện ẩn cài đặt chuyên sâu trong thẻ mở rộng, tab Lịch có thao tác nhanh. Tăng khoảng đệm khung chọn ngày âm trong widget lịch tháng để tránh đè dòng âm lịch. Xem [`docs/CHANGES_0_6_8.md`](docs/CHANGES_0_6_8.md).
+
 > **v0.6.6 · Sửa hiển thị widget và nền gradient sáng/tối.**
 > Tăng viền cyan/khung vàng, căn số âm lịch và màu chữ; thêm preset nền ngọc 100% như ảnh mẫu cho các widget đã cài, sửa xem trước WebView. Cả theme tối và sáng đều có nhiều lớp gradient xanh ngọc, không còn nền chỉ đen/trắng. Android system bars đồng bộ theme. **Chưa build/cài thử APK trên HyperOS 4**. [Xem chi tiết](docs/CHANGES_0_6_6.md).
 

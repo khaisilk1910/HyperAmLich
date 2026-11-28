@@ -40,7 +40,7 @@ const defaults={m1:true,ram:true,lead:1,reminderTime1:'08:00',reminderTime2:'19:
 let stored = native ? parse(AndroidApp.loadState(),{}) : parse(localStorage.getItem('hyper-preview')||'{}',{});
 let cfg = {...defaults,...(stored.cfg||{})};
 let events=Array.isArray(stored.events)?stored.events.map(regularizeEvent).filter(Boolean).slice(0,1000):[];
-const st={tab:'calendar',year:TODAY.year,month:TODAY.month,selected:{...TODAY},chosen:{...TODAY},from:iso(TODAY),goodStart:iso(TODAY),purpose:'c',filter:false,converted:null,permissions:{},weather:{},widgetPreviewYear:TODAY.year,widgetPreviewMonth:TODAY.month,toolView:'',toolDate:iso(TODAY),toolWeek:iso(TODAY),birthDate:'1990-07-01'};
+const st={tab:'calendar',year:TODAY.year,month:TODAY.month,selected:{...TODAY},chosen:{...TODAY},from:iso(TODAY),goodStart:iso(TODAY),purpose:'c',filter:false,converted:null,permissions:{},weather:{},widgetPreviewYear:TODAY.year,widgetPreviewMonth:TODAY.month,toolView:'',utilityGroup:'lookup',widgetGroup:'samples',convertMode:'solar',eventSettingsOpen:false,toolDate:iso(TODAY),toolWeek:iso(TODAY),birthDate:'1990-07-01'};
 function regularizeEvent(e){
   if(!e||typeof e!=='object')return null;
   const title=String(e.title||e.t||'').trim().slice(0,180);
@@ -205,6 +205,11 @@ function calendarScreen(){
     ${homeWeatherCard()}
     ${ReferenceFeatures.dayMini(today)}
     ${bannerUpcoming()}
+    <div class="hub-quick-links" aria-label="Thao tác thường dùng">
+      <button data-nav="convert" type="button">${ic('refresh')} Đổi ngày</button>
+      <button data-nav="good" type="button">${ic('sparkles')} Ngày tốt</button>
+      <button data-nav="events" type="button">${ic('bell')} Nhắc lịch</button>
+    </div>
     <div class="month-head"><div><strong>Tháng ${pad(st.month)} · ${st.year}</strong><small>Ngày dương và ngày âm cùng một nơi</small></div>
       <div class="arrow-set"><button class="icon-button" data-action="prev-month" aria-label="Tháng trước">${ic('chevron-left')}</button>
       <button class="icon-button" data-action="today" aria-label="Về hôm nay">${ic('calendar')}</button>
@@ -243,6 +248,7 @@ function eventsScreen(){
   const upcoming=remindersNext(60).slice(0,12);
   return `<div class="page-heading events-heading"><div class="heading-copy"><span class="heading-kicker">✦ NHỮNG NGÀY ĐÁNG NHỚ</span><h1 class="page-title">${ic('bell')} Sự kiện & nhắc lịch</h1><p class="page-sub">Nâng niu kỷ niệm, nhắc đúng lúc — theo cả âm và dương lịch.</p></div><img src="luxe-icons/event.webp" alt="" class="heading-art"></div>
     <button class="button full" data-action="add-event">${ic('plus')} Tạo sự kiện mới</button>
+    <div class="hub-quick-links events-quick-links"><button type="button" data-action="open-countdown">${ic('clock')} Đếm ngược sự kiện</button></div>
     <div class="section-head"><h2>${ic('heart')} Sự kiện của bạn</h2><span class="pill">${events.length} sự kiện</span></div>
     <div class="card event-ledger">${events.length?events.slice().sort((a,b)=>a.month-b.month||a.day-b.day).map(e=>`<div class="event-row">
         <div class="icon-circle ${e.calendar==='lunar'?'gold':''}">${ic(e.calendar==='lunar'?'moon':'calendar')}</div><div class="grow"><div class="event-name">${h(e.title)}</div>
@@ -253,6 +259,8 @@ function eventsScreen(){
     <div class="card upcoming-ledger">${upcoming.length?upcoming.map(r=>`<div class="event-row"><div class="icon-circle ${r.remaining<=2?'gold':''}">${ic(r.icon)}</div><div class="grow"><div class="event-name">${h(r.title)}</div>
       <div class="event-sub">${pad(r.actual.day)}/${pad(r.actual.month)}/${r.actual.year}${r.lead?' · Nhắc trước '+r.lead+' ngày':''}</div></div>
       <span class="pill ${r.remaining<=2?'gold':'slate'}">${r.remaining?'Còn '+r.remaining+' ngày':'Hôm nay'}</span></div>`).join(''):'<p class="muted" style="font-size:12px">Chưa có ngày nhắc trong 60 ngày tới.</p>'}</div>
+    <details class="hub-disclosure" id="event-reminders-options" ${st.eventSettingsOpen?'open':''}><summary>${ic('settings')} Nhắc lịch, giờ báo & quyền thiết bị ${ic('chevron-right')}</summary>
+      <div class="hub-disclosure-inner">
     <div class="section-head"><h2>${ic('moon')} Nhắc mùng 1 & rằm</h2></div>
     <div class="card flat lunar-reminders"><div class="switch-row"><div><b>${ic('moon')} Mùng 1 âm lịch</b><small>Nhắc ngày đầu tiên của tháng âm.</small></div><label class="switch"><input type="checkbox" data-cfg="m1" ${cfg.m1?'checked':''}><span></span></label></div>
       <div class="switch-row"><div><b>${ic('star')} Ngày rằm (15 âm)</b><small>Nhắc mỗi ngày 15 âm lịch, kể cả tháng nhuận.</small></div><label class="switch"><input type="checkbox" data-cfg="ram" ${cfg.ram?'checked':''}><span></span></label></div>
@@ -267,6 +275,8 @@ function eventsScreen(){
       <p class="tiny-line">Ví dụ: nhắc trước 7, 3 và 0 ngày sẽ có thông báo tại cả hai giờ đã chọn.</p>
     </div>
     <div class="card">${permissionRows()}</div>
+      </div>
+    </details>
     <div class="notice">${ic('info')} Android/HyperOS có thể hoãn báo thức nếu thiếu quyền chính xác, chặn thông báo hoặc hạn chế pin. Hãy cấp quyền và cho phép tự khởi động khi cần.</div>`;
 }
 function permissionRows(){
@@ -278,12 +288,15 @@ function permissionRows(){
 function convertScreen(){
   const s=st.chosen,info=dayData(s);
   return `<div class="page-heading convert-heading"><div class="heading-copy"><span class="heading-kicker">✦ HAI DÒNG THỜI GIAN</span><h1 class="page-title">${ic('refresh')} Đổi âm – dương lịch</h1><p class="page-sub">Kết nối ngày dương và ngày âm với phép đổi lịch Việt chính xác.</p></div><img src="luxe-icons/month.webp" alt="" class="heading-art"></div>
-    <div class="section-head"><h2>${ic('sun')} Ngày dương → ngày âm</h2></div>
+    <div class="hub-convert-modes" role="group" aria-label="Chiều đổi lịch">
+      <button type="button" class="${st.convertMode==='solar'?'active':''}" data-action="convert-mode" data-mode="solar" aria-pressed="${st.convertMode==='solar'}">${ic('sun')} Dương → âm</button>
+      <button type="button" class="${st.convertMode==='lunar'?'active':''}" data-action="convert-mode" data-mode="lunar" aria-pressed="${st.convertMode==='lunar'}">${ic('moon')} Âm → dương</button>
+    </div>
+    ${st.convertMode==='solar'?`    <div class="section-head"><h2>${ic('sun')} Ngày dương → ngày âm</h2></div>
     <div class="card conversion-form solar-form"><label class="field"><span>${ic('calendar','s')} Chọn ngày dương lịch</span>
       <input id="solar-input" type="date" min="1900-01-01" max="2100-12-31" value="${iso(s)}"></label>
       <button class="button full" data-action="solar-convert">${ic('refresh')} Tra cứu ngày âm</button></div>
-    ${detailCard(info)}
-    <div class="section-head"><h2>${ic('moon')} Ngày âm → ngày dương</h2></div>
+    ${detailCard(info)}`:`    <div class="section-head"><h2>${ic('moon')} Ngày âm → ngày dương</h2></div>
     <div class="card conversion-form lunar-form"><div class="field-grid"><label class="field"><span>Ngày âm</span><input id="lunar-day" type="number" min="1" max="30" value="${st.lDay||info?.lunar.day||1}"></label>
     <label class="field"><span>Tháng âm</span><input id="lunar-month" type="number" min="1" max="12" value="${st.lMonth||info?.lunar.month||1}"></label>
     <label class="field"><span>Năm âm</span><input id="lunar-year" type="number" min="1900" max="2100" value="${st.lYear||info?.lunar.year||TODAY.year}"></label></div>
@@ -292,7 +305,7 @@ function convertScreen(){
     ${st.converted?`<div class="card conversion-result"><h3 class="conversion-result-title">${ic('check')} Kết quả chuyển đổi</h3>
       ${st.converted.dates?.length?st.converted.dates.map(d=>`<div class="result-row"><div class="result-date"><strong>${d.day}</strong><span>${pad(d.month)}/${d.year}</span></div>
       <div class="grow"><b>${pad(d.day)}/${pad(d.month)}/${d.year}</b><div class="micro">${d.leap?'Tháng âm nhuận':'Tháng âm thường'}</div></div>
-      <button class="button tiny ghost" data-action="open-result" data-date="${iso(d)}">${ic('arrow-right')} Xem</button></div>`).join(''):'<div class="notice warn">Không tồn tại ngày âm tương ứng. Hãy kiểm tra ngày 30 ở tháng thiếu hoặc loại tháng nhuận.</div>'}</div>`:''}
+      <button class="button tiny ghost" data-action="open-result" data-date="${iso(d)}">${ic('arrow-right')} Xem</button></div>`).join(''):'<div class="notice warn">Không tồn tại ngày âm tương ứng. Hãy kiểm tra ngày 30 ở tháng thiếu hoặc loại tháng nhuận.</div>'}</div>`:''}`}
     <div class="notice">${ic('info')} Ngày âm theo lịch Việt Nam, múi giờ UTC+7. Những năm ngoài 1900–2100 không được hỗ trợ trong phiên bản này.</div>`;
 }
 function goodScreen(){
@@ -441,16 +454,20 @@ function widgetPreview(){
 function widgetScreen(){
   const weather=st.weather||{};
   const temp=weather.city===cfg.city&&weather.updated&&Date.now()-weather.updated<6*3600_000&&Number.isFinite(+weather.temperature)?`${Math.round(weather.temperature)}°C`:'--°C';
-  return `<div class="page-heading widget-heading"><div class="heading-copy"><span class="heading-kicker">✦ KHÔNG GIAN CỦA BẠN</span><h1 class="page-title">${ic('widget')} Widget & cá nhân hóa</h1><p class="page-sub">Mỗi widget một nét riêng, bảng màu không giới hạn và lịch âm từ Rust.</p></div><img src="luxe-icons/compass.webp" alt="" class="heading-art"></div>
+  return `<div class="page-heading widget-heading"><div class="heading-copy"><span class="heading-kicker">✦ KHÔNG GIAN CỦA BẠN</span><h1 class="page-title">${ic('widget')} Tiện ích & cá nhân hóa</h1><p class="page-sub">Tính năng được chia nhóm, thao tác nhanh, giữ phong cách xanh ngọc – vàng.</p></div><img src="luxe-icons/compass.webp" alt="" class="heading-art"></div>
     ${ReferenceFeatures.panel(st)}
-    <div class="section-head"><h2>${ic('star')} Xem trước widget</h2><span class="pill gold">${h(widgetNames[cfg.widgetStyle]||'Đồng hồ nổi bật')}</span></div>
+    ${st.utilityGroup==='appearance'?`<section class="hub-widget-area" aria-label="Quản lý widget và giao diện">
+      <div class="hub-widget-tabs" role="group" aria-label="Nhóm cài đặt giao diện">
+        ${[['samples','Mẫu widget','layout'],['colors','Màu & thời tiết','sun'],['system','Ứng dụng & dữ liệu','settings']].map(([id,label,icon])=>`<button type="button" data-action="widget-group" data-group="${id}" class="${st.widgetGroup===id?'active':''}" aria-pressed="${st.widgetGroup===id}">${ic(icon)} <span>${label}</span></button>`).join('')}
+      </div>
+      ${st.widgetGroup==='samples'?`    <div class="section-head"><h2>${ic('star')} Xem trước widget</h2><span class="pill gold">${h(widgetNames[cfg.widgetStyle]||'Đồng hồ nổi bật')}</span></div>
     ${widgetPreview()}
     <div class="section-head"><h2>${ic('layout')} Chọn trong 10 mẫu</h2></div>
     <div class="widget-style-chooser card"><button class="icon-button" data-action="widget-style-step" data-delta="-1" aria-label="Mẫu trước">${ic('chevron-left')}</button>
       <label class="widget-style-select grow"><span>Kiểu widget</span><select id="widget-style-select" aria-label="Chọn mẫu widget">${widgetTypes.map(([id,name,desc],i)=>`<option value="${id}" ${cfg.widgetStyle===id?'selected':''}>${String(i+1).padStart(2,'0')} · ${h(name)}</option>`).join('')}</select>
       <small>${h(widgetTypes.find(t=>t[0]===cfg.widgetStyle)?.[2]||'')}</small></label>
       <button class="icon-button" data-action="widget-style-step" data-delta="1" aria-label="Mẫu tiếp theo">${ic('chevron-right')}</button></div>
-    <div class="section-head"><h2>${ic('sun')} Màu nền & độ trong suốt</h2></div>
+    <button type="button" class="button full hub-primary" data-action="pin-widget">${ic('plus')} Thêm widget đã chọn vào màn hình</button>` : st.widgetGroup==='colors'?`    <div class="section-head"><h2>${ic('sun')} Màu nền & độ trong suốt</h2></div>
     <div class="card widget-controls luxe-controls"><button class="color-picker-open" data-action="open-color-picker" type="button">
       <span class="color-picker-swatch" data-widget-color="${h(cfg.widgetColor)}"></span>
       <span class="grow"><b>Chọn màu từ bảng màu</b><small>Kéo bảng sắc độ, chọn màu và nhập HEX</small></span>
@@ -467,16 +484,15 @@ function widgetScreen(){
     <div class="tiny-line">${ic('shield')} Không dùng GPS. Thời tiết từ Open-Meteo; cập nhật định kỳ, có thể trễ do giới hạn pin.</div></div>
     <div class="stack"><button class="button full reference-preset" data-action="widget-reference-preset">${ic('sparkles')} Áp dụng giao diện nổi bật như ảnh mẫu</button>
     <div class="widget-preset-help">Nền xanh ngọc đậm 100%, số âm lịch vàng sáng, chữ trắng rõ ràng. Tự cập nhật cả widget đã cài, giữ nguyên kiểu và kích thước.</div>
-    <button class="button full" data-action="pin-widget">${ic('plus')} Thêm widget mới với mẫu đã chọn</button>
     <button class="button ghost full" data-action="widget-apply-all">${ic('refresh')} Áp dụng màu cho các widget đã cài</button></div>
-    <div class="notice">${ic('info')} Mẫu lịch tháng có nút « / ‹ / ⌂ / › / » để lùi năm, lùi tháng, trở về hôm nay, tiến tháng và tiến năm. Tô màu hôm nay; Thứ bảy, Chủ nhật, rằm, mùng 1 và ngày có sự kiện dùng ký hiệu riêng. Kéo widget lớn hơn để xem đủ 6 hàng ngày.</div>
-    <div class="section-head"><h2>${ic('settings')} Giao diện ứng dụng</h2></div>
+    <div class="notice">${ic('info')} Mẫu lịch tháng có nút « / ‹ / ⌂ / › / » để lùi năm, lùi tháng, trở về hôm nay, tiến tháng và tiến năm. Tô màu hôm nay; Thứ bảy, Chủ nhật, rằm, mùng 1 và ngày có sự kiện dùng ký hiệu riêng. Kéo widget lớn hơn để xem đủ 6 hàng ngày.</div>`:`    <div class="section-head"><h2>${ic('settings')} Giao diện ứng dụng</h2></div>
     <div class="card"><div class="choices">${[['auto','Tự động','sparkles'],['light','Sáng','sun'],['dark','Tối','moon']].map(([id,name,i])=>`<button class="choice ${cfg.theme===id?'active':''}" data-action="app-theme" data-theme="${id}">${ic(i)} ${name}</button>`).join('')}</div></div>
     <div class="section-head"><h2>${ic('shield')} Dữ liệu & thiết bị</h2></div>
     <div class="card"><div class="settings-row"><div class="icon-circle">${ic('download')}</div><div class="grow"><b>Sao lưu sự kiện</b><small>Xuất dữ liệu JSON do bạn quản lý.</small></div><button class="button tiny ghost" data-action="export">${ic('download')} Xuất</button></div>
       <div class="settings-row"><div class="icon-circle gold">${ic('upload')}</div><div class="grow"><b>Khôi phục sự kiện</b><small>Nhập tệp sao lưu Hyper Lịch Âm.</small></div><button class="button tiny ghost" data-action="import">${ic('upload')} Nhập</button></div>
       <div class="settings-row"><div class="icon-circle">${ic('settings')}</div><div class="grow"><b>Tùy chọn hệ thống</b><small>Thông báo, pin và tự khởi động.</small></div><button class="button tiny ghost" data-action="settings">Mở</button></div></div>
-    <div class="notice warn">${ic('info')} Mỗi mẫu widget được liệt kê riêng trong trình chọn widget của HyperOS, có tên và ảnh xem trước. Nút Áp dụng chỉ cập nhật màu và độ trong suốt, không tự đổi bố cục widget đã cài. Mỗi lịch tháng lưu tháng đang xem độc lập. HyperOS có thể hạn chế thời điểm cập nhật thời tiết; chạm biểu tượng làm mới hoặc mở ứng dụng khi cần.</div>`;
+    <div class="notice warn">${ic('info')} Mỗi mẫu widget được liệt kê riêng trong trình chọn widget của HyperOS, có tên và ảnh xem trước. Nút Áp dụng chỉ cập nhật màu và độ trong suốt, không tự đổi bố cục widget đã cài. Mỗi lịch tháng lưu tháng đang xem độc lập. HyperOS có thể hạn chế thời điểm cập nhật thời tiết; chạm biểu tượng làm mới hoặc mở ứng dụng khi cần.</div>`}
+    </section>`:''}`;
 }
 // Compact HSV picker matching the Android-like square/hue/HEX controls.
 // No predefined swatches: every widget HEX is chosen from this continuous spectrum.
@@ -579,7 +595,21 @@ function saveEvent(form){
 }
 function handleAction(el){
   const a=el.dataset.action;
-  if(a==='ref-tool') { st.toolView=el.dataset.tool||'';render();return; }
+  if(a==='utility-group') {
+    const group=el.dataset.group;
+    if(['lookup','personal','appearance'].includes(group)){st.utilityGroup=group;st.toolView='';render();$('#screen').scrollTop=0;}
+    return;
+  }
+  if(a==='widget-group') {
+    if(['samples','colors','system'].includes(el.dataset.group)){st.widgetGroup=el.dataset.group;render();$('#screen').scrollTop=0;}
+    return;
+  }
+  if(a==='convert-mode') {
+    if(['solar','lunar'].includes(el.dataset.mode)){st.convertMode=el.dataset.mode;render();}
+    return;
+  }
+  if(a==='open-countdown') {st.tab='widget';st.utilityGroup='personal';st.toolView='countdown';render();$('#screen').scrollTop=0;return;}
+  if(a==='ref-tool') { st.toolView=el.dataset.tool||'';render();$('#screen').scrollTop=0;return; }
   if(a==='ref-week-shift') {
     const d=dateFromIso(st.toolWeek)||TODAY;
     const shifted=dateAdd(d,Number(el.dataset.delta||0));
@@ -608,7 +638,7 @@ function handleAction(el){
   }
   if(a==='today'){st.year=TODAY.year;st.month=TODAY.month;st.selected={...TODAY};render();return;}
   if(a==='pick-day'){const s=dateFromIso(el.dataset.date);if(s){st.selected=s;render()}return;}
-  if(a==='view-selected'){st.chosen={...st.selected};st.tab='convert';render();return;}
+  if(a==='view-selected'){st.chosen={...st.selected};st.tab='convert';st.convertMode='solar';render();return;}
   if(a==='add-event'){openEventModal();return;}
   if(a==='close-modal'){closeModal();return;}
   if(a==='delete-event'){const id=el.dataset.id;
@@ -621,7 +651,7 @@ function handleAction(el){
     st.converted=native?parse(AndroidApp.convert(d,m,y,l),{dates:[]}):{dates:[]};render();
     if(!native)toast('Chức năng đổi âm sang dương cần lõi Rust trên Android');return;
   }
-  if(a==='open-result'){const d=dateFromIso(el.dataset.date);if(d){st.chosen=d;st.tab='convert';st.converted=null;render();$('#screen').scrollTop=0;}return;}
+  if(a==='open-result'){const d=dateFromIso(el.dataset.date);if(d){st.chosen=d;st.tab='convert';st.convertMode='solar';st.converted=null;render();$('#screen').scrollTop=0;}return;}
   if(a==='purpose'){st.purpose=el.dataset.purpose;render();return;}
   if(a==='app-theme'){cfg.theme=el.dataset.theme;persist();render();return;}
   if(a==='widget-style'){cfg.widgetStyle=el.dataset.style;persist();render();return;}
@@ -653,6 +683,7 @@ function handleAction(el){
   if(a==='settings'){if(native){AndroidApp.openAppSettings();}else toast('Thiết lập hệ thống chỉ có trên Android');return;}
 }
 document.addEventListener('click',e=>{
+  if(e.target.closest('#event-reminders-options > summary'))st.eventSettingsOpen=!st.eventSettingsOpen;
   const nav=e.target.closest('[data-nav]');if(nav){showTab(nav.dataset.nav);return;}
   const action=e.target.closest('[data-action]');if(action&&action.type!=='checkbox'){handleAction(action)}
   if(e.target.id==='modal')closeModal();
@@ -708,7 +739,10 @@ window.hyperAppResumed=()=>{
   if(native){st.permissions=parse(AndroidApp.permissions(),{});st.weather=parse(AndroidApp.weather(),{});}
   if(st.tab==='events'||st.tab==='widget'||st.tab==='calendar')render();
 };
-window.hyperBack=()=>{if($('#color-modal').classList.contains('active'))closeColorPicker();else if($('#modal').classList.contains('active'))closeModal();else if(st.tab!=='calendar')showTab('calendar');else toast('Bạn đang ở trang lịch');};
+window.hyperBack=()=>{if($('#color-modal').classList.contains('active'))closeColorPicker();else if($('#modal').classList.contains('active'))closeModal();else if(st.tab==='widget'&&st.toolView){st.toolView='';render();}
+  else if(st.tab==='widget'&&st.utilityGroup!=='lookup'){st.utilityGroup='lookup';render();}
+  else if(st.tab==='convert'&&st.convertMode!=='solar'){st.convertMode='solar';render();}
+  else if(st.tab!=='calendar')showTab('calendar');else toast('Bạn đang ở trang lịch');};
 window.matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',()=>{if(cfg.theme==='auto')applyTheme()});
 window.hyperAppResumed();render();setInterval(()=>{
   if(st.tab==='widget'||st.tab==='calendar'){

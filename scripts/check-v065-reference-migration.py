@@ -34,7 +34,7 @@ m=re.search(r'const GOOD_HOURS: \[\[usize; 6\]; 6\] = \[(.*?)\];',almanac,re.S)
 assert m
 rows=[list(map(int,re.findall(r'\d+',line))) for line in m.group(1).splitlines() if '[' in line]
 assert len(rows)==6 and all(len(x)==6 and len(set(x))==6 and all(0<=v<12 for v in x) for x in rows)
-assert 'versionCode = 22' in gradle and 'versionName = "0.6.6"' in gradle
+assert re.search(r'versionCode\s*=\s*(2[2-9]|[3-9][0-9])',gradle) and re.search(r'versionName\s*=\s*"0\.6\.[6-9]"',gradle)
 assert 'targetSdk = 37' in gradle and 'minSdk = 26' in gradle
 assert 'android:allowBackup="false"' in manifest
 assert len(re.findall(r'<receiver android:name="\.(?:TodayWidgetProvider|MonthWidgetProvider|AgendaWidgetProvider|LunarWidgetProvider|MinimalWidgetProvider|WeatherWidgetProvider|ClassicWidgetProvider|NeonWidgetProvider|WeekWidgetProvider|MonthProWidgetProvider)"',manifest))==10

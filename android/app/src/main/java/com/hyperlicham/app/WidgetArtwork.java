@@ -658,11 +658,11 @@ final class WidgetArtwork {
     private void todayHighlight(float centerX,float top,float bottom,float width){
         RectF bounds=new RectF(centerX-width/2f,top,centerX+width/2f,bottom);
         p.reset();p.setAntiAlias(true);p.setStyle(Paint.Style.FILL);
-        p.setColor(withAlpha(Color.rgb(39,139,106),141));canvas.drawRoundRect(bounds,11,11,p);
-        p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(3.5f);
-        p.setColor(withAlpha(Color.rgb(255,202,99),57));canvas.drawRoundRect(bounds,11,11,p);
-        p.setStrokeWidth(1.5f);
-        p.setColor(withAlpha(Color.rgb(255,231,150),248));canvas.drawRoundRect(bounds,11,11,p);
+        p.setColor(withAlpha(Color.rgb(25,124,97),175));canvas.drawRoundRect(bounds,10,10,p);
+        p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(3.1f);
+        p.setColor(withAlpha(Color.rgb(255,201,96),92));canvas.drawRoundRect(bounds,10,10,p);
+        p.setStrokeWidth(1.7f);
+        p.setColor(withAlpha(Color.rgb(255,232,154),250));canvas.drawRoundRect(bounds,10,10,p);
         p.setStyle(Paint.Style.FILL);
     }
     /** Vector moon markers: full moon for the fifteenth, crescent for the first. */
@@ -713,12 +713,18 @@ final class WidgetArtwork {
             float centerX=gridLeft+(col+.5f)*columnWidth;
             float y=gridStart+row*rowH;
             boolean current=solarY==year&&solarM==month&&solarD==day;
-            if(current)todayHighlight(centerX,y-2,y+rowH-3,columnWidth-8f);
+            // One row must contain BOTH date baselines inside the selected-day
+            // border. Previously the lunar line was at y+29, while the border
+            // ended at y+26.6; on HyperOS the lunar 20 visibly crossed the frame.
+            final float highlightTop=y-3.5f;
+            final float highlightBottom=y+rowH+1.5f;
+            if(current)todayHighlight(centerX,highlightTop,highlightBottom,columnWidth-7f);
             int color=col==6?red:col==5?blue:foreground;
-            txtCenter(String.valueOf(day),centerX,y+17,current?18:16,color,true);
+            // FontMetrics-centred solar date keeps two-digit dates aligned.
+            centerTextInBox(String.valueOf(day),centerX,y+10.5f,current?17:16,color,true);
             String small=lunar.optInt("day")==1?"1/"+lunar.optInt("month"):
                     String.valueOf(lunar.optInt("day"));
-            txtCenter(small,centerX,y+29,9.5f,muted,false);
+            txtCenter(small,centerX,y+25.5f,9.8f,current?foreground:muted,current);
             if(lunar.optInt("day")==15)moonMarker(centerX+columnWidth*.31f,y+10,4.7f,true);
             else if(lunar.optInt("day")==1)moonMarker(centerX+columnWidth*.31f,y+10,4.7f,false);
             if(eventCounts.containsKey(day)||!item.optString("holiday","").isEmpty())

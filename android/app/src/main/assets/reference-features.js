@@ -163,15 +163,36 @@ const ReferenceFeatures = (() => {
     delete records[date];return writeJournal(records);
   }
   function panel(st){
-    const active=st.toolView||'';
-    return `<div class="section-head ref-section-head"><h2>${ic('sparkles')} Khám phá lịch Việt</h2><span class="pill gold">Tiện ích mới</span></div>
-      <div class="ref-top-intro">Các tiện ích bổ sung chạy ngay trong giao diện xanh ngọc hiện tại. Tính toán lịch dùng lõi Rust.</div>
-      ${toolChooser(active)}
-      ${active?`<section class="card ref-view" aria-label="Tiện ích ${h(active)}">
-      <button class="ref-back" type="button" data-action="ref-tool" data-tool="">${ic('chevron-left')} Thu gọn tiện ích</button>
-      ${active==='terms'?termsScreen():active==='hours'?hoursScreen(st):active==='weekly'?weekScreen(st):
-        active==='holidays'?holidayScreen():active==='countdown'?countdownScreen():active==='zodiac'?zodiacScreen(st):
-        active==='journal'?journalScreen(st):''}</section>`:''}`;
+    const group=['lookup','personal','appearance'].includes(st.utilityGroup)?st.utilityGroup:'lookup';
+    const selected=tools.find(x=>x[0]===st.toolView);
+    const active=selected && group!=='appearance'?selected[0]:'';
+    const lookup=['terms','hours','weekly','holidays','zodiac'];
+    const personal=['countdown','journal'];
+    const choices=group==='lookup'?lookup:personal;
+    const filtered=tools.filter(x=>choices.includes(x[0]));
+    const nav=[['lookup','Tra cứu lịch','calendar'],['personal','Sự kiện & cá nhân','heart'],['appearance','Widget & giao diện','widget']];
+    const headings={lookup:'Tra cứu âm dương & văn hóa',personal:'Kế hoạch và ghi chép cá nhân',appearance:'Widget, thời tiết & cài đặt'};
+    const sub={lookup:'Tra tiết khí, giờ tốt, lịch tuần, lễ Tết và Can Chi tuổi.',personal:'Sự kiện, lịch nhắc, đếm ngược và nhật ký cá nhân.',appearance:'10 mẫu widget, màu nền, thời tiết, theme và sao lưu.'};
+    const detail=active==='terms'?termsScreen():active==='hours'?hoursScreen(st):active==='weekly'?weekScreen(st):
+      active==='holidays'?holidayScreen():active==='countdown'?countdownScreen():active==='zodiac'?zodiacScreen(st):
+      active==='journal'?journalScreen(st):'';
+    return `<section class="hub-groups" aria-label="Nhóm chức năng">
+      <div class="hub-group-tabs" role="group" aria-label="Chọn nhóm tính năng">
+        ${nav.map(([id,name,icon])=>`<button type="button" data-action="utility-group" data-group="${id}" class="${group===id?'active':''}" aria-pressed="${group===id}">${ic(icon)}<span>${name}</span></button>`).join('')}
+      </div>
+      <div class="hub-group-label"><h2>${ic(group==='lookup'?'calendar':group==='personal'?'heart':'widget')} ${headings[group]}</h2><small>${sub[group]}</small></div>
+      ${group==='appearance'?'' : active?`<section class="card ref-view" aria-label="${h(selected[1])}">
+        <button class="ref-back" type="button" data-action="ref-tool" data-tool="">${ic('chevron-left')} Tất cả tiện ích ${group==='lookup'?'tra cứu':'cá nhân'}</button>
+        ${detail}</section>`:`<div class="ref-tools-grid hub-feature-grid" aria-label="Chức năng ${h(group)}">
+        ${filtered.map(([id,name,icon,subtitle])=>`<button type="button" class="ref-tool" data-action="ref-tool" data-tool="${id}">
+          <span class="ref-tool-icon">${ic(icon)}</span><span><b>${h(name)}</b><small>${h(subtitle)}</small></span>${ic('chevron-right','hub-card-arrow')}
+        </button>`).join('')}
+        </div>
+        <div class="hub-related-links" aria-label="Tác vụ liên quan">
+          ${group==='lookup'?`<button type="button" data-nav="convert">${ic('refresh')} Đổi âm–dương</button><button type="button" data-nav="good">${ic('sparkles')} Xem ngày tốt</button>`:
+          `<button type="button" data-nav="events">${ic('bell')} Sự kiện & nhắc lịch</button><button type="button" data-action="add-event">${ic('plus')} Tạo sự kiện</button>`}
+        </div>`}
+    </section>`;
   }
   return {panel,dayMini,saveJournal,deleteJournal};
 })();

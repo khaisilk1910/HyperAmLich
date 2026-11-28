@@ -41,6 +41,6 @@ assert 'Paint.FontMetrics fm=p.getFontMetrics()' in java
 assert 'float rowH=29.6f;' in java and 'float foot=274;' in java
 assert 'STYLES = {"hero","month","agenda","lunar","minimal"' in java
 assert len(re.findall(r'<receiver android:name="\.',(A/'AndroidManifest.xml').read_text()))>=10
-assert 'versionCode = 22' in gradle and 'versionName = "0.6.6"' in gradle
+assert re.search(r'versionCode\s*=\s*(2[2-9]|[3-9][0-9])',gradle) and re.search(r'versionName\s*=\s*"0\.6\.[6-9]"',gradle)
 assert 'targetSdk = 37' in gradle and 'minSdk = 26' in gradle
 print('PASS: dark/light gradient themes, Android bars, CSSOM previews, reference preset, 10 rounded widget designs, 6-row month and transparent options.')

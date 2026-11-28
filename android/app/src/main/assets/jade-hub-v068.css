@@ -1,0 +1,55 @@
+/* v0.6.8: goal-first feature groups without changing Rust or Android widget providers. */
+.hub-groups{margin:8px 0 9px}
+.hub-group-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:3px 0 10px}
+.hub-group-tabs button,.hub-widget-tabs button,.hub-convert-modes button{
+  appearance:none;cursor:pointer;border:1px solid rgba(128,239,206,.55);border-radius:13px;
+  color:#e3faed;background:linear-gradient(155deg,rgba(2,84,74,.94),rgba(3,48,51,.96));
+  font-weight:760;min-width:0;min-height:48px;display:flex;align-items:center;justify-content:center;
+  gap:5px;padding:6px 4px;text-align:center;font-size:11px;line-height:1.28;
+}
+.hub-group-tabs .ico,.hub-widget-tabs .ico,.hub-convert-modes .ico {height:17px;width:17px;flex-shrink:0;color:#ffe0a4}
+.hub-group-tabs button.active,.hub-widget-tabs button.active,.hub-convert-modes button.active{
+  border-color:rgba(255,224,152,.93);color:#ffe6a6;background:linear-gradient(135deg,#137c6b,#104f49 70%,#183e3f);
+  box-shadow:inset 0 0 0 1px rgba(255,213,127,.20),0 0 12px rgba(35,212,167,.24);
+}
+.hub-group-label{display:flex;flex-direction:column;gap:3px;margin:4px 1px 10px}
+.hub-group-label h2{display:flex;align-items:center;gap:6px;font-size:15px;color:var(--ink,#eafbf5);font-weight:850;line-height:1.25;margin:0}
+.hub-group-label h2 .ico{height:17px;width:17px;color:#e9c67f}
+.hub-group-label small{font-size:11.5px;line-height:1.4;color:var(--muted,#bde9db)}
+.hub-feature-grid{gap:7px!important;margin-bottom:7px!important}
+.hub-feature-grid .ref-tool{min-height:61px;padding:7px 8px;gap:7px;border-radius:15px}
+.hub-feature-grid .ref-tool-icon{flex-basis:30px;height:30px}
+.hub-feature-grid .ref-tool b{font-size:12px}
+.hub-feature-grid .ref-tool small{font-size:10.5px}
+.hub-card-arrow{width:12px;height:12px;flex-shrink:0;margin-left:auto;color:#e2d4a8}
+.hub-related-links,.hub-quick-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:8px 0}
+.hub-related-links button,.hub-quick-links button{
+  border:1px solid rgba(126,227,197,.55);background:rgba(3,83,75,.55);color:#f7f8e9;
+  padding:6px 8px;min-height:44px;border-radius:12px;display:flex;align-items:center;
+  justify-content:center;gap:5px;font-weight:750;font-size:11.5px;white-space:normal;
+}
+.hub-related-links .ico,.hub-quick-links .ico{width:15px;height:15px;color:#ffe0a7}
+.page-calendar .hub-quick-links{grid-template-columns:repeat(3,minmax(0,1fr));margin:9px 0}
+.page-calendar .hub-quick-links button{font-size:11px}
+.hub-widget-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:5px 0 11px}
+.hub-widget-tabs button{min-height:48px;font-size:10.5px}
+.hub-widget-area{min-width:0;display:block}
+.hub-widget-area .section-head:first-of-type{margin-top:7px}
+.hub-widget-area .widget-stage{margin-bottom:9px}
+.hub-primary{margin-top:8px}
+.hub-convert-modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:7px 0 9px}
+.hub-convert-modes button{min-height:48px;font-size:12px}
+.hub-disclosure{margin:13px 0;border:1px solid rgba(121,227,198,.66);border-radius:17px;background:linear-gradient(150deg,rgba(2,76,70,.82),rgba(1,47,47,.92));overflow:hidden}
+.hub-disclosure summary{list-style:none;padding:12px 13px;cursor:pointer;display:flex;align-items:center;gap:9px;font-size:12.5px;font-weight:800;color:#ffe3a6;min-height:44px}
+.hub-disclosure summary::-webkit-details-marker{display:none}
+.hub-disclosure summary .ico{width:18px;height:18px}
+.hub-disclosure summary .ico:last-child{margin-left:auto;transition:transform .2s}
+.hub-disclosure[open] summary .ico:last-child{transform:rotate(90deg)}
+.hub-disclosure-inner{padding:0 11px 12px}
+.hub-disclosure-inner .section-head{margin:10px 0 5px}
+.hub-disclosure-inner .card{margin:7px 0}
+.events-quick-links{grid-template-columns:1fr;max-width:100%;margin:9px 0}
+:root[data-theme=light] .hub-group-label h2{color:#075a4d}
+:root[data-theme=light] .hub-group-label small{color:#2b5b50}
+@media(max-width:360px){.hub-group-tabs button,.hub-widget-tabs button{font-size:10px;padding:6px 3px;gap:3px}.hub-group-tabs .ico,.hub-widget-tabs .ico{width:15px;height:15px}.hub-feature-grid .ref-tool b{font-size:11.5px}.hub-card-arrow{display:none}.hub-related-links button,.hub-quick-links button{font-size:10.5px}}
+@media(prefers-reduced-motion:reduce){.hub-disclosure summary .ico:last-child{transition:none}}
