@@ -33,5 +33,8 @@ assert 'data-cfg="reminderTime1"' in js and 'data-cfg="reminderTime2"' in js
 assert 'calendar-key' in js and 'moon-marker' in js
 ET.parse(root/'android/app/src/main/AndroidManifest.xml')
 gradle=(root/'android/app/build.gradle.kts').read_text()
-assert 'versionCode = 16' in gradle and 'versionName = "0.6.0"' in gradle
+# Accept later build-fix releases with the exact same Sắc Ngọc UI.
+vm=re.search(r'versionCode\s*=\s*(\d+)',gradle)
+assert vm and int(vm.group(1))>=16
+assert re.search(r'versionName\s*=\s*"0\.6\.\d+"',gradle)
 print('PASS: five premium tab skins, header, icon assets, 10-widget UI, original features, version and CSP.')

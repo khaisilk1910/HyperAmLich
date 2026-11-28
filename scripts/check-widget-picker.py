@@ -56,6 +56,8 @@ for style,classname,meta in expected:
     for key in ['minWidth','minHeight','targetCellWidth','targetCellHeight']:
         assert info.get(ns+key),style+': '+key
     png=res/'drawable-nodpi'/('widget_preview_'+style+'.png')
+    if not png.is_file():
+        raise SystemExit(f"Missing widget preview {png}. Restore with: python3 scripts/restore-widget-previews.py")
     blob=png.read_bytes()
     assert blob[:8]==b"\x89PNG\r\n\x1a\n",png
     width,height=struct.unpack(">II",blob[16:24])
