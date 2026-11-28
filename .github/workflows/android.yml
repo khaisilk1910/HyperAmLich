@@ -76,6 +76,11 @@ jobs:
         run: python3 scripts/check-v062-reference-widgets.py
       - name: v0.6.3 all ten coordinated jewel-glass widgets
         run: python3 scripts/check-v063-all-widgets.py
+      - name: Imported-category independent feature contracts
+        run: |
+          node --check android/app/src/main/assets/reference-features.js
+          node --check android/app/src/main/assets/app.js
+          python3 scripts/check-v065-reference-migration.py
       - name: Rust calendar and event engine tests
         run: cargo test --manifest-path rust-core/Cargo.toml
       - name: Validate build entrypoints

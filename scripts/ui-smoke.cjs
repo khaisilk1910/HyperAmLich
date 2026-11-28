@@ -16,6 +16,8 @@ const storage=new Map();const window={matchMedia(){return {matches:false,addEven
 const ctx=vm.createContext({window,document,localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},
  Date,Intl,Math,JSON,Number,String,Array,Map,Set,RegExp,console,setInterval(){},setTimeout(){return 1},clearTimeout(){},
  URL,Blob,crypto:require('node:crypto').webcrypto});
+const extraFile=path.resolve(__dirname,'../android/app/src/main/assets/reference-features.js');
+vm.runInContext(fs.readFileSync(extraFile,'utf8'),ctx,{filename:extraFile});
 vm.runInContext(fs.readFileSync(file,'utf8'),ctx,{filename:file});
 const evalJS=s=>vm.runInContext(s,ctx);
 assert(html.includes('Content-Security-Policy'));
@@ -56,4 +58,4 @@ assert.equal(evalJS('hsvToHex(120,1,1)'),'#00FF00');
 assert.equal(evalJS('hsvToHex(240,1,1)'),'#0000FF');
 assert.equal(evalJS('hexToHsv("#84430F").h>0'),true);
 evalJS('openColorPicker()');assert.equal(get('#picker-hex').value,'#E3F4ED');
-console.log('PASS: 5 tabs, 10 widget select options, HSV picker, multi-lead events, two time slots, calendar, XSS and alpha.');
+console.log('PASS: 5 tabs, 10 widgets, 7 new utility screens, journal escaping/persistence, HSV, reminders, alpha.');

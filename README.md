@@ -1,3 +1,10 @@
+> **v0.6.5 · Lịch Việt reference feature migration (partial).**
+> Seven original in-app utility modules (24 tiết khí, giờ hoàng đạo, lịch tuần,
+> lễ Tết, đếm ngược, con giáp/tuổi, nhật ký tâm an) while preserving the
+> emerald/gold UI and all ten widgets. Source APK feature audit and limitations:
+> [`docs/REFERENCE_LICHVIET_10_4_9_AUDIT.md`](docs/REFERENCE_LICHVIET_10_4_9_AUDIT.md).
+> This is a source build, not a certified HyperOS 4/Android 17 APK.
+
 ## 0.6.4 — Đồng bộ giao diện BÊN TRONG ứng dụng với widget xanh ngọc
 
 - Thiết kế lại nội dung **5 tab** dùng cùng gradient ngọc lục bảo, viền xanh neon và điểm nhấn vàng; mỗi tab vẫn giữ chức năng riêng.

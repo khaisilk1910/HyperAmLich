@@ -40,7 +40,7 @@ const defaults={m1:true,ram:true,lead:1,reminderTime1:'08:00',reminderTime2:'19:
 let stored = native ? parse(AndroidApp.loadState(),{}) : parse(localStorage.getItem('hyper-preview')||'{}',{});
 let cfg = {...defaults,...(stored.cfg||{})};
 let events=Array.isArray(stored.events)?stored.events.map(regularizeEvent).filter(Boolean).slice(0,1000):[];
-const st={tab:'calendar',year:TODAY.year,month:TODAY.month,selected:{...TODAY},chosen:{...TODAY},from:iso(TODAY),goodStart:iso(TODAY),purpose:'c',filter:false,converted:null,permissions:{},weather:{},widgetPreviewYear:TODAY.year,widgetPreviewMonth:TODAY.month};
+const st={tab:'calendar',year:TODAY.year,month:TODAY.month,selected:{...TODAY},chosen:{...TODAY},from:iso(TODAY),goodStart:iso(TODAY),purpose:'c',filter:false,converted:null,permissions:{},weather:{},widgetPreviewYear:TODAY.year,widgetPreviewMonth:TODAY.month,toolView:'',toolDate:iso(TODAY),toolWeek:iso(TODAY),birthDate:'1990-07-01'};
 function regularizeEvent(e){
   if(!e||typeof e!=='object')return null;
   const title=String(e.title||e.t||'').trim().slice(0,180);
@@ -197,6 +197,7 @@ function calendarScreen(){
         ${today.holiday?`<span class="hero-holiday">${ic('gift','s')} ${h(today.holiday)}</span>`:''}</div>
     </section>
     ${homeWeatherCard()}
+    ${ReferenceFeatures.dayMini(today)}
     ${bannerUpcoming()}
     <div class="month-head"><div><strong>Tháng ${pad(st.month)} · ${st.year}</strong><small>Ngày dương và ngày âm cùng một nơi</small></div>
       <div class="arrow-set"><button class="icon-button" data-action="prev-month" aria-label="Tháng trước">${ic('chevron-left')}</button>
@@ -431,6 +432,7 @@ function widgetScreen(){
   const weather=st.weather||{};
   const temp=weather.city===cfg.city&&weather.updated&&Date.now()-weather.updated<6*3600_000&&Number.isFinite(+weather.temperature)?`${Math.round(weather.temperature)}°C`:'--°C';
   return `<div class="page-heading widget-heading"><div class="heading-copy"><span class="heading-kicker">✦ KHÔNG GIAN CỦA BẠN</span><h1 class="page-title">${ic('widget')} Widget & cá nhân hóa</h1><p class="page-sub">Mỗi widget một nét riêng, bảng màu không giới hạn và lịch âm từ Rust.</p></div><img src="luxe-icons/compass.webp" alt="" class="heading-art"></div>
+    ${ReferenceFeatures.panel(st)}
     <div class="section-head"><h2>${ic('star')} Xem trước widget</h2><span class="pill gold">${h(widgetNames[cfg.widgetStyle]||'Đồng hồ nổi bật')}</span></div>
     ${widgetPreview()}
     <div class="section-head"><h2>${ic('layout')} Chọn trong 10 mẫu</h2></div>
@@ -565,6 +567,26 @@ function saveEvent(form){
 }
 function handleAction(el){
   const a=el.dataset.action;
+  if(a==='ref-tool') { st.toolView=el.dataset.tool||'';render();return; }
+  if(a==='ref-week-shift') {
+    const d=dateFromIso(st.toolWeek)||TODAY;
+    const shifted=dateAdd(d,Number(el.dataset.delta||0));
+    if(shifted.year>=1900&&shifted.year<=2100){st.toolWeek=iso(shifted);render();}
+    return;
+  }
+  if(a==='ref-open-date') {
+    const d=dateFromIso(el.dataset.date);
+    if(d){st.year=d.year;st.month=d.month;st.selected=d;showTab('calendar');}
+    return;
+  }
+  if(a==='ref-save-journal') {
+    toast(ReferenceFeatures.saveJournal(st)?'Đã lưu nhật ký trên thiết bị':'Không lưu được nhật ký');render();return;
+  }
+  if(a==='ref-delete-journal') {
+    if(window.confirm('Xóa ghi chú ngày này?')){
+      toast(ReferenceFeatures.deleteJournal(st)?'Đã xóa ghi chú':'Không xóa được ghi chú');render();
+    }return;
+  }
   if(a==='prev-month'||a==='next-month'){
     let n=a==='prev-month'?-1:1;
     const d=dateAdd({day:1,month:st.month,year:st.year},n===1?32:-1);
@@ -619,6 +641,14 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('change',e=>{
   const target=e.target;
+  if(target.dataset.action==='ref-pick-date') {
+    const d=dateFromIso(target.value);if(d){st.toolDate=iso(d);render();}
+    else toast('Ngày không hợp lệ');return;
+  }
+  if(target.dataset.action==='ref-birth-date') {
+    const d=dateFromIso(target.value);if(d){st.birthDate=iso(d);render();}
+    else toast('Ngày sinh không hợp lệ');return;
+  }
   if(target.id==='widget-style-select'){cfg.widgetStyle=widgetNames[target.value]?target.value:'hero';persist();render();return;}
   if(target.id==='event-kind'){const isL=target.value==='lunar';$('#event-solar')?.classList.toggle('hidden',isL);$('#event-lunar')?.classList.toggle('hidden',!isL);return;}
   if(target.dataset.cfg){const key=target.dataset.cfg;

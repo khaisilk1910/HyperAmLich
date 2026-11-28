@@ -4,6 +4,7 @@
 //! No dependencies, no filesystem, network, globals, unsafe calendar algorithms.
 use std::{ffi::{CString, c_char}, f64::consts::PI};
 mod events;
+mod almanac;
 
 const T: f64 = 7.0;
 const CAN: [&str; 10] = ["Giáp", "Ất", "Bính", "Đinh", "Mậu", "Kỷ", "Canh", "Tân", "Nhâm", "Quý"];
@@ -184,15 +185,18 @@ fn day_json_obj(s:Solar)->String {
     let weekday=(jd+1).rem_euclid(7) as usize;
     let day_can_chi=format!("{} {}",CAN[(jd+9).rem_euclid(10) as usize], CHI[cd]);
     let month_can_chi=format!("{} {}",CAN[(l.year*12+l.month+3).rem_euclid(10) as usize],CHI[(l.month+1).rem_euclid(12) as usize]);
+    let good_hours=almanac::hours_json(cd);
+    let solar_term=almanac::solar_term_json(s);
+    let xung_chi=CHI[(cd+6)%12];
     let tags_json=tags.iter().map(|x|format!("\"{}\"",x)).collect::<Vec<_>>().join(",");
     format!(concat!("{{\"solar\":{{\"day\":{},\"month\":{},\"year\":{},\"weekday\":\"{}\",\"weekdayIndex\":{}}},",
          "\"lunar\":{{\"day\":{},\"month\":{},\"year\":{},\"leap\":{},\"yearName\":\"{}\"}},",
          "\"dayCanChi\":\"{}\",\"monthCanChi\":\"{}\",\"star\":\"{}\",\"hoangDao\":{},",
          "\"truc\":\"{}\",\"score\":{},\"label\":\"{}\",\"suitable\":\"{}\",\"avoid\":\"{}\",",
-         "\"suitableCodes\":\"{}\",\"avoidCodes\":\"{}\",\"tags\":[{}],\"holiday\":\"{}\"}}"),
+         "\"suitableCodes\":\"{}\",\"avoidCodes\":\"{}\",\"tags\":[{}],\"holiday\":\"{}\",\"goodHours\":{},\"solarTerm\":{},\"xungChi\":\"{}\"}}"),
         s.day,s.month,s.year,WD[weekday],weekday,
         l.day,l.month,l.year,l.leap,year_name(l.year),
-        day_can_chi,month_can_chi,star.0,star.1,tr.0,score,label,activity_names(tr.2),activity_names(tr.3),tr.2,tr.3,tags_json,holiday(s,l))
+        day_can_chi,month_can_chi,star.0,star.1,tr.0,score,label,activity_names(tr.2),activity_names(tr.3),tr.2,tr.3,tags_json,holiday(s,l),good_hours,solar_term,xung_chi)
 }
 fn day_json(y:i32,m:i32,d:i32)->String{day_json_obj(Solar{day:d,month:m,year:y})}
 fn month_json(y:i32,m:i32)->String {
