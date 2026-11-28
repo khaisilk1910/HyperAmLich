@@ -1,3 +1,6 @@
+> **v0.6.6 · Sửa hiển thị widget và nền gradient sáng/tối.**
+> Tăng viền cyan/khung vàng, căn số âm lịch và màu chữ; thêm preset nền ngọc 100% như ảnh mẫu cho các widget đã cài, sửa xem trước WebView. Cả theme tối và sáng đều có nhiều lớp gradient xanh ngọc, không còn nền chỉ đen/trắng. Android system bars đồng bộ theme. **Chưa build/cài thử APK trên HyperOS 4**. [Xem chi tiết](docs/CHANGES_0_6_6.md).
+
 > **v0.6.5 · Lịch Việt reference feature migration (partial).**
 > Seven original in-app utility modules (24 tiết khí, giờ hoàng đạo, lịch tuần,
 > lễ Tết, đếm ngược, con giáp/tuổi, nhật ký tâm an) while preserving the

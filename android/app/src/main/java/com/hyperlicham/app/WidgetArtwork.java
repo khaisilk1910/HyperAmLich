@@ -182,24 +182,37 @@ final class WidgetArtwork {
         p.setShader(new LinearGradient(0,0,W,H,withAlpha(top,alpha),withAlpha(bottom,alpha),Shader.TileMode.CLAMP));
         canvas.drawRect(0,0,W,H,p);p.setShader(null);
         // These ellipses are clipped to the rounded card and never cross its outer edge.
-        p.setColor(withAlpha(Color.rgb(120,255,236),Math.min(21,alpha/10)));
-        canvas.drawCircle(W+14,9,119,p);
-        p.setColor(withAlpha(Color.rgb(191,242,224),Math.min(15,alpha/14)));
-        canvas.drawCircle(W+2,5,69,p);
+        p.setColor(withAlpha(Color.rgb(88,245,209),Math.min(57,alpha/4)));
+        canvas.drawCircle(W+13,7,128,p);
+        p.setColor(withAlpha(Color.rgb(202,255,223),Math.min(24,alpha/9)));
+        canvas.drawCircle(W+5,3,71,p);
+        // The diagonal and bottom shine stay entirely within the card clip.
+        p.setShader(new LinearGradient(14,0,W*.73f,H*.78f,
+            withAlpha(Color.rgb(99,255,214),Math.min(42,alpha/5)),
+            withAlpha(Color.rgb(0,68,59),0),Shader.TileMode.CLAMP));
+        canvas.drawRect(0,0,W,H,p);p.setShader(null);
         p.setShader(new LinearGradient(0,0,W*.80f,H*.63f,
             withAlpha(Color.rgb(2,55,59),0),withAlpha(Color.rgb(0,5,13),Math.min(80,alpha/3)),Shader.TileMode.CLAMP));
         canvas.drawRect(0,0,W,H,p);p.setShader(null);
     }
     private void drawCardFrame(){
         if(backgroundOpacity<=0)return;
+        // Three inset strokes create a visible cyan halo without drawing outside
+        // the rounded bitmap. This also avoids the square glow on HyperOS.
         p.reset();p.setAntiAlias(true);p.setStyle(Paint.Style.STROKE);
-        p.setStrokeWidth(2.8f);p.setColor(withAlpha(Color.rgb(22,219,210),64));
-        canvas.drawRoundRect(new RectF(2,2,W-2,H-2),27,27,p);
-        p.setStrokeWidth(1.15f);
+        p.setStrokeWidth(8f);p.setColor(withAlpha(Color.rgb(0,218,203),45));
+        canvas.drawRoundRect(new RectF(5f,5f,W-5f,H-5f),25f,25f,p);
+        p.setStrokeWidth(4.2f);p.setColor(withAlpha(Color.rgb(51,255,230),95));
+        canvas.drawRoundRect(new RectF(4f,4f,W-4f,H-4f),25f,25f,p);
+        p.setStrokeWidth(1.65f);
         p.setShader(new LinearGradient(0,0,W,H,
-            withAlpha(Color.rgb(189,248,238),215),withAlpha(Color.rgb(137,238,225),160),Shader.TileMode.CLAMP));
-        canvas.drawRoundRect(new RectF(1.5f,1.5f,W-1.5f,H-1.5f),27,27,p);
+            withAlpha(Color.rgb(195,255,240),247),
+            withAlpha(Color.rgb(91,247,228),236),Shader.TileMode.CLAMP));
+        canvas.drawRoundRect(new RectF(2f,2f,W-2f,H-2f),26f,26f,p);
         p.setShader(null);p.setStyle(Paint.Style.FILL);
+        // A narrow specular reflection at the top and bottom; no sharp corner.
+        line(37,3.5f,W*.62f,3.5f,withAlpha(Color.WHITE,120),1f);
+        line(W*.51f,H-3.5f,W-37,H-3.5f,withAlpha(Color.rgb(155,255,234),140),1.2f);
     }
         /** All date cells use the same column centre as the weekday heading. */
     private void txt(String value,float x,float y,float size,int color,boolean bold){
@@ -339,12 +352,17 @@ final class WidgetArtwork {
         textAt(text,centerX,centerY-(fm.ascent+fm.descent)/2f,size,color,bold,Paint.Align.CENTER);
     }
     private void goldOutline(float l,float t,float r,float b,float radius){
-        p.reset();p.setAntiAlias(true);p.setStrokeWidth(1.4f);p.setStyle(Paint.Style.STROKE);
-        p.setShader(new LinearGradient(l,t,r,b,withAlpha(gold,212),
-            withAlpha(gold,102),Shader.TileMode.CLAMP));
-        p.setShadowLayer(3.5f,0,0,withAlpha(gold,103));
+        if(backgroundOpacity<=0)return;
+        p.reset();p.setAntiAlias(true);p.setStyle(Paint.Style.STROKE);
+        p.setStrokeWidth(5.4f);p.setColor(withAlpha(Color.rgb(255,192,83),49));
+        canvas.drawRoundRect(new RectF(l+1.3f,t+1.3f,r-1.3f,b-1.3f),radius,radius,p);
+        p.setStrokeWidth(2.5f);p.setColor(withAlpha(Color.rgb(255,217,130),107));
+        canvas.drawRoundRect(new RectF(l+.8f,t+.8f,r-.8f,b-.8f),radius,radius,p);
+        p.setStrokeWidth(1.25f);
+        p.setShader(new LinearGradient(l,t,r,b,withAlpha(Color.rgb(255,246,187),238),
+            withAlpha(Color.rgb(231,167,69),201),Shader.TileMode.CLAMP));
         canvas.drawRoundRect(new RectF(l,t,r,b),radius,radius,p);
-        p.clearShadowLayer();p.setShader(null);p.setStyle(Paint.Style.FILL);
+        p.setShader(null);p.setStyle(Paint.Style.FILL);
     }
     /** Numeral baseline is derived from FontMetrics, so the glyph sits at the
      * true visual centre of its plate regardless of device font and screen size. */
@@ -354,9 +372,14 @@ final class WidgetArtwork {
         p.setTextSize(size);p.setTextAlign(Paint.Align.CENTER);
         Paint.FontMetrics fm=p.getFontMetrics();
         float baseline=cy-(fm.ascent+fm.descent)/2f;
+        // Ivory-to-gold date numerals, with a subtle keyline like the reference.
+        p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(2f);
+        p.setColor(withAlpha(Color.rgb(211,153,53),165));
+        canvas.drawText(lunarDayText(),cx,baseline+1.3f,p);
+        p.setStyle(Paint.Style.FILL);
         p.setShader(new LinearGradient(cx,cy-size*.50f,cx,cy+size*.50f,
-                foreground,blend(foreground,gold,.47f),Shader.TileMode.CLAMP));
-        p.setShadowLayer(3f,0f,2f,withAlpha(Color.BLACK,159));
+                Color.rgb(255,255,252),Color.rgb(255,221,144),Shader.TileMode.CLAMP));
+        p.setShadowLayer(3.3f,0f,2f,withAlpha(Color.BLACK,194));
         canvas.drawText(lunarDayText(),cx,baseline,p);
         p.clearShadowLayer();p.setShader(null);
     }
@@ -365,12 +388,23 @@ final class WidgetArtwork {
     }
     /** Emerald-gold inner plates are shared by all seven supplementary designs. */
     private void jewelPlate(float l,float t,float r,float b,float radius){
-        panel(l,t,r,b,radius,withAlpha(Color.rgb(112,194,153),24));
+        panel(l,t,r,b,radius,withAlpha(Color.rgb(4,63,53),
+            Math.round(176f*backgroundOpacity/100f)));
+        // Jewel plate is opaque enough to keep the oversized lunar numeral
+        // legible on the busy wallpaper seen in the user screenshot.
         goldOutline(l+.7f,t+.7f,r-.7f,b-.7f,radius);
     }
     private void lunarDayPlate(float left,float top,float right,float bottom,boolean huge){
-        panel(left,top,right,bottom,21,withAlpha(Color.rgb(97,178,139),30));
+        panel(left,top,right,bottom,21,withAlpha(Color.rgb(4,71,56),
+            Math.round(189f*backgroundOpacity/100f)));
         goldOutline(left+1,top+1,right-1,bottom-1,20);
+        // Quiet radial seal behind the day, independent of fonts/emoji.
+        if(backgroundOpacity>0){
+            float cy=(top+bottom)/2f;
+            float dial=Math.min(right-left,bottom-top)*.39f;
+            ring((left+right)/2f,cy,dial,withAlpha(gold,28),.8f);
+            ring((left+right)/2f,cy,dial*.83f,withAlpha(gold,23),.7f);
+        }
         float cx=(left+right)/2f;
         txtCenter("ÂM LỊCH",cx,top+24,12,gold,true);
         float numberTop=top+31,numberBottom=bottom-33;
@@ -398,22 +432,28 @@ final class WidgetArtwork {
         // Reference design: luminous framed lunar date left; neatly stacked
         // real weather, solar date and Can Chi right. No lotus or clock.
         float left=17,right=201;
-        panel(left,16,right,155,21,withAlpha(Color.rgb(133,204,152),26));
+        panel(left,16,right,155,21,withAlpha(Color.rgb(4,80,58),
+            Math.round(198f*backgroundOpacity/100f)));
         goldOutline(left,16,right,155,21);
+        if(backgroundOpacity>0){
+            ring(109,86,56,withAlpha(gold,25),.8f);
+            ring(109,86,65,withAlpha(gold,18),.8f);
+        }
         // Small breaks in the top border visually frame the title.
-        panel(71,12,147,23,0,withAlpha(blend(accent,Color.BLACK,.44f),255));
-        txtCenter("ÂM LỊCH",109,22,13,gold,true);
+        panel(72,12,146,25,6,withAlpha(Color.rgb(0,57,50),
+            Math.round(239f*backgroundOpacity/100f)));
+        txtCenter("ÂM LỊCH",109,22.5f,13,gold,true);
         glossyHeroNumber(109,85);
         txtCenter(lunarMonthText(),109,140,16,gold,true);
         line(214,14,214,157,withAlpha(gold,192),1.45f);
         // Do not let the weather span intrude into the right-side text block.
         weatherIcon(245,29,.76f);
         txt(temp(),274,35,27,foreground,true);
-        truncate(city(),331,30,53,11,secondary,true);
+        truncate(city(),329,31,53,10.6f,secondary,true);
         truncate(weatherLabel(),275,49,105,10.5f,secondary,false);
         line(230,60,381,60,withAlpha(gold,148),1.25f);
         txt("DƯƠNG LỊCH",232,77,11.5f,gold,true);
-        truncate(solarDateShort(),232,101,146,20,foreground,true);
+        truncate(solarDateShort(),232,101,148,19,foreground,true);
         truncate(lunarYearText(),232,119,148,13,gold,true);
         truncate("Ngày "+dayStem(),232,135,147,10.8f,secondary,true);
         truncate("Tháng "+monthStem(),232,148,148,10.6f,secondary,false);
@@ -618,9 +658,11 @@ final class WidgetArtwork {
     private void todayHighlight(float centerX,float top,float bottom,float width){
         RectF bounds=new RectF(centerX-width/2f,top,centerX+width/2f,bottom);
         p.reset();p.setAntiAlias(true);p.setStyle(Paint.Style.FILL);
-        p.setColor(withAlpha(gold,59));canvas.drawRoundRect(bounds,11,11,p);
-        p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(1.2f);
-        p.setColor(withAlpha(gold,175));canvas.drawRoundRect(bounds,11,11,p);
+        p.setColor(withAlpha(Color.rgb(39,139,106),141));canvas.drawRoundRect(bounds,11,11,p);
+        p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(3.5f);
+        p.setColor(withAlpha(Color.rgb(255,202,99),57));canvas.drawRoundRect(bounds,11,11,p);
+        p.setStrokeWidth(1.5f);
+        p.setColor(withAlpha(Color.rgb(255,231,150),248));canvas.drawRoundRect(bounds,11,11,p);
         p.setStyle(Paint.Style.FILL);
     }
     /** Vector moon markers: full moon for the fifteenth, crescent for the first. */
@@ -643,7 +685,8 @@ final class WidgetArtwork {
     private void monthGrid(boolean agenda,boolean pro){
         // Compact 4x3 calendar, preserving navigation (real RemoteViews), seven
         // aligned columns, all six possible weeks and live lunar-date markers.
-        txt(agenda?"LỊCH & SỰ KIỆN":pro?"LỊCH VẠN NIÊN":"LỊCH THÁNG",18,25,12,secondary,true);
+        txt(agenda?"LỊCH & SỰ KIỆN":pro?"LỊCH VẠN NIÊN":"LỊCH THÁNG",18,25,12,gold,true);
+        line(114,21,243,21,withAlpha(gold,115),.85f);
         txt(String.format(Locale.ROOT,"%02d / %04d",month,year),18,53,26,foreground,true);
         // No weather overlay on month: the top-right is reserved for navigation.
         final float gridLeft=17f,gridRight=383f;
@@ -660,6 +703,7 @@ final class WidgetArtwork {
         catch(Exception | LinkageError ex){days=new JSONArray();}
         Calendar first=(Calendar)now.clone();first.clear();first.set(year,month-1,1,12,0,0);
         int offset=(first.get(Calendar.DAY_OF_WEEK)+5)%7;
+        line(18,83,382,83,withAlpha(Color.rgb(122,244,218),95),.7f);
         final float gridStart=top+8f;
         int lastWeek=Math.min(5,(offset+days.length()-1)/7);
         for(int day=1;day<=days.length();day++){

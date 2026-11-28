@@ -81,6 +81,10 @@ jobs:
           node --check android/app/src/main/assets/reference-features.js
           node --check android/app/src/main/assets/app.js
           python3 scripts/check-v065-reference-migration.py
+      - name: v0.6.6 widget and dual-gradient theme contracts
+        run: |
+          python3 scripts/check-v064-inapp-jade.py
+          python3 scripts/check-v066-theme-widgets.py
       - name: Rust calendar and event engine tests
         run: cargo test --manifest-path rust-core/Cargo.toml
       - name: Validate build entrypoints

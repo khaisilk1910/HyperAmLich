@@ -1,0 +1,46 @@
+#!/usr/bin/env python3
+"""v0.6.6 source contracts, separate from Android 17/HyperOS device QA."""
+from pathlib import Path
+import re
+ROOT=Path(__file__).resolve().parents[1]
+A=ROOT/'android/app/src/main'
+java=(A/'java/com/hyperlicham/app/WidgetArtwork.java').read_text()
+activity=(A/'java/com/hyperlicham/app/MainActivity.java').read_text()
+js=(A/'assets/app.js').read_text()
+html=(A/'assets/index.html').read_text()
+css=(A/'assets/jade-wallpaper-v066.css').read_text()
+gradle=(ROOT/'android/app/build.gradle.kts').read_text()
+assert '<link rel="stylesheet" href="jade-wallpaper-v066.css">' in html
+assert ':root[data-theme=dark]' in css and ':root[data-theme=light]' in css
+assert '--back-mid:#073e38' in css and '--back-mid:#e4f5e9' in css
+assert '#app-shell' in css and 'linear-gradient(161deg' in css
+assert '.topbar:before' in css and '.jade-home-title' in css
+assert "a==='widget-reference-preset'" in js
+for item in ("cfg.widgetColor='#087564'",'cfg.widgetOpacity=100','cfg.widgetTransparent=false',"cfg.widgetText='light'"):
+    assert item in js,item
+assert 'AndroidApp.applyWidgetStyles()' in js
+assert 'style="--wp-top:' not in js  # previously blocked by CSP
+assert 'data-top="${face(top)}" data-bottom="${face(bottom)}"' in js
+assert "stage.style.setProperty('--wp-top'" in js
+assert "stage.style.setProperty('--wp-bottom'" in js
+assert 'let lastAppliedNativeTheme' in js
+assert 'AndroidApp.setAppTheme(theme===' in js
+assert '@JavascriptInterface public void setAppTheme(boolean light)' in activity
+assert 'WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS' in activity
+assert 'WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS' in activity
+assert 'runOnUiThread(' in activity
+assert 'if(backgroundOpacity<=0)return;' in java
+assert 'Math.round(198f*backgroundOpacity/100f)' in java
+assert 'Math.round(189f*backgroundOpacity/100f)' in java
+assert 'Math.round(176f*backgroundOpacity/100f)' in java
+assert 'Math.round(239f*backgroundOpacity/100f)' in java
+assert 'canvas.clipPath(cardClip);' in java
+assert 'p.setStrokeWidth(8f)' in java and 'p.setStrokeWidth(1.65f)' in java
+assert 'private void goldOutline(' in java and 'private void premiumLunarNumber(' in java
+assert 'Paint.FontMetrics fm=p.getFontMetrics()' in java
+assert 'float rowH=29.6f;' in java and 'float foot=274;' in java
+assert 'STYLES = {"hero","month","agenda","lunar","minimal"' in java
+assert len(re.findall(r'<receiver android:name="\.',(A/'AndroidManifest.xml').read_text()))>=10
+assert 'versionCode = 22' in gradle and 'versionName = "0.6.6"' in gradle
+assert 'targetSdk = 37' in gradle and 'minSdk = 26' in gradle
+print('PASS: dark/light gradient themes, Android bars, CSSOM previews, reference preset, 10 rounded widget designs, 6-row month and transparent options.')

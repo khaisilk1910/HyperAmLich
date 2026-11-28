@@ -132,9 +132,15 @@ function remindersNext(days=40){
   });
   return results.sort((a,b)=>a.remaining-b.remaining||a.title.localeCompare(b.title,'vi'));
 }
+let lastAppliedNativeTheme='';
 function applyTheme(){
   const theme=cfg.theme==='auto'?(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):cfg.theme;
   document.documentElement.dataset.theme=theme;
+  // Keep Android 17/HyperOS status-bar ink and safe-area surface in sync with
+  // the in-app palette. Avoid redundant bridge calls on ordinary re-renders.
+  if(native && theme!==lastAppliedNativeTheme && typeof AndroidApp.setAppTheme==='function'){
+    AndroidApp.setAppTheme(theme==='light');lastAppliedNativeTheme=theme;
+  }
   $('#theme-shortcut').innerHTML=ic(theme==='dark'?'sun':'moon');
 }
 function showTab(tab){st.tab=tab;render();$('#screen').scrollTop=0;}
@@ -320,6 +326,10 @@ function syncWidgetPreviewCSS(){
   const stage=$('.widget-stage');
   if(stage?.style){stage.style.setProperty('--wp-bg',stage.getAttribute('data-bg')||'rgba(18,111,96,.94)');
     stage.style.setProperty('--wp-accent',stage.getAttribute('data-accent')||'#126F60');
+    // HTML style= is blocked by the local WebView CSP. Apply generated colours
+    // through the CSSOM, not through an ignored inline attribute.
+    stage.style.setProperty('--wp-top',stage.getAttribute('data-top')||'rgba(9,80,69,.94)');
+    stage.style.setProperty('--wp-bottom',stage.getAttribute('data-bottom')||'rgba(4,41,43,.94)');
     stage.classList.toggle('outline-text',cfg.widgetTransparent||Number(cfg.widgetOpacity)<70); }
   document.querySelectorAll?.('[data-widget-color]').forEach(el=>{
     if(el?.style)el.style.backgroundColor=el.dataset.widgetColor;
@@ -426,7 +436,7 @@ function widgetPreview(){
   }
   // Use the same opacity on BOTH gradient stops as the native Canvas.
   const face=arr=>`rgba(${arr.map(v=>Math.round(v)).join(',')},${opacity})`;
-  return `<div class="widget-stage ${h(type)} ${textMode} ${opacity===0?'transparent':''}" data-bg="${bg}" data-accent="${valid}" style="--wp-top:${face(top)};--wp-bottom:${face(bottom)}">${inner}</div>`;
+  return `<div class="widget-stage ${h(type)} ${textMode} ${opacity===0?'transparent':''}" data-bg="${bg}" data-accent="${valid}" data-top="${face(top)}" data-bottom="${face(bottom)}">${inner}</div>`;
 }
 function widgetScreen(){
   const weather=st.weather||{};
@@ -455,7 +465,9 @@ function widgetScreen(){
     <div class="weather-data-grid"><div><b>${h(temp)}</b><small>${h(weatherDesc(weather.code))}</small></div><div><b>${weather.humidity??'--'}%</b><small>Độ ẩm</small></div><div><b>${weather.wind??'--'}</b><small>Gió km/h</small></div><div><b>${weather.max??'--'}°</b><small>Nhiệt độ cao</small></div></div>
     <div class="tiny-line">${ic('clock')} ${weather.updated?`Cập nhật: ${h(new Date(weather.updated).toLocaleString('vi-VN'))}`:'Chưa có bản tin thời tiết.'}</div>
     <div class="tiny-line">${ic('shield')} Không dùng GPS. Thời tiết từ Open-Meteo; cập nhật định kỳ, có thể trễ do giới hạn pin.</div></div>
-    <div class="stack"><button class="button full" data-action="pin-widget">${ic('plus')} Thêm widget mới với mẫu đã chọn</button>
+    <div class="stack"><button class="button full reference-preset" data-action="widget-reference-preset">${ic('sparkles')} Áp dụng giao diện nổi bật như ảnh mẫu</button>
+    <div class="widget-preset-help">Nền xanh ngọc đậm 100%, số âm lịch vàng sáng, chữ trắng rõ ràng. Tự cập nhật cả widget đã cài, giữ nguyên kiểu và kích thước.</div>
+    <button class="button full" data-action="pin-widget">${ic('plus')} Thêm widget mới với mẫu đã chọn</button>
     <button class="button ghost full" data-action="widget-apply-all">${ic('refresh')} Áp dụng màu cho các widget đã cài</button></div>
     <div class="notice">${ic('info')} Mẫu lịch tháng có nút « / ‹ / ⌂ / › / » để lùi năm, lùi tháng, trở về hôm nay, tiến tháng và tiến năm. Tô màu hôm nay; Thứ bảy, Chủ nhật, rằm, mùng 1 và ngày có sự kiện dùng ký hiệu riêng. Kéo widget lớn hơn để xem đủ 6 hàng ngày.</div>
     <div class="section-head"><h2>${ic('settings')} Giao diện ứng dụng</h2></div>
@@ -626,7 +638,13 @@ function handleAction(el){
   if(a==='cycle-theme'){cfg.theme=cfg.theme==='auto'?'light':cfg.theme==='light'?'dark':'auto';persist();render();return;}
   if(a==='notify-permission'){if(native){if(st.permissions.notifications)AndroidApp.openAppSettings();else AndroidApp.requestNotifications();}else toast('Chỉ dùng được khi cài trên Android');return;}
   if(a==='exact-permission'){if(native){if(st.permissions.exact)toast('Đã có quyền báo đúng giờ');else AndroidApp.requestExactAlarm();}else toast('Chỉ dùng được khi cài trên Android');return;}
-  if(a==='widget-apply-all'){if(native){AndroidApp.applyWidgetStyles();toast('Đang áp dụng cho các widget đã cài');}else toast('Chỉ dùng trên Android');return;}
+  if(a==='widget-reference-preset'){
+    cfg.widgetColor='#087564';cfg.widgetOpacity=100;cfg.widgetTransparent=false;cfg.widgetText='light';
+    if(!persist())return;
+    if(native)AndroidApp.applyWidgetStyles();
+    render();toast('Đã chọn nền ngọc nổi bật và đồng bộ widget');return;
+  }
+  if(a==='widget-apply-all'){if(native){AndroidApp.applyWidgetStyles();toast('Đã gửi lệnh cập nhật widget đã cài');}else toast('Chỉ dùng trên Android');return;}
   if(a==='pin-widget'){if(native){AndroidApp.pinWidget();}else toast('Widget chỉ có trong ứng dụng Android');return;}
   if(a==='refresh-weather'){if(native){AndroidApp.refreshWeather();toast('Đang làm mới thời tiết');}else toast('Chỉ cập nhật trên điện thoại Android');return;}
   if(a==='export'){const backup=JSON.stringify({format:'hyperlicham-backup',version:2,exportedAt:new Date().toISOString(),events,cfg},null,2);

@@ -34,18 +34,12 @@ m=re.search(r'const GOOD_HOURS: \[\[usize; 6\]; 6\] = \[(.*?)\];',almanac,re.S)
 assert m
 rows=[list(map(int,re.findall(r'\d+',line))) for line in m.group(1).splitlines() if '[' in line]
 assert len(rows)==6 and all(len(x)==6 and len(set(x))==6 and all(0<=v<12 for v in x) for x in rows)
-assert 'versionCode = 21' in gradle and 'versionName = "0.6.5"' in gradle
+assert 'versionCode = 22' in gradle and 'versionName = "0.6.6"' in gradle
 assert 'targetSdk = 37' in gradle and 'minSdk = 26' in gradle
 assert 'android:allowBackup="false"' in manifest
 assert len(re.findall(r'<receiver android:name="\.(?:TodayWidgetProvider|MonthWidgetProvider|AgendaWidgetProvider|LunarWidgetProvider|MinimalWidgetProvider|WeatherWidgetProvider|ClassicWidgetProvider|NeonWidgetProvider|WeekWidgetProvider|MonthProWidgetProvider)"',manifest))==10
 assert 'color:#ffe' in css and 'grid-template-columns:repeat(7' in css and 'overflow:hidden' in css
-# All ten widget Java implementations must match 0.6.4 byte-for-byte.
-prior=Path('/mnt/data/HyperLichAm-InApp-Jade-v0.6.4-Source.zip')
-if prior.exists():
-    with zipfile.ZipFile(prior) as z:
-        java=root/'android/app/src/main/java/com/hyperlicham/app'
-        for path in java.glob('*Widget*.java'):
-            entry='HyperLichAm/android/app/src/main/java/com/hyperlicham/app/'+path.name
-            if entry in z.namelist():
-                assert path.read_bytes()==z.read(entry),f'widget modified: {path.name}'
-print('PASS: seven original UI utilities, Rust 24-term/six-hour data, data escaping, 10 unchanged widgets, Android 17 config.')
+# v0.6.6 deliberately improves WidgetArtwork's rendering while keeping
+# the same ten Android provider classes and the Rust data contracts.
+assert 'class WidgetArtwork' in (root/'android/app/src/main/java/com/hyperlicham/app/WidgetArtwork.java').read_text()
+print('PASS: seven original UI utilities, Rust 24-term/six-hour data, data escaping, 10 providers, Android 17 config.')

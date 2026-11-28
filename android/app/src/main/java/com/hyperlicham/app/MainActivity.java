@@ -33,6 +33,7 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.view.WindowInsets;
+import android.view.WindowInsetsController;
 import android.view.View;
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -307,6 +308,29 @@ public final class MainActivity extends Activity {
         @JavascriptInterface public void applyWidgetStyles(){
             Context app=getApplicationContext();
             new Thread(()->TodayWidgetProvider.applySettingsToAll(app),"hyper-widget-style").start();
+        }
+        @JavascriptInterface public void setAppTheme(boolean light){
+            // Only affects decoration/system bars; all app content stays in WebView.
+            runOnUiThread(()->{
+                int bg=light?Color.rgb(190,228,216):Color.rgb(6,31,38);
+                if(rootLayout!=null)rootLayout.setBackgroundColor(bg);
+                if(view!=null)view.setBackgroundColor(bg);
+                if(Build.VERSION.SDK_INT<35){
+                    getWindow().setStatusBarColor(bg);
+                    getWindow().setNavigationBarColor(bg);
+                }
+                if(Build.VERSION.SDK_INT>=30){
+                    WindowInsetsController controller=getWindow().getInsetsController();
+                    if(controller!=null){
+                        int flags=WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                                |WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+                        controller.setSystemBarsAppearance(light?flags:0,flags);
+                    }
+                }else{
+                    int flags=View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR|View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+                    getWindow().getDecorView().setSystemUiVisibility(light?flags:0);
+                }
+            });
         }
         @JavascriptInterface public String weather(){return getSharedPreferences("hyper",MODE_PRIVATE).getString("weather","{}");}
         @JavascriptInterface public void refreshWeather(){WeatherJobService.fetchAsync(MainActivity.this);}

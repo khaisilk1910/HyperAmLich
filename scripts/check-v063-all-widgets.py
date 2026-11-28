@@ -19,7 +19,9 @@ assert 'private void jewelPlate(' in java
 assert 'var(--wp-top),var(--wp-bottom)' in css
 assert '.page-widget .widget-stage.transparent' in css
 assert 'const top=rgb.map((v,i)=>v*.62+' in js
-assert 'style="--wp-top:${face(top)};--wp-bottom:${face(bottom)}"' in js
+assert 'data-top="${face(top)}" data-bottom="${face(bottom)}"' in js
+assert "stage.style.setProperty('--wp-top'" in js
+assert "stage.style.setProperty('--wp-bottom'" in js
 assert 'const bottom=rgb.map((v,i)=>v*.32+' in js
 assert 'premiumIcon("lotus"' not in java
 assert 'premiumIcon("lotus"' not in js

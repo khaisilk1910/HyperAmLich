@@ -1,0 +1,117 @@
+/* v0.6.6 - Full-screen jeweled gradient wallpaper. Two genuine colour palettes.
+   No remote image and no filter/blur on scrolling content. */
+:root[data-theme=dark] {
+  --bg:#071f27;
+  --back-top:#092e36;--back-mid:#073e38;--back-low:#041920;
+  --back-gold:rgba(224,166,76,.10);--back-cyan:rgba(15,225,192,.17);
+  --wall-grid:rgba(144,250,228,.045);
+}
+:root[data-theme=light] {
+  --bg:#c7e7df;
+  --back-top:#c4e9df;--back-mid:#e4f5e9;--back-low:#b9e2dc;
+  --back-gold:rgba(220,172,84,.17);--back-cyan:rgba(14,164,145,.17);
+  --wall-grid:rgba(20,116,103,.055);
+  --ink:#163e37;--muted:#37685d;--green-strong:#075e50;
+}
+html,body {background:var(--back-low)}
+/* Multiple gradients are layered across the entire viewport, not placed inside
+   the scrollable cards. The center retains colour even at narrow phone widths. */
+#app-shell {
+  background:
+    radial-gradient(ellipse 92% 43% at 103% 7%,var(--back-cyan),transparent 78%),
+    radial-gradient(ellipse 68% 31% at -10% 46%,var(--back-gold),transparent 83%),
+    radial-gradient(ellipse 110% 40% at 63% 77%,var(--back-cyan),transparent 92%),
+    radial-gradient(ellipse 68% 34% at 8% 101%,var(--back-gold),transparent 84%),
+    linear-gradient(161deg,var(--back-top) 0%,var(--back-mid) 40%,var(--back-low) 74%,var(--back-top) 100%);
+  background-color:var(--bg);
+}
+/* Subtle vertical shimmer. It is behind the scrollable UI and not animated. */
+#app-shell::before {
+  content:'';position:absolute;inset:0;pointer-events:none;z-index:0;
+  background:
+    linear-gradient(110deg,transparent 13%,var(--wall-grid) 38%,transparent 63%),
+    radial-gradient(ellipse 70% 1px at 50% 28%,var(--wall-grid),transparent);
+}
+#screen {position:relative;z-index:1;background:transparent;}
+.topbar {z-index:2}
+.nav {z-index:2}
+:root[data-theme=light] .topbar,
+:root[data-theme=light] .topbar .brand-title {color:#fff6d8}
+:root[data-theme=light] .brand-caption.brand-overline {color:#ffdb97}
+/* Both palettes keep the cards emerald, while outer surfaces change with theme. */
+:root[data-theme=light] .card,
+:root[data-theme=light] .ref-view {box-shadow:0 14px 29px rgba(7,79,67,.19),0 0 13px rgba(19,202,171,.13),inset 0 1px rgba(235,255,248,.24)}
+:root[data-theme=light] .section-head h2 {color:#fff1cb}
+:root[data-theme=light] .page-heading .page-sub {color:#dffcf1}
+:root[data-theme=light] .nav {border-color:#5fdcc8;background:linear-gradient(135deg,rgba(1,91,77,.97),rgba(2,52,56,.97));box-shadow:0 -8px 23px rgba(1,73,61,.17);}
+:root[data-theme=light] .nav button {color:#d1eae2}
+:root[data-theme=light] .nav button.active {color:#ffe4a6;border:1px solid rgba(250,212,146,.55)}
+:root[data-theme=light] .calendar-key,
+:root[data-theme=light] .month-head small,
+:root[data-theme=light] .ref-top-intro {color:#29594e}
+/* Do not let muted text disappear on the dark glass cards. */
+.card .muted,.card .micro,.card .tiny-line {color:#c9ece1}
+.reference-preset {border:1.5px solid #ffe3a2;background:linear-gradient(125deg,#168b73,#00554c 57%,#05333c);box-shadow:0 0 15px rgba(255,217,136,.20),0 10px 22px rgba(0,37,35,.20)}
+.widget-preset-help {font-size:11px;line-height:1.55;color:var(--muted);padding:0 9px 7px}
+@media(prefers-reduced-motion:reduce){#app-shell{background-attachment:initial}}
+
+/* The light theme keeps the shell header emerald so ivory/gold branding has
+   enough contrast against the mint coloured background. */
+:root[data-theme=light] .topbar:before {
+  background:linear-gradient(138deg,rgba(1,108,91,.96),rgba(2,59,63,.98));
+  border-color:rgba(120,251,220,.62);
+  box-shadow:0 8px 20px rgba(3,69,67,.20),inset 0 1px rgba(203,255,239,.24);
+}
+:root[data-theme=light] .topbar .top-tool {color:#ffe4a5;background:linear-gradient(145deg,#11715a,#00423c)}
+:root[data-theme=light] .card .settings-row small,
+:root[data-theme=light] .card .event-sub,
+:root[data-theme=light] .card .switch-row small,
+:root[data-theme=light] .card .field>span,
+:root[data-theme=light] .card .muted,
+:root[data-theme=light] .card .micro {color:#dbf5eb}
+/* Preview uses the same dark-to-deeper-jade stops as native Canvas, not the
+   default flat theme surface. Inactive transparent previews retain no card. */
+.page-widget .widget-stage:not(.transparent) {
+  background:radial-gradient(circle at 105% -5%,rgba(62,237,192,.16),transparent 47%),
+    linear-gradient(134deg,var(--wp-top),var(--wp-bottom));
+  border:2px solid rgba(165,255,235,.94);
+  box-shadow:0 0 0 3px rgba(24,247,212,.13),0 0 19px rgba(32,244,210,.25),
+             0 11px 24px rgba(0,32,38,.32),inset 0 0 5px rgba(177,255,237,.19);
+  border-radius:25px;overflow:hidden;
+}
+.page-widget .widget-stage:not(.transparent)::after {
+  content:'';position:absolute;left:10%;right:10%;top:1px;height:2px;
+  background:linear-gradient(90deg,transparent,rgba(223,255,246,.60),transparent);
+  pointer-events:none;
+}
+.page-widget .widget-stage.light .wp-big-lunar {
+  font-weight:1000;color:#fff8e7;
+  background:linear-gradient(173deg,#fff 0%,#fff9dc 47%,#ffe19b 79%,#e7b85a 100%);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 2px 2px rgba(0,17,20,.52));
+}
+.page-widget .widget-stage .wp-folio-date,
+.page-widget .widget-stage .wp-pro-date,
+.page-widget .widget-stage .wp-weather-lunar {
+  background:radial-gradient(circle at 50% 40%,rgba(16,127,93,.48),rgba(1,42,45,.64));
+  box-shadow:inset 0 0 17px rgba(231,194,111,.10),0 0 12px rgba(255,214,119,.28);
+  border:1.5px solid rgba(255,228,154,.91);
+}
+.page-widget .widget-stage.month .wp-day.today,
+.page-widget .widget-stage.week .wp-week-day.today {
+  background:linear-gradient(135deg,rgba(17,135,95,.80),rgba(100,138,77,.48));
+  box-shadow:inset 0 0 0 1px rgba(255,226,148,.50),0 0 7px rgba(254,206,93,.32);
+  outline:1.5px solid #ffe39d;
+}
+/* Explicit ivory fill is more reliable than text-background clipping on older
+   Xiaomi System WebView releases. The native Canvas retains its own gradient. */
+.page-widget .widget-stage.light .wp-big-lunar {
+  background:none!important;
+  color:#fff8e6!important;
+  -webkit-text-fill-color:#fff8e6!important;
+  text-shadow:0 1.5px 0 rgba(209,154,62,.85),0 3px 4px rgba(0,13,19,.62)!important;
+  filter:none;
+}
+
+:root[data-theme=light] .jade-home-title {color:#0a544b;text-shadow:0 1px rgba(255,255,255,.38)}
+:root[data-theme=light] .jade-home-title .ico {color:#0b8067}
