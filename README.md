@@ -248,3 +248,7 @@ Bản 0.3.5 gọi `cargo ndk` từ thư mục `rust-core/` trong subshell, kiể
 output `libhypercalendar.so` cho 3 kiến trúc và thêm kiểm thử entrypoint
 `bash scripts/test-build-android-entrypoint.sh` (dùng stubs, không phải build thực).
 **APK hoàn chỉnh vẫn chưa được xác nhận** cho đến khi GitHub Actions chạy xong.
+
+### GitHub Actions v0.6.8 build fix 1
+
+The widget UI smoke test was updated for the feature-group navigation introduced in v0.6.8. This fixes `AssertionError: 0 !== 10` in CI without changing the ten native widgets, Rust calendar engine, or app appearance. See [`docs/BUILD_FIX_0_6_8_1.md`](docs/BUILD_FIX_0_6_8_1.md).
