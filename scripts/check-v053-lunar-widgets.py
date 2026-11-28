@@ -10,7 +10,7 @@ provider=(root/'android/app/src/main/java/com/hyperlicham/app/TodayWidgetProvide
 js=(root/'android/app/src/main/assets/app.js').read_text()
 xml=(root/'android/app/src/main/res/layout/widget_canvas.xml').read_text()
 assert 'isMonth=style.equals("month");' in java
-assert 'H=isMonth?390:(style.equals("agenda")||style.equals("month_pro")?390:245);' in java
+assert 'H=style.equals("week")?170:(isMonth?300:(style.equals("hero")?170:' in java
 assert 'views.setViewVisibility(R.id.widget_clock,View.GONE);' in provider
 assert 'boolean liveClock' not in provider
 assert '<TextClock' not in xml

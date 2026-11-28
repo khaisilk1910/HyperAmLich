@@ -68,9 +68,8 @@ final class WidgetArtwork {
         // using WCAG contrast on both light and dark wallpaper composites,
         // and add an outline for all translucent variants.
         int lightInk=Color.WHITE,darkInk=Color.rgb(11,35,32);
-        int top=accent,bottom=blend(accent,Color.BLACK,style.equals("classic")?.24f:.34f);
-        if(style.equals("classic")){top=blend(accent,Color.rgb(244,204,144),.34f);bottom=blend(accent,Color.rgb(89,49,24),.55f);}
-        if(style.equals("neon")){top=blend(accent,Color.rgb(12,15,40),.67f);bottom=blend(accent,Color.rgb(3,12,26),.75f);}
+        int top=blend(accent,Color.rgb(0,18,25),.38f);
+        int bottom=blend(accent,Color.rgb(0,13,20),.68f);
         int[] candidates={top,bottom};
         double worstWhite=Double.POSITIVE_INFINITY,worstDark=Double.POSITIVE_INFINITY;
         for(int bg:candidates){
@@ -82,6 +81,11 @@ final class WidgetArtwork {
             }
         }
         boolean dark=backgroundOpacity==0 || worstWhite>=worstDark;
+        // On a translucent widget no single ink guarantees contrast against all
+        // wallpapers. Prefer bright ink for the gemstone surface, then provide
+        // a dark keyline and adaptive scrims where required.
+        if(backgroundOpacity>=75 && contrastRatio(blend(top,bottom,.5f),lightInk)>=4.5d)
+            dark=true;
         String textMode=this.cfg.optString("widgetText","auto");
         if("light".equals(textMode))dark=true;
         if("dark".equals(textMode))dark=false;
@@ -134,14 +138,21 @@ final class WidgetArtwork {
     static Bitmap drawFallback(){Bitmap b=Bitmap.createBitmap(280,110,Bitmap.Config.ARGB_8888);
         Canvas c=new Canvas(b);Paint p=new Paint(3);p.setColor(Color.rgb(23,94,77));c.drawRoundRect(new RectF(0,0,280,110),20,20,p);
         p.setColor(Color.WHITE);p.setTypeface(Typeface.DEFAULT_BOLD);p.setTextSize(20);
-        c.drawText("Hyper Lịch Âm",18,48,p);p.setTextSize(13);c.drawText("Chạm để mở ứng dụng",18,76,p);return b;
+        c.drawText("LỊCH ÂM VIỆT",18,48,p);p.setTextSize(13);c.drawText("Chạm để mở ứng dụng",18,76,p);return b;
     }
     Bitmap draw(int requestedW,int requestedH){
         int w=Math.max(260,Math.min(980,requestedW));int h=Math.max(130,Math.min(920,requestedH));
         if((long)w*h>MAX_PIXELS){double s=Math.sqrt(MAX_PIXELS/((double)w*h));w=Math.max(260,(int)(w*s));h=Math.max(130,(int)(h*s));}
         Bitmap bitmap=Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888);canvas=new Canvas(bitmap);
-        H=isMonth?390:(style.equals("agenda")||style.equals("month_pro")?390:245);
+        H=style.equals("week")?170:(isMonth?300:(style.equals("hero")?170:
+            (style.equals("agenda")||style.equals("month_pro")?390:245)));
         canvas.scale(w/W,h/H);
+        // Clip the complete artwork (including translucent circles and gradients).
+        // Without clipping, the right-side decoration leaks out as a square on Xiaomi.
+        canvas.save();
+        Path cardClip=new Path();
+        cardClip.addRoundRect(new RectF(1f,1f,W-1f,H-1f),27f,27f,Path.Direction.CW);
+        canvas.clipPath(cardClip);
         paintBase();
         switch(style){
             case "month":monthGrid(false,false);break;
@@ -155,24 +166,42 @@ final class WidgetArtwork {
             case "week":weekCard();break;
             default:heroCard();
         }
+        canvas.restore();
+        drawCardFrame();
         return bitmap;
     }
     private void paintBase(){
         if(backgroundOpacity<=0)return;
-        int alpha=(int)(backgroundOpacity*2.55);
-        int top=accent,bottom=blend(accent,Color.BLACK,style.equals("classic")?.24f:.34f);
-        if(style.equals("classic")){top=blend(accent,Color.rgb(244,204,144),.34f);bottom=blend(accent,Color.rgb(89,49,24),.55f);}
-        if(style.equals("neon")){top=blend(accent,Color.rgb(12,15,40),.67f);bottom=blend(accent,Color.rgb(3,12,26),.75f);}
-        if(style.equals("minimal")){top=accent;bottom=blend(accent,Color.BLACK,.08f);}
-        p.reset();p.setAntiAlias(true);p.setShader(new LinearGradient(0,0,W,H,withAlpha(top,alpha),withAlpha(bottom,alpha),Shader.TileMode.CLAMP));
-        canvas.drawRoundRect(new RectF(0,0,W,H),29,29,p);p.setShader(null);
-        p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(1.4f);p.setColor(withAlpha(foreground,Math.min(140,alpha)));
-        canvas.drawRoundRect(new RectF(1.5f,1.5f,W-1.5f,H-1.5f),28,28,p);p.setStyle(Paint.Style.FILL);
-        p.setColor(withAlpha(foreground,Math.min(16,alpha/6)));
-        canvas.drawCircle(W-15,12,115,p);
-        canvas.drawCircle(W-15,12,72,p);
+        int alpha=(int)(backgroundOpacity*2.55f);
+        // Teal gemstone surface: deep, glossy, readable against a busy wallpaper.
+        int top=blend(accent,Color.rgb(0,18,25),.38f);
+        int bottom=blend(accent,Color.rgb(0,13,20),.68f);
+        // Consistent jewel-green surface for EVERY layout; layout-specific strokes
+        // provide variety, never a brown/blue material inconsistent with the reference.
+        p.reset();p.setAntiAlias(true);
+        p.setShader(new LinearGradient(0,0,W,H,withAlpha(top,alpha),withAlpha(bottom,alpha),Shader.TileMode.CLAMP));
+        canvas.drawRect(0,0,W,H,p);p.setShader(null);
+        // These ellipses are clipped to the rounded card and never cross its outer edge.
+        p.setColor(withAlpha(Color.rgb(120,255,236),Math.min(21,alpha/10)));
+        canvas.drawCircle(W+14,9,119,p);
+        p.setColor(withAlpha(Color.rgb(191,242,224),Math.min(15,alpha/14)));
+        canvas.drawCircle(W+2,5,69,p);
+        p.setShader(new LinearGradient(0,0,W*.80f,H*.63f,
+            withAlpha(Color.rgb(2,55,59),0),withAlpha(Color.rgb(0,5,13),Math.min(80,alpha/3)),Shader.TileMode.CLAMP));
+        canvas.drawRect(0,0,W,H,p);p.setShader(null);
     }
-    /** All date cells use the same column centre as the weekday heading. */
+    private void drawCardFrame(){
+        if(backgroundOpacity<=0)return;
+        p.reset();p.setAntiAlias(true);p.setStyle(Paint.Style.STROKE);
+        p.setStrokeWidth(2.8f);p.setColor(withAlpha(Color.rgb(22,219,210),64));
+        canvas.drawRoundRect(new RectF(2,2,W-2,H-2),27,27,p);
+        p.setStrokeWidth(1.15f);
+        p.setShader(new LinearGradient(0,0,W,H,
+            withAlpha(Color.rgb(189,248,238),215),withAlpha(Color.rgb(137,238,225),160),Shader.TileMode.CLAMP));
+        canvas.drawRoundRect(new RectF(1.5f,1.5f,W-1.5f,H-1.5f),27,27,p);
+        p.setShader(null);p.setStyle(Paint.Style.FILL);
+    }
+        /** All date cells use the same column centre as the weekday heading. */
     private void txt(String value,float x,float y,float size,int color,boolean bold){
         textAt(value,x,y,size,color,bold,Paint.Align.LEFT);
     }
@@ -184,12 +213,12 @@ final class WidgetArtwork {
         p.setTextAlign(align);
         p.setTypeface(bold?Typeface.create("sans-serif",Typeface.BOLD):Typeface.create("sans-serif",Typeface.NORMAL));
         final String content=value==null?"":value;
-        if(backgroundOpacity<83){
+        if(backgroundOpacity<98 || contrastRatio(accent,foreground)<4.5d){
             // Legibility on an arbitrary light/dark wallpaper is not guaranteed
             // by text colour alone; outline both centred and left-aligned text.
-            p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(backgroundOpacity<35?3.3f:2.5f);
+            p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(backgroundOpacity<35?3.2f:backgroundOpacity<75?2.3f:1.15f);
             p.setStrokeJoin(Paint.Join.ROUND);
-            p.setColor(foreground==Color.WHITE?Color.argb(240,2,15,19):Color.argb(235,255,255,255));
+            p.setColor(luminance(color)>.42d?Color.argb(196,1,19,25):Color.argb(205,255,255,255));
             canvas.drawText(content,x,y,p);
             p.setStyle(Paint.Style.FILL);p.setColor(color);
         }
@@ -200,7 +229,12 @@ final class WidgetArtwork {
         p.reset();p.setAntiAlias(true);p.setTextSize(size);
         p.setTypeface(bold?Typeface.DEFAULT_BOLD:Typeface.DEFAULT);
         String v=value;
-        while(v.length()>1&&p.measureText(v)>maxWidth) v=v.substring(0,v.length()-2)+"…";
+        if(p.measureText(v)>maxWidth){
+            String dots="…";
+            while(v.length()>0&&p.measureText(v+dots)>maxWidth)
+                v=v.substring(0,v.length()-1);
+            v=v.isEmpty()?"":v+dots;
+        }
         txt(v,x,y,size,color,bold);
     }
     /** Native vector decorations: no emoji fonts or large bitmap assets required. */
@@ -297,18 +331,53 @@ final class WidgetArtwork {
         weatherIcon(x,y,.56f);
         txt(temp(),x+18,y+5,13,foreground,true);
     }
-    private void lunarDayPlate(float left,float top,float right,float bottom,boolean huge){
-        panel(left,top,right,bottom,22,withAlpha(gold,32));
-        p.reset();p.setAntiAlias(true);p.setStyle(Paint.Style.STROKE);
-        p.setColor(withAlpha(gold,147));p.setStrokeWidth(1.5f);
-        canvas.drawRoundRect(new RectF(left+1,top+1,right-1,bottom-1),21,21,p);
-        p.setStyle(Paint.Style.FILL);
-        float cx=(left+right)/2f;
-        txtCenter("\u00c2M L\u1ecaCH",cx,top+25,12,gold,true);
-        txtCenter(lunarDayText(),cx,top+(huge?105:92),huge?79:64,foreground,true);
-        txtCenter(lunarMonthText(),cx,bottom-19,12,gold,true);
+    /** Optical centering uses FontMetrics rather than a guessed text baseline. */
+    private void centerTextInBox(String text,float centerX,float centerY,float size,int color,boolean bold){
+        p.reset();p.setAntiAlias(true);p.setSubpixelText(true);p.setTextSize(size);
+        p.setTypeface(Typeface.create("sans-serif",bold?Typeface.BOLD:Typeface.NORMAL));
+        Paint.FontMetrics fm=p.getFontMetrics();
+        textAt(text,centerX,centerY-(fm.ascent+fm.descent)/2f,size,color,bold,Paint.Align.CENTER);
     }
-    private void premiumIcon(String name,float centerX,float centerY,float size){
+    private void goldOutline(float l,float t,float r,float b,float radius){
+        p.reset();p.setAntiAlias(true);p.setStrokeWidth(1.4f);p.setStyle(Paint.Style.STROKE);
+        p.setShader(new LinearGradient(l,t,r,b,withAlpha(gold,212),
+            withAlpha(gold,102),Shader.TileMode.CLAMP));
+        p.setShadowLayer(3.5f,0,0,withAlpha(gold,103));
+        canvas.drawRoundRect(new RectF(l,t,r,b),radius,radius,p);
+        p.clearShadowLayer();p.setShader(null);p.setStyle(Paint.Style.FILL);
+    }
+    /** Numeral baseline is derived from FontMetrics, so the glyph sits at the
+     * true visual centre of its plate regardless of device font and screen size. */
+    private void premiumLunarNumber(float cx,float cy,float size){
+        p.reset();p.setAntiAlias(true);p.setSubpixelText(true);
+        p.setTypeface(Typeface.create("sans-serif-black",Typeface.BOLD));
+        p.setTextSize(size);p.setTextAlign(Paint.Align.CENTER);
+        Paint.FontMetrics fm=p.getFontMetrics();
+        float baseline=cy-(fm.ascent+fm.descent)/2f;
+        p.setShader(new LinearGradient(cx,cy-size*.50f,cx,cy+size*.50f,
+                foreground,blend(foreground,gold,.47f),Shader.TileMode.CLAMP));
+        p.setShadowLayer(3f,0f,2f,withAlpha(Color.BLACK,159));
+        canvas.drawText(lunarDayText(),cx,baseline,p);
+        p.clearShadowLayer();p.setShader(null);
+    }
+    private void glossyHeroNumber(float cx,float cy){
+        premiumLunarNumber(cx,cy,91f);
+    }
+    /** Emerald-gold inner plates are shared by all seven supplementary designs. */
+    private void jewelPlate(float l,float t,float r,float b,float radius){
+        panel(l,t,r,b,radius,withAlpha(Color.rgb(112,194,153),24));
+        goldOutline(l+.7f,t+.7f,r-.7f,b-.7f,radius);
+    }
+    private void lunarDayPlate(float left,float top,float right,float bottom,boolean huge){
+        panel(left,top,right,bottom,21,withAlpha(Color.rgb(97,178,139),30));
+        goldOutline(left+1,top+1,right-1,bottom-1,20);
+        float cx=(left+right)/2f;
+        txtCenter("ÂM LỊCH",cx,top+24,12,gold,true);
+        float numberTop=top+31,numberBottom=bottom-33;
+        premiumLunarNumber(cx,(numberTop+numberBottom)/2f,huge?88:69);
+        txtCenter(lunarMonthText(),cx,bottom-14,huge?15:12,gold,true);
+    }
+        private void premiumIcon(String name,float centerX,float centerY,float size){
         Bitmap icon;
         synchronized(LUXE_ICON_CACHE){
             icon=LUXE_ICON_CACHE.get(name);
@@ -326,160 +395,186 @@ final class WidgetArtwork {
             new RectF(centerX-size/2f,centerY-size/2f,centerX+size/2f,centerY+size/2f),p);
     }
     private void heroCard(){
-        // 01: portrait-date medallion, followed by a vertical almanac fact sheet.
-        txt("\u2726  NG\u00c0Y \u00c2M TINH HOA",20,32,13,gold,true);
-        premiumIcon("lotus",307,29,29);
-        smallWeather(344,30);
-        lunarDayPlate(17,50,191,229,true);
-        accentBar(211,56,160,gold);
-        txt("\u2600  D\u01af\u01a0NG L\u1ecaCH",212,78,12,secondary,true);
-        truncate(solarDateShort(),212,104,165,24,foreground,true);
-        truncate(lunarYearText(),212,134,167,14,gold,true);
-        truncate("\u2605 Ng\u00e0y "+dayStem(),212,160,168,13,foreground,true);
-        truncate("\u2726 Th\u00e1ng "+monthStem(),212,184,170,12,secondary,false);
-        truncate(today.optString("label",""),212,209,165,12,blue,true);
-        truncate("Tr\u1ef1c "+today.optString("truc",""),212,228,166,11,secondary,false);
+        // Reference design: luminous framed lunar date left; neatly stacked
+        // real weather, solar date and Can Chi right. No lotus or clock.
+        float left=17,right=201;
+        panel(left,16,right,155,21,withAlpha(Color.rgb(133,204,152),26));
+        goldOutline(left,16,right,155,21);
+        // Small breaks in the top border visually frame the title.
+        panel(71,12,147,23,0,withAlpha(blend(accent,Color.BLACK,.44f),255));
+        txtCenter("ÂM LỊCH",109,22,13,gold,true);
+        glossyHeroNumber(109,85);
+        txtCenter(lunarMonthText(),109,140,16,gold,true);
+        line(214,14,214,157,withAlpha(gold,192),1.45f);
+        // Do not let the weather span intrude into the right-side text block.
+        weatherIcon(245,29,.76f);
+        txt(temp(),274,35,27,foreground,true);
+        truncate(city(),331,30,53,11,secondary,true);
+        truncate(weatherLabel(),275,49,105,10.5f,secondary,false);
+        line(230,60,381,60,withAlpha(gold,148),1.25f);
+        txt("DƯƠNG LỊCH",232,77,11.5f,gold,true);
+        truncate(solarDateShort(),232,101,146,20,foreground,true);
+        truncate(lunarYearText(),232,119,148,13,gold,true);
+        truncate("Ngày "+dayStem(),232,135,147,10.8f,secondary,true);
+        truncate("Tháng "+monthStem(),232,148,148,10.6f,secondary,false);
+        truncate(today.optString("label","")+"  |  Trực "+today.optString("truc",""),232,162,149,9.5f,blue,false);
     }
     private void minimalCard(){
-        // 05: deliberately quiet editorial layout; lunar numerals dominate.
-        accentBar(24,24,48,gold);
-        txt("\u00c2M L\u1ecaCH  /  H\u00d4M NAY",84,31,11,secondary,true);
-        premiumIcon("month",353,29,28);
-        txt(lunarDayText(),19,149,121,foreground,true);
-        line(184,58,184,159,withAlpha(foreground,62),1.3f);
-        txt(lunarMonthText(),205,94,25,gold,true);
-        truncate(lunarYearText(),206,123,177,18,foreground,true);
-        truncate("Ng\u00e0y "+dayStem(),207,151,173,13,secondary,false);
-        line(20,174,379,174,withAlpha(foreground,65),1.3f);
-        truncate(solarLine(),24,197,355,15,foreground,true);
-        truncate(goodDay(),24,222,351,12,gold,false);
+        // Editorial composition: oversized centered numeral, slim vertical divider,
+        // generous whitespace and two information rows. No clock or lotus.
+        txt("ÂM LỊCH  /  HÔM NAY",22,30,13,gold,true);
+        accentBar(23,42,354,withAlpha(gold,161));
+        jewelPlate(17,53,173,184,18);
+        txtCenter("NGÀY ÂM",95,72,11,gold,true);
+        premiumLunarNumber(95,122,88);
+        txtCenter(lunarMonthText(),95,173,13,gold,true);
+        line(187,57,187,183,withAlpha(gold,154),1.2f);
+        truncate(lunarMonthText(),202,91,177,23,gold,true);
+        truncate(lunarYearText(),202,122,174,17,foreground,true);
+        truncate("Ngày "+dayStem(),202,148,176,13,secondary,true);
+        truncate("Tháng "+monthStem(),202,170,173,12,secondary,false);
+        line(19,193,381,193,withAlpha(foreground,82),1);
+        truncate(solarLine(),23,214,352,14,foreground,true);
+        truncate(goodDay(),23,229,350,11,gold,false);
     }
     private void lunarCard(){
-        // 04: lunar date centred in concentric moons, distinct from the split hero.
-        ring(199,105,79,withAlpha(gold,105),2.2f);
-        ring(199,105,87,withAlpha(gold,37),1f);
-        if(lunar().optInt("day")==15)moonMarker(199,31,9f,true);
-        else if(lunar().optInt("day")==1)moonMarker(199,31,9f,false);
-        else dot(199,31,4.5f,gold);
-        premiumIcon("new-moon",356,29,30);
-        txtCenter("L\u1ecaCH \u00c2M VI\u1ec6T NAM",200,54,12,gold,true);
-        txtCenter(lunarDayText(),200,145,106,foreground,true);
-        txtCenter(lunarMonthText()+"  \u00b7  "+lunarYearText(),200,170,16,gold,true);
-        panel(18,183,382,232,16,withAlpha(foreground,24));
-        txtCenter(solarDateShort()+"  \u2022  "+dayStem(),200,202,13,foreground,true);
-        txtCenter("\u2726 "+today.optString("label","")+"   \u00b7   Tr\u1ef1c "+today.optString("truc",""),200,221,12,secondary,false);
+        // Celestial dial: one strong lunar day in a luminous circular medallion.
+        txtCenter("ÂM LỊCH VIỆT NAM",200,29,13,gold,true);
+        ring(200,114,73,withAlpha(gold,179),1.75f);
+        ring(200,114,80,withAlpha(gold,49),1f);
+        p.reset();p.setAntiAlias(true);p.setColor(withAlpha(Color.rgb(118,204,166),18));
+        canvas.drawCircle(200,114,70,p);
+        if(lunar().optInt("day")==15)moonMarker(200,42,7.3f,true);
+        else if(lunar().optInt("day")==1)moonMarker(200,42,7.3f,false);
+        premiumLunarNumber(200,108,96);
+        txtCenter(lunarMonthText(),200,166,16,gold,true);
+        txtCenter(lunarYearText(),200,188,13,foreground,true);
+        panel(18,197,382,235,13,withAlpha(Color.rgb(103,178,156),40));
+        txtCenter(solarDateShort()+"  ·  Ngày "+dayStem(),200,213,12.5f,foreground,true);
+        txtCenter("Tháng "+monthStem()+"  ·  Trực "+today.optString("truc",""),200,228,10.8f,gold,false);
     }
     private void weatherCard(){
-        // 06: large actual weather icon and temperature, plus a bold lunar-date tile.
-        txt("\u2601  TH\u1edcI TI\u1ebeT   /   "+city().toUpperCase(new Locale("vi","VN")),18,30,12,secondary,true);
-        int code=hasWeather()?weather.optInt("code",-1):-1;
-        premiumIcon(code<0?"cloud":code>=95?"storm":code>=51?"rain":code>=1?"cloud":"sun",360,25,28);
-        panel(16,46,218,173,19,withAlpha(foreground,20));
-        weatherIcon(66,99,1.77f);
-        txt(temp(),107,102,46,foreground,true);
-        truncate(weatherLabel(),105,127,105,14,secondary,true);
+        // A proper weather-and-almanac pair: both columns have bounded content,
+        // the right-hand lunar day is emphatically larger than metadata.
+        txt("THỜI TIẾT & ÂM LỊCH",20,30,13,gold,true);
+        line(20,42,380,42,withAlpha(gold,139),1);
+        panel(16,51,191,179,18,withAlpha(Color.rgb(99,174,154),31));
+        weatherIcon(50,94,1.00f);
+        txt(temp(),91,101,38,foreground,true);
+        truncate(city(),29,126,155,14,gold,true);
+        truncate(weatherLabel(),29,145,155,12,secondary,false);
+        if(hasWeather() && weather.has("max") && weather.has("min"))
+            truncate("Cao "+Math.round(weather.optDouble("max"))+"°  ·  Thấp "+
+                Math.round(weather.optDouble("min"))+"°",29,163,155,10.5f,secondary,false);
+        else truncate("Thời tiết hiện tại",29,163,155,10.5f,muted,false);
+        lunarDayPlate(202,52,384,179,false);
+        line(18,187,382,187,withAlpha(gold,108),1);
+        truncate(lunarYearText()+"  ·  "+solarDateShort(),22,204,354,12,foreground,true);
+        truncate("Ngày "+dayStem()+"  ·  "+today.optString("label",""),22,221,354,11.8f,gold,true);
         if(hasWeather()){
-            truncate("\u25ce \u1ea8m "+weather.optInt("humidity")+"%",24,156,90,12,blue,false);
-            truncate("\u2248 "+Math.round(weather.optDouble("wind"))+" km/h",115,156,97,11,secondary,false);
-        }else txt("D\u1eef li\u1ec7u ch\u01b0a c\u1eadp nh\u1eadt",25,158,11,secondary,false);
-        lunarDayPlate(228,47,384,177,false);
-        truncate(lunarYearText(),230,194,150,11,gold,true);
-        line(18,205,382,205,withAlpha(foreground,58),1);
-        truncate(solarLine(),20,222,220,13,foreground,true);
-        truncate("Ng\u00e0y "+dayStem(),250,222,130,12,secondary,false);
+            String humidity=weather.has("humidity")?weather.optInt("humidity")+"%":"—";
+            String wind=weather.has("wind")?Math.round(weather.optDouble("wind"))+" km/h":"—";
+            truncate("Độ ẩm "+humidity+"   ·   Gió "+wind+"   ·   Trực "+today.optString("truc",""),
+                22,233,355,10.5f,secondary,false);
+        }else truncate("Chưa có dữ liệu thời tiết   ·   Trực "+today.optString("truc",""),
+                22,233,355,10.5f,secondary,false);
     }
     private void classicCard(){
-        // 07: embossed two-panel Vietnamese wall almanac, lunar first.
-        panel(12,13,388,232,18,withAlpha(gold,17));
-        ring(32,30,7,withAlpha(gold,172),2);
-        ring(368,30,7,withAlpha(gold,172),2);
-        txtCenter("\u2740  L\u1ecaCH VI\u1ec6T C\u1ed4 \u0110I\u1ec2N  \u2740",200,36,12,gold,true);
-        line(26,50,374,50,withAlpha(gold,111),1.3f);
-        panel(24,60,220,182,11,withAlpha(gold,33));
-        txtCenter("NG\u00c0Y \u00c2M",122,78,12,gold,true);
-        txtCenter(lunarDayText(),122,148,79,foreground,true);
-        txtCenter(lunarMonthText(),122,172,13,gold,true);
-        line(238,70,238,180,withAlpha(gold,89),1.4f);
-        txt("D\u01af\u01a0NG L\u1ecaCH",252,80,11,secondary,true);
-        txt(String.format(Locale.ROOT,"%02d/%02d",solarD,solarM),251,120,32,foreground,true);
-        truncate(String.valueOf(solarY),253,144,123,17,secondary,false);
-        truncate(lunarYearText(),251,169,125,12,gold,true);
-        line(25,192,375,192,withAlpha(gold,101),1.2f);
-        truncate("\u2605 "+dayStem()+"  \u00b7  "+today.optString("label",""),27,211,350,13,foreground,true);
-        truncate(goodDay(),27,228,349,11,gold,false);
+        // Vietnamese traditional almanac ornaments, with the SAME jade/glow
+        // surface as the reference instead of the former brown background.
+        jewelPlate(13,14,387,232,22);
+        txtCenter("LỊCH VIỆT CỔ ĐIỂN",200,36,13,gold,true);
+        line(28,47,372,47,withAlpha(gold,148),1.2f);
+        jewelPlate(25,58,211,186,15);
+        txtCenter("NGÀY ÂM",118,78,11.5f,gold,true);
+        premiumLunarNumber(118,121,85);
+        txtCenter(lunarMonthText(),118,174,14,gold,true);
+        line(226,61,226,186,withAlpha(gold,139),1.2f);
+        txt("DƯƠNG LỊCH",242,78,11,gold,true);
+        truncate(solarDateShort(),241,107,139,19,foreground,true);
+        truncate(lunarYearText(),242,133,136,15,gold,true);
+        truncate("Ngày "+dayStem(),242,157,135,12.5f,secondary,true);
+        truncate("Tháng "+monthStem(),242,177,135,11.5f,secondary,false);
+        line(27,194,374,194,withAlpha(gold,138),1);
+        truncate(today.optString("label","")+"  ·  Trực "+today.optString("truc",""),27,212,345,12.5f,foreground,true);
+        truncate("Sao "+today.optString("star","")+"  ·  "+goodDay(),27,225,344,10.7f,gold,false);
     }
     private void neonCard(){
-        // 08: futuristic moon orbit, bright lunar numeral and segmented metadata.
-        txt("\u2726 HYPER  /  LUNAR",21,30,12,blue,true);
-        premiumIcon("auspicious-star",352,27,28);
-        accentBar(21,40,355,blue);
-        ring(92,111,57,withAlpha(blue,119),2.1f);
-        ring(92,111,65,withAlpha(blue,47),1.3f);
-        if(lunar().optInt("day")==15)moonMarker(94,59,11f,true);
-        else if(lunar().optInt("day")==1)moonMarker(94,59,11f,false);
-        else dot(94,59,4f,blue);
-        txtCenter(lunarDayText(),91,133,75,foreground,true);
-        txtCenter(lunarMonthText(),92,161,12,blue,true);
-        panel(181,58,379,176,16,withAlpha(blue,27));
-        truncate(lunarYearText(),196,85,168,16,foreground,true);
-        truncate(solarDateShort(),195,111,166,19,blue,true);
-        truncate("\u2726 Ng\u00e0y "+dayStem(),195,139,165,13,foreground,true);
-        truncate("\u25c6 "+today.optString("label",""),195,160,169,12,gold,true);
-        line(20,185,380,185,withAlpha(blue,93),1);
-        truncate("CAN CHI TH\u00c1NG  "+monthStem(),24,206,345,12,secondary,true);
-        truncate("TR\u1ef0C  "+today.optString("truc","")+"   \u00b7   "+solarLine(),24,227,345,11,gold,false);
+        // Moon orbit has a turquoise light ring, ivory-gold date and the same
+        // emerald gemstone substrate. It remains visually distinct from classic.
+        txt("ÂM LỊCH  /  DẠ QUANG",20,29,12.5f,gold,true);
+        line(20,41,380,41,withAlpha(blue,127),1.2f);
+        ring(99,115,58,withAlpha(blue,166),2.2f);
+        ring(99,115,66,withAlpha(gold,92),1.1f);
+        p.reset();p.setAntiAlias(true);p.setColor(withAlpha(blue,20));
+        canvas.drawCircle(99,115,55,p);
+        premiumLunarNumber(99,109,77);
+        txtCenter(lunarMonthText(),99,165,13,gold,true);
+        jewelPlate(181,58,381,179,17);
+        truncate(lunarYearText(),196,84,171,16,gold,true);
+        truncate(solarDateShort(),196,109,171,21,foreground,true);
+        truncate("Ngày "+dayStem(),197,136,168,12.5f,secondary,true);
+        truncate("Tháng "+monthStem(),197,154,168,11.8f,secondary,false);
+        truncate(today.optString("label",""),197,171,168,11.2f,blue,true);
+        line(20,190,380,190,withAlpha(gold,95),1);
+        truncate("TRỰC "+today.optString("truc","")+"    ·    SAO "+today.optString("star",""),22,212,355,12,gold,true);
+        truncate(solarLine(),22,229,355,11.5f,foreground,false);
     }
     private void agendaCard(){
-        // 03: vertical events almanac, designed for the taller launcher slot.
-        txt("\u2726  NG\u00c0Y \u00c2M & S\u1ef0 KI\u1ec6N",22,34,14,gold,true);
-        premiumIcon("event",361,29,29);
-        line(20,47,380,47,withAlpha(foreground,63),1.2f);
-        txt(lunarDayText(),20,164,116,foreground,true);
-        line(182,69,182,180,withAlpha(gold,87),1.4f);
-        txt(lunarMonthText(),204,90,24,gold,true);
-        truncate(lunarYearText(),204,120,172,18,foreground,true);
-        truncate(solarDateShort(),205,149,170,16,secondary,true);
-        truncate("Ng\u00e0y "+dayStem(),205,171,175,13,secondary,false);
-        panel(17,192,383,347,19,withAlpha(foreground,22));
-        txt("\u2726 S\u1ef0 KI\u1ec6N TRONG TH\u00c1NG",31,218,13,gold,true);
+        // Event ledger with a framed lunar date and secondary facts above it.
+        txt("NGÀY ÂM & SỰ KIỆN",20,31,14,gold,true);
+        line(20,45,380,45,withAlpha(gold,126),1);
+        lunarDayPlate(18,55,193,212,true);
+        line(204,55,204,211,withAlpha(gold,148),1.3f);
+        txt("DƯƠNG LỊCH",219,75,11,gold,true);
+        truncate(solarDateShort(),219,102,161,21,foreground,true);
+        truncate(lunarYearText(),219,126,161,14.5f,gold,true);
+        truncate("Ngày "+dayStem(),219,150,162,12,secondary,true);
+        truncate("Tháng "+monthStem(),219,170,162,12,secondary,false);
+        truncate(today.optString("label","")+" · Trực "+today.optString("truc",""),219,194,161,11,blue,true);
+        jewelPlate(17,227,383,354,19);
+        txt("SỰ KIỆN TRONG THÁNG",31,250,13,gold,true);
+        line(30,258,369,258,withAlpha(gold,77),.8f);
         int shown=0;
         for(int d=1;d<=31 && shown<3;d++)if(eventTitles.containsKey(d)){
-            float y=251+shown*32;
-            pill(String.valueOf(d),31,y,withAlpha(gold,60),foreground,12);
-            truncate(eventTitles.get(d),81,y,276,13,foreground,false);
+            float y=281+shown*26;
+            pill(String.valueOf(d),31,y,withAlpha(gold,44),foreground,11);
+            truncate(eventTitles.get(d),78,y-1,283,12.5f,foreground,true);
             shown++;
         }
         if(shown==0){
-            txt("\u2605 "+today.optString("label",""),31,262,16,foreground,true);
-            truncate(goodDay(),31,293,335,14,secondary,false);
-            truncate("Sao "+today.optString("star",""),31,320,333,13,gold,false);
+            truncate(today.optString("label","Bình thường"),31,283,333,14,foreground,true);
+            truncate(goodDay(),31,309,333,13,gold,true);
+            truncate("Sao "+today.optString("star",""),31,335,333,12,secondary,false);
         }
-        line(23,363,377,363,withAlpha(foreground,62),1);
-        truncate(solarLine()+"  \u00b7  "+today.optString("holiday",""),26,383,349,12,secondary,false);
+        line(20,367,380,367,withAlpha(foreground,66),1);
+        truncate(solarLine(),23,380,352,12,secondary,true);
     }
     private void proCard(){
-        // 10: encyclopedia-like lunar almanac, no second month-grid clone.
-        txt("\u2726  V\u1ea0N NI\u00caN  /  NG\u00c0Y \u00c2M",22,31,13,gold,true);
-        premiumIcon("compass",355,29,28);
-        lunarDayPlate(18,49,195,249,true);
-        txt("\u2600 D\u01af\u01a0NG L\u1ecaCH",212,67,12,secondary,true);
-        truncate(solarDateShort(),212,91,166,21,foreground,true);
-        truncate(lunarYearText(),213,121,164,15,gold,true);
-        truncate("Ng\u00e0y "+dayStem(),212,150,163,13,foreground,true);
-        truncate("Th\u00e1ng "+monthStem(),212,174,164,12,secondary,false);
-        truncate(today.optString("label",""),213,199,164,14,blue,true);
-        truncate("Tr\u1ef1c "+today.optString("truc",""),213,225,164,12,gold,false);
-        panel(18,264,382,348,17,withAlpha(foreground,25));
-        truncate("\u2605 "+goodDay(),28,289,343,14,foreground,true);
-        truncate("\u2726 Sao "+today.optString("star",""),28,318,342,14,gold,true);
-        truncate(today.optString("holiday","").isEmpty()?"\u00c2m l\u1ecbch Vi\u1ec7t Nam":today.optString("holiday",""),28,338,342,12,secondary,false);
-        line(22,361,378,361,withAlpha(foreground,58),1);
-        truncate(solarLine(),24,382,355,12,secondary,true);
+        // Tall encyclopedia panel; the 20th lunar day remains the primary item.
+        txt("VẠN NIÊN  /  NGÀY ÂM",20,31,14,gold,true);
+        line(20,45,380,45,withAlpha(gold,139),1);
+        lunarDayPlate(17,54,196,250,true);
+        line(206,55,206,250,withAlpha(gold,151),1.3f);
+        txt("DƯƠNG LỊCH",220,76,12,gold,true);
+        truncate(solarDateShort(),220,104,161,21,foreground,true);
+        truncate(lunarYearText(),220,130,163,15,gold,true);
+        truncate("Ngày "+dayStem(),220,155,161,13,foreground,true);
+        truncate("Tháng "+monthStem(),220,177,161,12.5f,secondary,false);
+        truncate(today.optString("label",""),220,204,159,13,blue,true);
+        truncate("Trực "+today.optString("truc",""),220,228,160,12,gold,true);
+        jewelPlate(18,263,382,348,16);
+        truncate(goodDay(),30,286,341,13.3f,foreground,true);
+        truncate("Sao "+today.optString("star",""),30,312,340,13,gold,true);
+        truncate(today.optString("holiday","").isEmpty()?"Âm lịch Việt Nam":today.optString("holiday",""),
+            30,337,340,12,secondary,false);
+        line(20,362,380,362,withAlpha(foreground,70),1);
+        truncate(solarLine(),22,379,355,12,foreground,true);
     }
     private void weekCard(){
-        txt("TUẦN NÀY",18,31,15,foreground,true);
-        weatherIcon(336,25,.40f);truncate(temp()+" "+city(),352,31,45,10,secondary,true);
-        line(18,43,382,43,withAlpha(foreground,47),1f);
+        txt("TUẦN NÀY",18,29,15.3f,foreground,true);
+        compactWeatherPill(259,10,382,38);
+        line(18,42,382,42,withAlpha(gold,118),.8f);
         Calendar start=(Calendar)now.clone();int weekday=(start.get(Calendar.DAY_OF_WEEK)+5)%7;
         start.add(Calendar.DAY_OF_YEAR,-weekday);
         final float gridLeft=18f,gridRight=382f,colWidth=(gridRight-gridLeft)/7f;
@@ -489,22 +584,34 @@ final class WidgetArtwork {
             int yy=c.get(Calendar.YEAR),mm=c.get(Calendar.MONTH)+1,dd=c.get(Calendar.DAY_OF_MONTH);
             JSONObject o=readDay(yy,mm,dd),l=o.optJSONObject("lunar");
             boolean todayDate=yy==solarY&&mm==solarM&&dd==solarD;
-            if(todayDate)todayHighlight(centerX,57,166,colWidth-9);
-            txtCenter(WEEK[i],centerX,76,11,i==6?red:i==5?blue:secondary,true);
-            txtCenter(String.valueOf(dd),centerX,110,22,i==6?red:i==5?blue:foreground,true);
+            if(todayDate)todayHighlight(centerX,45,134,colWidth-9);
+            txtCenter(WEEK[i],centerX,62,11,i==6?red:i==5?blue:secondary,true);
+            txtCenter(String.valueOf(dd),centerX,94,25,i==6?red:i==5?blue:foreground,true);
             if(l!=null){
-                txtCenter(l.optInt("day")+"/"+l.optInt("month"),centerX,132,10,secondary,false);
-                if(l.optInt("day")==15)moonMarker(centerX-6,151,4.5f,true);
-                if(l.optInt("day")==1)moonMarker(centerX-6,151,4.5f,false);
+                txtCenter(l.optInt("day")+"/"+l.optInt("month"),centerX,115,10,secondary,false);
+                if(l.optInt("day")==15)moonMarker(centerX-6,126,4.5f,true);
+                if(l.optInt("day")==1)moonMarker(centerX-6,126,4.5f,false);
             }
             if(o.optString("holiday","").length()>0 ||
-                (yy==year&&mm==month&&eventCounts.containsKey(dd)))dot(centerX+8,151,3.4f,red);
+                (yy==year&&mm==month&&eventCounts.containsKey(dd)))dot(centerX+8,126,3.2f,red);
         }
-        line(18,176,382,176,withAlpha(foreground,48),1f);
-        truncate("Hôm nay: "+solarLine(),18,199,365,14,foreground,true);
-        truncate(today.optString("holiday","").isEmpty()?today.optString("label",""):today.optString("holiday"),18,224,350,12,gold,false);
+        line(18,140,382,140,withAlpha(foreground,65),1f);
+        truncate("Hôm nay: "+solarLine(),18,158,280,13,foreground,true);
+        statusPill(306,148,380,165);
     }
-    private JSONObject readDay(int y,int m,int d){
+    /** A fixed-width weather pill; icon, temperature and city share one baseline. */
+    private void compactWeatherPill(float l,float t,float r,float b){
+        panel(l,t,r,b,14,withAlpha(Color.rgb(51,109,97),135));
+        weatherIcon(l+19,(t+b)/2f-1,.63f);
+        truncate(temp()+" "+city(),l+39,t+18.5f,r-l-44,10.8f,foreground,true);
+    }
+    private void statusPill(float l,float t,float r,float b){
+        panel(l,t,r,b,10,withAlpha(gold,42));
+        String text=today.optString("holiday","").isEmpty()?today.optString("label","Bình thường"):
+            today.optString("holiday","");
+        truncate(text,l+8,b-5,Math.max(20,r-l-16),10.4f,gold,true);
+    }
+        private JSONObject readDay(int y,int m,int d){
         try{return new JSONObject(NativeCalendar.dayJson(y,m,d));}catch(Exception | LinkageError ex){return new JSONObject();}
     }
     /** A lightly filled and outlined cell, matching the WebView widget preview. */
@@ -534,27 +641,26 @@ final class WidgetArtwork {
         }
     }
     private void monthGrid(boolean agenda,boolean pro){
-        // Navigation controls are real RemoteViews overlaid at the top-right.
-        // Each day, weekday and lunar sublabel shares EXACTLY one x-centre.
-        txt(agenda?"LỊCH & SỰ KIỆN":pro?"LỊCH VẠN NIÊN":"LỊCH THÁNG",17,29,12,secondary,true);
-        txt(String.format(Locale.ROOT,"%02d / %04d",month,year),18,58,25,foreground,true);
-        if(pro)truncate(city()+"  "+temp(),18,78,230,11,gold,false);
-        weatherIcon(333,65,.36f);txt(temp(),354,70,12,foreground,true);
+        // Compact 4x3 calendar, preserving navigation (real RemoteViews), seven
+        // aligned columns, all six possible weeks and live lunar-date markers.
+        txt(agenda?"LỊCH & SỰ KIỆN":pro?"LỊCH VẠN NIÊN":"LỊCH THÁNG",18,25,12,secondary,true);
+        txt(String.format(Locale.ROOT,"%02d / %04d",month,year),18,53,26,foreground,true);
+        // No weather overlay on month: the top-right is reserved for navigation.
         final float gridLeft=17f,gridRight=383f;
         final float columnWidth=(gridRight-gridLeft)/7f;
-        final float top=pro?91f:80f;
-        final float rowH=agenda?36.2f:pro?39.2f:41.3f;
+        final float top=77f;
+        final float rowH=29.6f;
         for(int i=0;i<7;i++){
             int cc=i==6?red:i==5?blue:secondary;
             float centerX=gridLeft+(i+.5f)*columnWidth;
-            txtCenter(WEEK[i],centerX,top,13,cc,true);
+            txtCenter(WEEK[i],centerX,top,12,cc,true);
         }
         JSONArray days;
         try{days=new JSONArray(NativeCalendar.monthJson(year,month));}
         catch(Exception | LinkageError ex){days=new JSONArray();}
         Calendar first=(Calendar)now.clone();first.clear();first.set(year,month-1,1,12,0,0);
         int offset=(first.get(Calendar.DAY_OF_WEEK)+5)%7;
-        final float gridStart=top+14f;
+        final float gridStart=top+8f;
         int lastWeek=Math.min(5,(offset+days.length()-1)/7);
         for(int day=1;day<=days.length();day++){
             JSONObject item=days.optJSONObject(day-1);if(item==null)continue;
@@ -568,30 +674,19 @@ final class WidgetArtwork {
             txtCenter(String.valueOf(day),centerX,y+17,current?18:16,color,true);
             String small=lunar.optInt("day")==1?"1/"+lunar.optInt("month"):
                     String.valueOf(lunar.optInt("day"));
-            txtCenter(small,centerX,y+30,10,muted,false);
+            txtCenter(small,centerX,y+29,9.5f,muted,false);
             if(lunar.optInt("day")==15)moonMarker(centerX+columnWidth*.31f,y+10,4.7f,true);
             else if(lunar.optInt("day")==1)moonMarker(centerX+columnWidth*.31f,y+10,4.7f,false);
             if(eventCounts.containsKey(day)||!item.optString("holiday","").isEmpty())
-                dot(centerX+columnWidth*.30f,y+rowH-7,3.2f,red);
+                dot(centerX+columnWidth*.30f,y+rowH-6,2.6f,red);
         }
-        float foot=agenda?gridStart+(lastWeek+1)*rowH+12:354;
-        if(agenda){
-            p.setColor(withAlpha(foreground,30));canvas.drawRoundRect(new RectF(12,foot-3,388,383),12,12,p);
-            String event="";int c=0;
-            for(int d=1;d<=31;d++)if(eventTitles.containsKey(d)){
-                event=d+"/"+month+" "+eventTitles.get(d);c++;break;
-            }
-            if(c==0)event="Không có sự kiện đã lưu trong tháng";
-            truncate("● "+event,20,foot+17,360,12,foreground,false);
-            dot(26,375,4,red);txt("Sự kiện",36,380,10,muted,false);
-            moonMarker(157,375,4.4f,true);txt("Rằm",167,380,10,muted,false);
-            moonMarker(261,375,4.4f,false);txt("Mùng 1",271,380,10,muted,false);
-        }else{
-            line(18,foot-9,382,foot-9,withAlpha(foreground,55),1);
-            dot(26,foot+3,4,red);txt("Sự kiện",36,foot+8,11,red,false);
-            moonMarker(145,foot+3,5,true);txt("Rằm 15",156,foot+8,11,gold,false);
-            moonMarker(260,foot+3,5,false);txt("Mùng 1",272,foot+8,11,blue,false);
-            if(pro)truncate(today.optString("dayCanChi","")+"   •   "+weatherLabel(),18,382,370,10,secondary,false);
-        }
+        // Always reserve the footer below the sixth week, so navigation never
+        // forces a lunar date, event dot or Sunday label outside the card.
+        float foot=274;
+        line(18,foot-7,382,foot-7,withAlpha(foreground,69),1);
+        dot(44,foot+5,4,red);txt("Sự kiện",54,foot+10,11,red,false);
+        moonMarker(164,foot+5,5,true);txt("Rằm 15",175,foot+10,11,gold,false);
+        moonMarker(276,foot+5,5,false);txt("Mùng 1",288,foot+10,11,blue,false);
     }
+    
 }

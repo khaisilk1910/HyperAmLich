@@ -1,0 +1,31 @@
+#!/usr/bin/env python3
+"""0.6.2: source contracts for the reference-screen widget design (not device QA)."""
+from pathlib import Path
+from xml.etree import ElementTree as ET
+r=Path(__file__).resolve().parents[1]
+a=r/'android/app/src/main'
+j=(a/'java/com/hyperlicham/app/WidgetArtwork.java').read_text()
+w=(a/'assets/app.js').read_text()
+c=(a/'assets/luxe-ui.css').read_text()
+assert 'canvas.clipPath(cardClip);' in j and 'canvas.restore();' in j
+assert 'drawCardFrame();' in j and 'drawRoundRect' in j
+assert 'glossyHeroNumber(109,85)' in j and 'centerTextInBox(' in j
+assert 'Paint.FontMetrics fm=p.getFontMetrics()' in j
+assert 'compactWeatherPill(259,10,382,38)' in j
+assert 'weatherIcon(245,29,.76f)' in j
+assert 'No weather overlay on month' in j
+assert 'float rowH=29.6f;' in j and 'float foot=274;' in j
+assert 'lunar.optInt("day")==15' in j and 'lunar.optInt("day")==1' in j
+assert 'premiumIcon("lotus"' not in j and "icon('lotus')" not in w
+assert 'wp-hero-weather' in w and 'wp-hero-weather' in c
+assert 'wp-ref-header' in w and 'wp-ref-header' in c
+for style,expected in [('week',(652,273)),('month',(639,437)),('hero',(651,254))]:
+    info=('widget_info' if style=='hero' else 'widget_info_'+style)
+    provider=ET.parse(a/'res/xml'/f'{info}.xml').getroot()
+    ns='{http://schemas.android.com/apk/res/android}'
+    assert provider.get(ns+'targetCellHeight') in ('2','3')
+    image=(a/'res/drawable-nodpi'/f'widget_preview_{style}.png').read_bytes()
+    assert image.startswith(b'\x89PNG\r\n\x1a\n')
+    size=(int.from_bytes(image[16:20],'big'),int.from_bytes(image[20:24],'big'))
+    assert size==expected
+print('PASS: rounded clip, centered lunar numeral, clean weather placement, updated previews')

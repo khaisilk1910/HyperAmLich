@@ -59,9 +59,9 @@ public final class MainActivity extends Activity {
             getWindow().setNavigationBarColor(Color.TRANSPARENT);
             getWindow().getDecorView().setSystemUiVisibility(0);
         }else{
-            getWindow().setStatusBarColor(Color.rgb(246,249,247));
-            getWindow().setNavigationBarColor(Color.rgb(246,249,247));
-            getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR|View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
+            getWindow().setStatusBarColor(Color.rgb(4,19,22));
+            getWindow().setNavigationBarColor(Color.rgb(4,19,22));
+            getWindow().getDecorView().setSystemUiVisibility(0);
         }
         // Check the Rust/JNI libraries before creating a screen that calls the bridge.
         // An absent ABI or a loader error must show a useful diagnostic, not a blank UI.
@@ -82,7 +82,7 @@ public final class MainActivity extends Activity {
             showStartupError(ex);
             return;
         }
-        view.setBackgroundColor(Color.rgb(246,249,247));
+        view.setBackgroundColor(Color.rgb(4,19,22));
         // FrameLayout *margins*, not WebView padding: Android 15+ / HyperOS
         // edge-to-edge may render the HTML viewport into WebView's padding area.
         // Insets are applied once to all tabs, modals and the bottom navigation.

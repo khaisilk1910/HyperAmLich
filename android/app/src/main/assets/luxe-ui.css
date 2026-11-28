@@ -261,3 +261,169 @@ html,body {background:var(--bg);font-family:system-ui,-apple-system,'Roboto','No
 @media(max-width:340px) {
  .hero-v2 .tiny-badge {display:none}
 }
+
+/* 0.6.2 – Android launcher reference, responsive web picker previews. */
+.page-widget .widget-stage{overflow:hidden;isolation:isolate;border:1.4px solid #a3eae5;
+ background:linear-gradient(140deg,rgba(0,59,61,.95),rgba(0,36,42,.97));
+ box-shadow:0 12px 24px #002b3480,inset 0 1px 2px #afffff65;
+ color:#f6fffb;text-shadow:0 1px 1px #001c23b3}
+.page-widget .widget-stage::before{width:160px;height:160px;right:-50px;top:-70px;
+ background:radial-gradient(circle,#aaffff13,transparent 75%);border:0;opacity:1;clip-path:inset(0 round 26px)}
+.page-widget .widget-stage.light .wp-big-lunar{font-weight:950;color:#fffbed}
+.widget-stage.hero{min-height:195px;padding:14px 12px}
+.widget-stage.hero .wp-folio{display:grid;grid-template-columns:minmax(0,52%) minmax(0,1fr);gap:13px;align-items:stretch}
+.widget-stage.hero .wp-folio-date{min-width:0;min-height:168px;display:flex;justify-content:space-around;
+ border:2px solid #e4c477;border-radius:21px;background:linear-gradient(150deg,#9db9762c,#0e615826);gap:0}
+.widget-stage.hero .wp-folio-date small{font-size:13px;font-weight:900;color:#ffdd8d}
+.widget-stage.hero .wp-folio-date .wp-big-lunar{font-size:clamp(74px,17vw,105px);font-weight:950;
+ letter-spacing:-5px;line-height:1.02;display:flex;align-items:center;justify-content:center;flex:1}
+.widget-stage.hero .wp-folio-date .wp-lunar-tag{font-size:15px;font-weight:900;color:#ffda83}
+.widget-stage.hero .wp-folio-facts{display:flex;min-width:0;gap:4px;justify-content:center;border-left:1px solid #ecca82;padding-left:12px}
+.widget-stage.hero .wp-folio-facts .wp-hero-weather{display:grid;grid-template-columns:26px auto minmax(0,1fr);
+ align-items:center;gap:5px;border-bottom:1px solid #e0c47e83;padding:1px 0 6px}
+.widget-stage.hero .wp-hero-weather>.ico{width:26px;height:26px;color:#ffdd89}
+.widget-stage.hero .wp-hero-weather>strong{font-size:25px;letter-spacing:-1px;white-space:nowrap}
+.widget-stage.hero .wp-hero-weather>span{font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.widget-stage.hero .wp-hero-weather>span small{display:block;opacity:.8;font-size:9px;overflow:hidden;text-overflow:ellipsis}
+.widget-stage.hero .wp-hero-solar{display:flex;flex-direction:column;gap:2px;padding-top:1px}
+.widget-stage.hero .wp-folio-facts .wp-hero-solar small{font-size:10px;color:#ffda8b}
+.widget-stage.hero .wp-folio-facts .wp-hero-solar strong{font-size:clamp(14px,4vw,19px);white-space:nowrap}
+.widget-stage.hero .wp-folio-facts>b{color:#ffdb8e;font-size:12px}
+.widget-stage.hero .wp-folio-facts>span{font-size:11px;line-height:1.3}
+.widget-stage.hero .wp-folio-facts>em{font-size:10px;color:#9ce6ee}
+.page-widget .widget-stage.week{min-height:176px;padding:13px 14px}
+.widget-stage.week .wp-ref-header{display:flex;align-items:center;justify-content:space-between;gap:8px;
+ padding-bottom:8px;border-bottom:1px solid #e4c47c72}
+.widget-stage.week .wp-ref-header .wp-kicker{font-size:15px;font-weight:900;letter-spacing:0}
+.widget-stage.week .wp-weather-pill{display:flex;align-items:center;gap:4px;background:#72ad9a25;
+ border-radius:14px;padding:4px 6px;font-size:10px;white-space:nowrap;max-width:58%}
+.widget-stage.week .wp-weather-pill .ico{width:19px;height:19px;color:#ffe498}
+.widget-stage.week .wp-week{margin:7px 0;gap:2px}
+.widget-stage.week .wp-week-day{padding:5px 0;gap:5px}
+.widget-stage.week .wp-week-day.today{background:#edd28428;outline:1px solid #e7c877a8;border-radius:12px}
+.widget-stage.week .wp-week-day b{font-weight:900;font-size:21px}
+.widget-stage.week .wp-week-day small{font-size:10px}
+.widget-stage.week .wp-ref-foot{border-top:1px solid #d2f1e14e;display:flex;align-items:center;
+ justify-content:space-between;gap:7px;padding-top:9px;font-size:11px}
+.widget-stage.week .wp-day-label{font-size:9px;padding:4px 7px;border-radius:14px;background:#fbdc7a22;
+ color:#ffe296;max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.page-widget .widget-stage.month{min-height:328px;padding:13px 12px}
+.widget-stage.month .wp-month-title{align-items:flex-start}
+.widget-stage.month .wp-month-title small{font-size:10px;font-weight:900}
+.widget-stage.month .wp-month-title strong{font-size:26px;font-weight:900}
+.widget-stage.month .wp-month-grid{grid-auto-rows:minmax(34px,auto);margin-top:8px;gap:1px}
+.widget-stage.month .wp-day b{font-size:16px;font-weight:900}
+.widget-stage.month .wp-day small{font-size:9px}
+.widget-stage.month .wp-day.today{border-radius:10px;outline:1.5px solid #ffdc78}
+.widget-stage.month .wp-legend{border-top:1px solid #edffeb4a;padding-top:8px;margin-top:7px;font-size:10px}
+@media(max-width:365px){
+  .widget-stage.hero{padding:12px 9px}
+  .widget-stage.hero .wp-folio{gap:7px;grid-template-columns:minmax(0,48%) minmax(0,1fr)}
+  .widget-stage.hero .wp-folio-date .wp-big-lunar{font-size:64px}
+  .widget-stage.hero .wp-folio-facts{padding-left:7px}
+  .widget-stage.hero .wp-hero-weather>strong{font-size:20px}
+  .widget-stage.hero .wp-hero-weather>span small{display:none}
+  .widget-stage.hero .wp-folio-facts .wp-hero-solar strong{font-size:13px}
+  .widget-stage.week .wp-week-day b{font-size:17px}
+  .widget-stage.week .wp-day-label{display:none}
+}
+
+/* v0.6.3: seven secondary widgets join the emerald/gold reference design.
+ * The face colour is shared, while their content hierarchy remains distinct. */
+.page-widget .widget-stage.agenda,
+.page-widget .widget-stage.lunar,
+.page-widget .widget-stage.minimal,
+.page-widget .widget-stage.weather,
+.page-widget .widget-stage.classic,
+.page-widget .widget-stage.neon,
+.page-widget .widget-stage.month_pro {
+  color:#f6fffb;
+  border:1.4px solid #9de8e2;
+  border-radius:26px;
+  background:radial-gradient(circle at 110% -5%,#69c8c31f 0,transparent 42%),
+             linear-gradient(137deg,var(--wp-top),var(--wp-bottom) 96%);
+  box-shadow:0 11px 28px #00232e88,inset 0 0 1px #d0fff7ae;
+  text-shadow:0 1px 1px #001a22b3;
+  overflow:hidden;
+}
+.page-widget .widget-stage.agenda .wp-big-lunar,
+.page-widget .widget-stage.lunar .wp-big-lunar,
+.page-widget .widget-stage.minimal .wp-big-lunar,
+.page-widget .widget-stage.weather .wp-big-lunar,
+.page-widget .widget-stage.classic .wp-big-lunar,
+.page-widget .widget-stage.neon .wp-big-lunar,
+.page-widget .widget-stage.month_pro .wp-big-lunar {
+  color:#fffceb;font-weight:950;
+  text-shadow:0 2px 3px #00121aa6,0 0 12px #f5cd6c30;
+  font-variant-numeric:tabular-nums;
+}
+.page-widget .widget-stage .wp-lunar-tag {color:#ffdc8e;font-weight:900}
+.page-widget .widget-stage .wp-luxe-head,
+.page-widget .widget-stage .wp-min-head,
+.page-widget .widget-stage .wp-classic-head,
+.page-widget .widget-stage .wp-neon-head {color:#ffe19d;letter-spacing:.35px}
+.page-widget .widget-stage.agenda .wp-agenda-hero,
+.page-widget .widget-stage.month_pro .wp-pro-hero {gap:10px}
+.page-widget .widget-stage.agenda .wp-agenda-hero>.wp-big-lunar {
+  border:1.5px solid #eac579;border-radius:19px;text-align:center;
+  background:#afd3a414;font-size:96px;line-height:1.6;
+}
+.page-widget .widget-stage.agenda .wp-agenda-list,
+.page-widget .widget-stage.month_pro .wp-pro-facts {
+  border:1px solid #f5d38765;border-radius:17px;background:#84c8ac18;
+}
+.page-widget .widget-stage.lunar .wp-orbit {
+  border:1px solid #d8c37e77;border-radius:25px;
+  background:radial-gradient(circle at 50% 47%,#71ab9927,transparent 72%);
+  padding:5px 8px 17px; margin-bottom:9px;
+}
+.page-widget .widget-stage.lunar .wp-orbit .wp-big-lunar {font-size:100px}
+.page-widget .widget-stage.minimal .wp-min-grid>.wp-big-lunar {
+  border:1.5px solid #edce87b9;border-radius:18px;
+  background:#b3ddb514;text-align:center;padding:15px 0;
+  font-size:91px;line-height:1.12;
+}
+.page-widget .widget-stage.weather .wp-meteo,
+.page-widget .widget-stage.weather .wp-weather-lunar {
+  background:#76bda51b;border:1px solid #ccf4db3d;border-radius:18px;
+}
+.page-widget .widget-stage.weather .wp-weather-lunar {border-color:#f5d387b2}
+.page-widget .widget-stage.weather .wp-weather-layout {grid-template-columns:50% 1fr;gap:10px}
+.page-widget .widget-stage.weather .wp-meteo strong {font-size:34px}
+.page-widget .widget-stage.weather .wp-weather-lunar .wp-big-lunar {font-size:77px}
+.page-widget .widget-stage.classic {border:1.4px solid #a6f8ed}
+.page-widget .widget-stage.classic .wp-classic-split {border-color:#edcd86b0}
+.page-widget .widget-stage.classic .wp-classic-split>div:first-child {
+  background:#96bb9c18;border:1px solid #edcd86a5;border-radius:17px;
+  margin-right:9px;padding:6px 0;
+}
+.page-widget .widget-stage.neon .wp-neon-head,
+.page-widget .widget-stage.neon .wp-neon-main strong {color:#f8da93}
+.page-widget .widget-stage.neon .wp-neon-orbit {
+  border-color:#f8d3869c;box-shadow:0 0 17px #54c9ca28,inset 0 0 12px #79c7b314;
+}
+.page-widget .widget-stage.neon .wp-neon-orbit .wp-big-lunar {color:#fffbe4}
+.page-widget .widget-stage.neon .wp-neon-orbit small {color:#f8da93}
+.page-widget .widget-stage.month_pro .wp-pro-date {
+  border:1.6px solid #f3d38c;border-radius:19px;background:#a5d09c1d;
+}
+.page-widget .widget-stage.month_pro .wp-pro-date .wp-big-lunar {font-size:100px}
+@media(max-width:365px) {
+ .page-widget .widget-stage.agenda .wp-agenda-hero>.wp-big-lunar {font-size:75px}
+ .page-widget .widget-stage.weather .wp-meteo strong {font-size:26px}
+ .page-widget .widget-stage.weather .wp-weather-lunar .wp-big-lunar {font-size:56px}
+ .page-widget .widget-stage.month_pro .wp-pro-date .wp-big-lunar {font-size:77px}
+}
+
+/* Transparent and user-selected colours work for ALL variants. */
+.page-widget .widget-stage.transparent {
+  background:transparent!important;
+  border-color:transparent!important;
+  box-shadow:none!important;
+}
+.page-widget .widget-stage.dark .wp-big-lunar {
+  color:#133c35;
+  text-shadow:0 1px 2px #ffffffba;
+}
+.page-widget .widget-stage.dark .wp-lunar-tag {color:#78500d}
+.page-widget .widget-stage.transparent::before {display:none!important}

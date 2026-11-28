@@ -17,7 +17,7 @@ assert 'setContentView(rootLayout)' in java and 'WindowInsets.CONSUMED' in java
 assert 'class="hero hero-v2"' in js and 'Âm lịch Việt Nam · Múi giờ GMT+7' not in js
 assert 'weekdayIndex===6' in js and '.cal-day.saturday:not(.selected)' in css
 assert all(x in index for x in ['picker-sv','picker-hue','picker-hex','picker-apply'])
-assert all(x in js for x in ['hsvToHex','hexToHsv','openColorPicker','contrast(blended','opacity===0'])
+assert all(x in js for x in ['hsvToHex','hexToHsv','openColorPicker','contrast(sample','opacity===0'])
 assert 'widgetPalettes' not in js and 'data-action="widget-palette"' not in js
 assert 'id="widget-style-select"' in js and 'widget-style-step' in js
 assert 'isRequestPinAppWidgetSupported()' in java and 'showWidgetGuide()' in java

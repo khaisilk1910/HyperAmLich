@@ -72,6 +72,10 @@ jobs:
         run: python3 scripts/check-v053-lunar-widgets.py
       - name: Sắc Ngọc UI regression
         run: python3 scripts/check-v060-luxe-ui.py
+      - name: v0.6.2 screenshot layout contracts (regression)
+        run: python3 scripts/check-v062-reference-widgets.py
+      - name: v0.6.3 all ten coordinated jewel-glass widgets
+        run: python3 scripts/check-v063-all-widgets.py
       - name: Rust calendar and event engine tests
         run: cargo test --manifest-path rust-core/Cargo.toml
       - name: Validate build entrypoints

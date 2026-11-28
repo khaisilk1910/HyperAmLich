@@ -1,3 +1,21 @@
+## 0.6.4 — Đồng bộ giao diện BÊN TRONG ứng dụng với widget xanh ngọc
+
+- Thiết kế lại nội dung **5 tab** dùng cùng gradient ngọc lục bảo, viền xanh neon và điểm nhấn vàng; mỗi tab vẫn giữ chức năng riêng.
+- Thẻ ngày âm trang chủ chia đôi, **số âm lịch thật lớn, đậm và căn giữa**; bên phải là ngày dương/Can Chi/Trực/Sao từ lõi Rust.
+- Thêm thẻ **thời tiết thực tế** riêng ở trang Lịch, không đặt dữ liệu mẫu 26°C; khi thiếu dữ liệu hiển thị `--`.
+- Giao diện mặc định tối với bộ chọn Tự động/Sáng/Tối; thanh hệ thống dùng nền tối trên Android cũ.
+- **Chỉ là mã nguồn**: đã đạt smoke/static checks, chưa build APK hoặc thử trực tiếp trên HyperOS. Xem [CHANGES_0_6_4.md](docs/CHANGES_0_6_4.md).
+
+## 0.6.2 — Widget theo ảnh mẫu (28/11/2026)
+
+- Bo tròn toàn bộ canvas bằng clipPath, kể cả gradient và vòng tròn trang trí.
+- Widget **Tuần này** 4x2: thời tiết gọn góc phải; hàng ngày/âm lịch căn tâm; trạng thái dưới cùng.
+- Widget **Lịch tháng** 4x3: 7 cột, 6 hàng tối đa, nút chuyển tháng/năm; bỏ thời tiết chồng lên CN.
+- Widget **Ngày âm tinh hoa** 4x2: số ngày âm đậm, căn giữa thực theo FontMetrics; thời tiết và dương lịch ở cột phải; không có hoa sen.
+- Màu chữ có viền tương phản cho nền trong suốt; hình xem trước 3 widget cập nhật theo ảnh tham khảo.
+- Ba widget trên sẽ có kích thước mới khi **thêm lại** từ launcher; widget đang ghim có thể cần thay kích thước thủ công.
+- Build Android 17 (API 37.0) cần Android SDK/NDK trong CI; mã nguồn ZIP không phải APK đã biên dịch.
+
 > **v0.6.1 — Build Fix:** Sửa GitHub Actions báo thiếu `widget_preview_hero.png` bằng khôi phục tự động chính xác 10 ảnh widget từ dữ liệu ASCII trong `scripts/restore-widget-previews.py` (không cần Pillow hoặc tải mạng). Chạy khôi phục trước Gradle, thêm kiểm tra giao diện v0.6.0 vào CI; không đổi widget, lõi Rust, sự kiện hoặc giao diện Sắc Ngọc. Xem [CHANGES_0_6_1.md](docs/CHANGES_0_6_1.md). **Chưa xác minh build APK toàn bộ / chạy Xiaomi**.
 
 > **v0.6.0 — Giao diện Sắc Ngọc:** Thiết kế lại đồng bộ 5 tab, bỏ tên thương hiệu khỏi header và thẻ ngày, bổ sung banner gradient khác nhau theo chức năng, ô ngày âm men ngà–vàng champagne, icon WebP, các thẻ dữ liệu có phân cấp và tối ưu sáng/tối. Không thay đổi Rust core, dữ liệu sự kiện hay 10 widget Android. Đã kiểm tra tĩnh và dựng ảnh thử bằng Chromium (320/393 px); **chưa xác nhận APK build hoặc thử HyperOS 4**. Xem [chi tiết v0.6.0](docs/CHANGES_0_6_0.md) và [ảnh xem trước](docs/UI_PREVIEW_0_6_0.png).

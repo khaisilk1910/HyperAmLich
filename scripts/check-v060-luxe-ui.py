@@ -24,7 +24,7 @@ for card in ('luxe-detail','event-ledger','upcoming-ledger','lunar-reminders',
              'notification-settings','solar-form','lunar-form','good-filters',
              'good-results','luxe-controls','widget-style-chooser'):
     assert card in js and f'.{card}' in css,card
-for icon in ('event','month','auspicious-star','lotus'):
+for icon in ('event','month','auspicious-star','compass'):
     f=assets/'luxe-icons'/f'{icon}.webp'
     assert f.read_bytes()[:4]==b'RIFF' and f'"luxe-icons/{icon}.webp"' in js
 assert '.widget-stage.hero {display:block' in css, 'Prevent calendar hero grid leaking into widget preview'

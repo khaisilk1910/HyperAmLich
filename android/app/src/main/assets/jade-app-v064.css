@@ -1,0 +1,305 @@
+/* v0.6.4 - in-app emerald/gold UI matching the ten Android widget designs.
+ * Additive styling: preserve app tabs, Rust calendar, notification forms, conversions.
+ * Local resources and Android WebView-safe CSS only; no remote assets/fonts. */
+:root[data-theme=dark] {
+  --bg:#041317;--surface:#04372f;--surface-alt:#104c42;
+  --ink:#f7fffa;--muted:#a8d7c9;--outline:rgba(128,246,218,.28);
+  --green:#46f2d3;--green-strong:#befff0;--green-soft:#105c4d;
+  --gold:#ffe0a0;--gold-soft:#3c371d;--red:#ffaba7;
+  --nav:rgba(1,30,30,.96);--sat:#8fcfff;--sun:#ffadb1;
+  --shadow:0 15px 31px rgba(0,5,16,.42),0 0 12px rgba(34,239,201,.13);
+  --lux-panel:linear-gradient(132deg,rgba(1,89,75,.96) 0%,rgba(1,55,51,.98) 54%,rgba(0,38,44,.98) 100%);
+  --lux-border:rgba(138,255,233,.70);
+  --lux-gloss:linear-gradient(154deg,rgba(123,255,220,.18),rgba(87,255,217,.015) 44%,transparent 65%);
+}
+:root[data-theme=light] {
+  --bg:#e2f5ef;--surface:#ecfff9;--surface-alt:#d9f5ea;
+  --ink:#133d36;--muted:#386c61;--outline:rgba(11,133,105,.23);
+  --green:#007b65;--green-strong:#036650;--green-soft:#c6f1dd;
+  --gold:#9a671c;--gold-soft:#fbefcb;--red:#c64b4e;
+  --nav:rgba(230,253,245,.97);--sat:#266bc1;--sun:#bc515c;
+  --shadow:0 13px 29px rgba(2,72,55,.15),0 0 11px rgba(19,160,124,.08);
+  --lux-panel:linear-gradient(135deg,rgba(2,107,90,.96),rgba(1,65,57,.98) 57%,rgba(1,50,54,.98));
+  --lux-border:rgba(50,192,166,.7);
+  --lux-gloss:linear-gradient(155deg,rgba(144,255,218,.24),transparent 60%);
+}
+html,body {background:var(--bg)}
+#app-shell {
+  background:radial-gradient(ellipse 90% 32% at 75% 0%,rgba(11,158,139,.22),transparent 75%),
+    radial-gradient(ellipse 100% 42% at -17% 58%,rgba(6,118,112,.15),transparent 70%),var(--bg);
+}
+:root[data-theme=dark] #app-shell {color:#f7fffb}
+.topbar {height:76px;min-height:76px;padding:11px 16px 9px;gap:11px;isolation:isolate}
+.topbar:before {inset:2px 8px 3px;border:1px solid rgba(32,230,196,.30);border-radius:23px;
+  background:linear-gradient(145deg,rgba(1,85,72,.45),rgba(0,36,43,.13));
+  box-shadow:inset 0 1px rgba(158,255,220,.15)}
+.brand-icon {width:44px;height:44px;display:grid;place-items:center;background:linear-gradient(145deg,#006857,#022d33);
+  border:1px solid #65f3dd;border-radius:15px;color:#ffe3a5;
+  box-shadow:0 0 15px rgba(29,237,202,.25),inset 0 1px 3px rgba(255,255,255,.20)}
+.brand-icon .ico {width:26px;height:26px;stroke-width:1.9}
+.brand-caption.brand-overline {color:#eacc83;font-size:9px;letter-spacing:1.05px}
+.brand-title {color:#fff6d8;font-weight:900;font-size:21px;text-shadow:0 1px 8px #dec27540}
+.topbar .top-tool {background:linear-gradient(155deg,#096d5a,#023837);border:1px solid #67e9ce;
+  color:#ffdfa0;box-shadow:0 0 11px rgba(60,226,190,.17),inset 0 1px #c3fff94d}
+#screen {padding:10px clamp(12px,3.5vw,26px) 35px}
+.page {padding-bottom:12px}
+/* Glass cards with guaranteed clipping of inner colour and gloss. */
+.card,.page-heading,.hero.hero-v2,.nav,.sheet,.color-dialog {isolation:isolate}
+.card {
+  background:var(--lux-panel);border:1.5px solid var(--lux-border);
+  border-radius:26px;overflow:hidden;color:#f9fffb;
+  box-shadow:var(--shadow),inset 0 0 1px rgba(238,255,246,.55);
+  padding:17px;margin:13px 0;
+}
+.card:before {height:52%;background:var(--lux-gloss);z-index:-1}
+.card:after {content:'';position:absolute;inset:auto 0 0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(110,255,230,.80),transparent);pointer-events:none}
+.card.flat {box-shadow:var(--shadow)}
+.page-heading,.events-heading,.convert-heading,.good-heading,.widget-heading {
+  min-height:127px;margin:5px 0 17px;padding:20px 18px;
+  border:1.4px solid rgba(134,255,230,.73);border-radius:27px;
+  background:radial-gradient(circle at 97% 3%,rgba(42,195,177,.24),transparent 45%),
+    linear-gradient(133deg,#00634f,#003b3c 64%,#042d37);
+  box-shadow:0 10px 26px rgba(1,16,26,.36),0 0 12px rgba(69,235,208,.15),inset 0 1px rgba(213,255,247,.28);
+  overflow:hidden;
+}
+.page-heading:before {border-color:rgba(229,189,98,.15);box-shadow:0 0 0 22px rgba(58,249,200,.023)}
+.page-heading:after {background:radial-gradient(circle at 100% 0,rgba(36,254,219,.20),transparent 45%)}
+.page-heading .page-title {font-size:clamp(20px,5.4vw,27px);font-weight:880;color:#fff9e7}
+.page-heading .page-title .ico {color:#ffe3a0}
+.heading-kicker {color:#ffdf98}
+.page-heading .page-sub {color:#e1fff3;line-height:1.55;font-size:11.5px}
+.heading-art {width:61px;height:61px;border-radius:18px;border:1px solid rgba(255,218,140,.70);
+  box-shadow:0 0 13px rgba(255,208,108,.22),inset 0 0 5px #fff}
+/* Featured date: lunar day is the dominant, truly centred element. */
+.jade-home-title {display:flex;align-items:center;justify-content:space-between;gap:10px;margin:5px 2px 13px;
+  color:#ffdfa0;font-weight:850;font-size:11px;letter-spacing:.65px}
+.jade-home-title>span{display:flex;align-items:center;gap:6px}
+.jade-home-title .ico {width:16px;height:16px}
+.jade-today-action {display:flex;align-items:center;gap:7px;border-radius:99px;
+  border:1px solid #67e7cd;background:linear-gradient(145deg,#076b55,#013f39);
+  padding:7px 11px;color:#fff6d8;font-size:11px;font-weight:780;
+  box-shadow:0 0 8px #00dec350}
+.hero.hero-v2[data-jade-hero] {
+  display:grid;grid-template-columns:minmax(0,47%) minmax(0,53%);align-items:stretch;
+  gap:0;min-height:255px;padding:13px;border:2px solid #7bffe3;border-radius:30px;
+  background:radial-gradient(circle at 100% 0,rgba(88,238,209,.19),transparent 51%),
+    linear-gradient(132deg,#036f5c,#004c48 51%,#002c33 100%);
+  box-shadow:0 0 13px rgba(83,255,220,.35),0 18px 36px rgba(0,14,25,.40),
+    inset 0 0 0 1px rgba(204,255,234,.16);
+  overflow:hidden;color:white;
+}
+.hero.hero-v2[data-jade-hero]:before {content:'';position:absolute;inset:0;border-radius:inherit;
+  width:auto;height:auto;right:0;top:0;z-index:0;
+  background:radial-gradient(ellipse at -5% 0,rgba(255,234,155,.19),transparent 41%),
+    radial-gradient(circle at 101% 99%,rgba(29,249,207,.12),transparent 38%);
+  border:0;box-shadow:none;pointer-events:none}
+.hero.hero-v2[data-jade-hero]:after {content:none}
+[data-jade-hero] .hero-date {position:relative;z-index:1;display:flex;align-items:center;justify-content:center;
+  flex-direction:column;justify-self:stretch;align-self:stretch;width:auto;height:auto;min-height:224px;
+  margin:0 10px 0 0;padding:12px 4px;border-radius:24px;
+  background:radial-gradient(circle at 50% 49%,rgba(14,134,107,.45),rgba(0,36,34,.15) 73%);
+  border:2px solid #ffdb7b;color:#fff9eb;
+  box-shadow:0 0 17px rgba(255,201,100,.38),inset 0 0 21px rgba(255,215,117,.10);
+  text-align:center;
+}
+[data-jade-hero] .hero-date:before {content:'';position:absolute;inset:9px;border-radius:50%;
+  border:1px solid rgba(228,197,99,.16);box-shadow:0 0 0 9px rgba(215,194,110,.035);
+  pointer-events:none}
+[data-jade-hero] .hero-date-label {font-size:clamp(11px,3.3vw,15px);font-weight:850;letter-spacing:.1px;
+  color:#ffe6ab;position:relative;z-index:1}
+[data-jade-hero] .hero-date strong {font-size:clamp(72px,24vw,122px);line-height:1.04;
+  font-weight:1000;letter-spacing:-5px;white-space:nowrap;position:relative;z-index:1;
+  color:#fff8de;background:linear-gradient(175deg,#ffffff 12%,#fffbea 52%,#ffe49e 78%,#deb056);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 3px 2px rgba(0,14,17,.60))}
+[data-jade-hero] .hero-date small {font-size:clamp(12px,3.8vw,17px);color:#ffe39b;font-weight:950;
+  letter-spacing:-.2px;position:relative;z-index:1}
+[data-jade-hero] .hero-info {display:flex;flex-direction:column;align-items:flex-start;justify-content:center;
+  z-index:1;min-width:0;padding:4px 1px 5px 12px;border-left:1.5px solid #fbd67b}
+.hero-solar-label {font-size:clamp(10px,3.2vw,14px);color:#ffe09d;font-weight:950;letter-spacing:.3px}
+.hero-solar-label .hero-head-label {font-size:inherit;color:inherit;font-weight:inherit;letter-spacing:inherit;margin:0}
+.hero-solar-day {font-size:clamp(19px,5vw,28px);font-weight:900;line-height:1.2;
+  margin-top:5px;white-space:nowrap;color:#fff;letter-spacing:-.6px;font-variant-numeric:tabular-nums;
+  text-shadow:0 1px 3px #00191eb3}
+.hero-weekday {font-size:clamp(12px,3.5vw,17px);font-weight:750;align-self:center;color:#f4fff8;margin-top:4px}
+.hero-rule {height:1.5px;width:100%;margin:10px 0 9px;background:linear-gradient(90deg,#e8ae49,#ffe5a3,#d89d3b)}
+.hero-year {color:#ffdf9b;font-size:clamp(12px,3.5vw,16px);font-weight:880;line-height:1.25}
+[data-jade-hero] .hero-facts {display:flex;flex-direction:column;gap:7px;margin-top:11px}
+[data-jade-hero] .hero-facts span {display:flex;align-items:center;gap:6px;color:#f3fff9;
+  font-size:clamp(10px,2.9vw,12.5px);line-height:1.25;font-weight:680;overflow-wrap:anywhere}
+[data-jade-hero] .hero-facts .ico {color:#ffe1a0;width:14px;height:14px}
+[data-jade-hero] .hero-holiday {font-size:11px;white-space:normal}
+/* Weather is a separate aligned glass card (no collision with date/week calendar). */
+.card.jade-weather {display:flex;align-items:center;gap:11px;min-height:142px;padding:16px 39px 16px 14px;
+  margin-top:17px;border-radius:28px}
+.jade-weather-main {width:49%;display:flex;gap:8px;align-items:center;flex:none;min-width:0;
+  padding-right:11px;border-right:1.5px solid #f4cf72}
+.jade-weather-icon {width:clamp(38px,10vw,56px);height:clamp(38px,10vw,56px);color:#ffde8c;
+  filter:drop-shadow(0 0 5px #f8cf5e80)}
+.jade-weather-value {min-width:0;display:flex;flex-direction:column;line-height:1.26}
+.jade-weather-value strong {font-size:clamp(23px,6vw,34px);letter-spacing:-1px;color:#fff;
+  white-space:nowrap;font-weight:930}
+.jade-weather-value span {font-size:clamp(10px,3vw,13px);font-weight:760;color:#f8fff9;
+  overflow-wrap:anywhere}
+.jade-weather-value small {font-size:10px;color:#d2f9ea;line-height:1.35;white-space:normal}
+.jade-weather-stats {flex:1;display:flex;flex-direction:column;gap:7px;min-width:0}
+.jade-weather-stats>div {display:flex;gap:6px;align-items:center;justify-content:space-between}
+.jade-weather-stats span {color:#c8e8dd;display:flex;gap:5px;align-items:center;font-size:9px}
+.jade-weather-stats span .ico {width:12px;height:12px;color:#ffe0a0}
+.jade-weather-stats b {color:#fff8dd;font-size:clamp(9px,2.7vw,12px);white-space:nowrap;font-weight:840}
+.jade-weather-refresh {position:absolute;right:8px;top:10px;border:1px solid rgba(112,242,222,.45);
+  border-radius:100%;width:26px;height:26px;display:grid;place-items:center;
+  background:rgba(0,80,70,.80);color:#f8e3a4}
+.jade-weather-refresh .ico {width:14px;height:14px}
+/* Month calendar and daily details on home share the same gem borders. */
+.month-head {margin-top:24px;color:var(--ink)}
+.month-head strong {font-size:21px;font-weight:900;color:var(--ink)}
+.month-head small {color:var(--muted);font-size:10.5px}
+.month-head .arrow-set .icon-button {color:var(--green-strong);background:var(--surface-alt);
+  border:1px solid var(--outline);border-radius:12px;min-width:38px;width:38px;height:38px}
+.month-card {padding:14px 8px 15px;border-radius:27px}
+.month-card .weekdays {border-bottom-color:rgba(248,215,137,.29)}
+.month-card .weekdays>span {color:#f7fff9}
+.month-card .weekdays>span.sunday {color:#ffadae}
+.month-card .weekdays>span.saturday {color:#8eceff}
+.cal-day {min-height:54px;color:#fff;border-radius:12px;transition:background .12s ease}
+.cal-day .solar {font-size:clamp(15px,4vw,19px);font-weight:890}
+.cal-day .lunar {font-size:clamp(10px,2.7vw,12px);color:#d6f7e8}
+.cal-day.today {background:linear-gradient(146deg,rgba(255,222,119,.36),rgba(52,175,135,.16));
+  border-color:#ffe089;box-shadow:0 0 10px rgba(248,212,106,.19),inset 0 0 0 1px #efd48b40}
+.calendar-key {color:var(--muted);font-size:10px;flex-wrap:wrap}
+.detail-card {margin-top:16px;background:var(--lux-panel);color:#fafff7}
+.detail-card:after {display:none}
+.detail-top {align-items:center;gap:13px}
+.detail-lunar {border:1.5px solid #ffe09c;border-radius:19px;flex:none;width:85px;height:93px;
+  color:#fff4ce;background:radial-gradient(circle at center,#147965,#003e40);
+  box-shadow:0 0 14px rgba(255,212,118,.26),inset 0 0 12px rgba(231,185,85,.12)}
+.detail-lunar strong {font-size:48px;line-height:1.1;font-weight:950;color:#fffaf0}
+.detail-lunar span {font-weight:900;color:#ffdfa0;font-size:11px}
+.detail-top h3 {color:#fff;font-size:clamp(14px,4vw,18px);font-weight:850}
+.detail-top p {color:#c7f2e4;font-size:11px}
+.detail-field {border:1px solid rgba(101,233,210,.30);background:rgba(0,30,35,.22);
+  padding:12px;border-radius:16px}
+.detail-field:nth-child(n) {background:rgba(3,78,71,.40)}
+.detail-field .field-label {color:#b7ebe1}
+.detail-field strong {color:#fff5dc;font-weight:830;font-size:12px}
+.detail-note {color:#e9fff6;border-color:rgba(126,255,223,.22)}
+.detail-note .ico {color:#ffdfa0}
+.detail-action .button.ghost {color:var(--green-strong)}
+/* Other four tabs: same emerald glass framing, different information architecture. */
+.section-head {display:flex;align-items:center;justify-content:center;gap:9px;margin:23px 2px 11px}
+.section-head h2 {display:inline-flex;align-items:center;gap:8px;padding:8px 17px;
+  border:1px solid rgba(120,246,216,.77);border-radius:100px;
+  background:linear-gradient(150deg,#056b58,#023b3c);color:#ffecb6;
+  box-shadow:0 0 13px rgba(15,224,194,.23),inset 0 1px #d3fff34d;
+  font-size:clamp(13px,3.8vw,17px);text-align:center}
+.section-head h2:before {display:none}
+.section-head h2 .ico {width:18px;height:18px;color:#ffe1a0}
+.section-head>.pill {margin-left:auto}
+.page-events>.button.full {background:linear-gradient(120deg,#0b9975,#024a46);border:1px solid #77f4cf}
+.event-ledger,.upcoming-ledger,.lunar-reminders,.notification-settings,
+.solar-form,.lunar-form,.conversion-result,.good-filters,.good-results,
+.widget-style-chooser,.luxe-controls {background:var(--lux-panel);border-color:var(--lux-border)}
+.event-row {min-height:73px;border-bottom:1px solid rgba(148,233,207,.20)}
+.event-name,.settings-row b,.switch-row b,.field>span {color:#f7fff9}
+.event-sub,.settings-row small,.switch-row small,.tiny-line {color:#baded4}
+.icon-circle {border:1px solid rgba(250,213,133,.7);border-radius:16px;
+  background:linear-gradient(135deg,#126e57,#034b47);box-shadow:0 0 11px rgba(233,201,104,.15);
+  color:#ffe0a0}
+.icon-circle.gold {background:linear-gradient(145deg,#cba455,#684d21);color:#fff4d4}
+.icon-circle.red {background:linear-gradient(145deg,#b45d55,#5c313d);color:#fff}
+.pill {color:#c6ffee;border-color:rgba(95,228,194,.39);background:rgba(10,108,92,.62)}
+.pill.gold {color:#ffe1a2;border-color:#f5ce7f75;background:rgba(142,106,35,.27)}
+.pill.slate {color:#dbf8eb;background:rgba(11,65,63,.66)}
+.pill.red {color:#ffb9b5}
+.button {border-radius:16px;min-height:45px;border:1px solid rgba(105,244,218,.55);
+  background:linear-gradient(137deg,#109c7c,#04574d);box-shadow:0 5px 15px #001e2590,inset 0 1px #d9fff74d;
+  color:#fff;font-weight:840}
+.button.ghost {border:1px solid rgba(137,242,217,.44);background:linear-gradient(145deg,#0a5c50,#033e3e);
+  color:#e0fff2}
+.choice,.icon-button {border:1px solid rgba(125,242,216,.46);
+  background:linear-gradient(145deg,#065d50,#043c3e);color:#eafff6}
+.choice.active {border-color:#ffdf95;background:linear-gradient(140deg,#1b8870,#07584a);color:#fff6d4;
+  box-shadow:0 0 11px rgba(248,210,132,.20)}
+.result-row {border-bottom-color:rgba(127,247,216,.22)}
+.result-date {color:#fff5d7;border:1px solid rgba(248,213,135,.55);
+  background:linear-gradient(140deg,#126e59,#004045);border-radius:17px}
+.result-date strong {color:#fff;font-weight:950}
+.result-row .micro {color:#bee7d7}
+.field input,.field select,select,input[type=date],input[type=time],input[type=number],input[type=text] {
+  color:#f7fffb;background:#052d31;border:1px solid rgba(126,243,223,.54);border-radius:13px;
+  color-scheme:dark
+}
+.field input::placeholder {color:#9ebbb4}
+.field select option,select option {background:#073c3e;color:#fff}
+.notice {color:#d4f4e8;background:rgba(0,62,56,.48);border-color:rgba(109,223,192,.40)}
+.notice.warn {border-color:rgba(251,208,125,.43);color:#fce2b2}
+.preview-warning {color:#ffebbb}
+.weather-data-grid>div {border:1px solid rgba(110,232,201,.30);background:rgba(0,36,40,.25)}
+.weather-data-grid b {color:#fff8e7}
+.weather-data-grid small {color:#c7eadf}
+.widget-style-select small,.widget-style-select>span {color:#bde7dc}
+.widget-style-select select {color:#fff}
+.color-picker-open {color:#f8fff9;background:rgba(2,60,56,.56);border:1px solid #66d6b5}
+.color-picker-open small {color:#bce8d9}
+.widget-opacity-label {color:#f8fff9}
+.widget-opacity-range {accent-color:#ffd887}
+/* Floating tab dock styled like the reference's glowing bottom strip. */
+.nav {margin:0 9px 7px;padding:7px 5px 7px;border:1.6px solid rgba(102,255,224,.78);
+  border-radius:25px;background:linear-gradient(130deg,rgba(0,91,74,.98),rgba(0,35,43,.98));
+  box-shadow:0 0 14px rgba(38,241,201,.28),inset 0 1px rgba(215,255,248,.21);
+  backdrop-filter:none}
+.nav button {border:1px solid transparent;border-radius:17px;min-height:55px;
+  font-weight:750;color:#dcf9ee;font-size:10px}
+.nav button .ico {color:#dbfff6;width:22px;height:22px}
+.nav button.active {border-color:rgba(255,220,148,.44);color:#ffe1a0;
+  background:linear-gradient(145deg,rgba(250,211,113,.16),rgba(5,118,95,.2));
+  box-shadow:inset 0 0 10px rgba(240,201,98,.13),0 0 11px rgba(244,197,94,.14)}
+.nav button.active .ico {color:#ffe1a0}
+.nav button.active:before {background:linear-gradient(90deg,transparent,#ffe0a2,transparent)}
+.sheet,.color-dialog {border-color:#77ebc7;background:linear-gradient(145deg,#063d3c,#001d29);color:#effff8}
+.sheet input,.sheet select,.color-dialog input {color:#fff;background:#002a30}
+/* 10 widget preview faces remain unchanged (they have independent native layouts). */
+@media(min-width:680px) {
+  .hero.hero-v2[data-jade-hero] {min-height:318px;padding:19px;grid-template-columns:45% 55%}
+  [data-jade-hero] .hero-date {min-height:275px;margin-right:18px}
+  [data-jade-hero] .hero-date strong {font-size:140px}
+  [data-jade-hero] .hero-info {padding-left:23px}
+  .hero-solar-day {font-size:37px}
+  .jade-weather-main {width:43%}
+  .jade-weather-value strong {font-size:43px}
+  .jade-weather-icon {width:62px;height:62px}
+  .jade-weather-stats>div {justify-content:flex-start;gap:15px}
+}
+@media(max-width:389px) {
+  #screen {padding-left:11px;padding-right:11px}
+  .hero.hero-v2[data-jade-hero] {grid-template-columns:45% 55%;min-height:242px;padding:10px}
+  [data-jade-hero] .hero-date {min-height:222px;margin-right:8px;padding:10px 2px}
+  [data-jade-hero] .hero-date strong {font-size:clamp(67px,23.5vw,100px)}
+  [data-jade-hero] .hero-info {padding-left:9px}
+  [data-jade-hero] .hero-facts {gap:5px}
+  .hero-rule {margin:8px 0}
+  .card.jade-weather {padding-right:34px}
+  .jade-weather-main {width:49%;gap:5px;padding-right:8px}
+  .jade-weather-value strong {font-size:25px}
+  .jade-weather-stats span {font-size:8px}
+  .jade-weather-stats b {font-size:10px}
+  .section-head h2 {padding:7px 12px}
+}
+@media(max-width:335px) {
+  .hero.hero-v2[data-jade-hero] {min-height:230px}
+  [data-jade-hero] .hero-date {min-height:212px}
+  [data-jade-hero] .hero-date strong {font-size:65px}
+  .hero-solar-day {font-size:17px}
+  .jade-weather-main {width:44%}
+  .jade-weather-icon {width:30px;height:30px}
+  .jade-weather-value strong {font-size:21px}
+  .jade-weather-stats span {font-size:7.5px}
+  .jade-weather-stats b {font-size:9px}
+  .nav {margin-left:5px;margin-right:5px}
+  .nav button {font-size:9px;min-height:52px}
+}
+@media(prefers-reduced-motion:reduce) {
+  .nav button,.cal-day {transition:none}
+}
