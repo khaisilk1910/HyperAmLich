@@ -34,11 +34,11 @@ assert 'Math.round(198f*backgroundOpacity/100f)' in java
 assert 'Math.round(189f*backgroundOpacity/100f)' in java
 assert 'Math.round(176f*backgroundOpacity/100f)' in java
 assert 'Math.round(239f*backgroundOpacity/100f)' in java
-assert 'canvas.clipPath(cardClip);' in java
+assert 'canvas.clipPath(clip);' in java
 assert 'p.setStrokeWidth(8f)' in java and 'p.setStrokeWidth(1.65f)' in java
 assert 'private void goldOutline(' in java and 'private void premiumLunarNumber(' in java
 assert 'Paint.FontMetrics fm=p.getFontMetrics()' in java
-assert 'float rowH=29.6f;' in java and 'float foot=274;' in java
+assert 'final float rowH=Math.max(29.6f,(H-133f)/6f);' in java and 'float foot=H-26f;' in java
 assert 'STYLES = {"hero","month","agenda","lunar","minimal"' in java
 assert len(re.findall(r'<receiver android:name="\.',(A/'AndroidManifest.xml').read_text()))>=10
 assert re.search(r'versionCode\s*=\s*(2[2-9]|[3-9][0-9])',gradle) and re.search(r'versionName\s*=\s*"0\.6\.[6-9]"',gradle)

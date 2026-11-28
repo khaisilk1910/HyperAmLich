@@ -1,3 +1,7 @@
+## v0.6.9 — Widget tự thích ứng khi thay đổi kích thước
+
+Cả **10 widget** được vẽ lại khi bạn kéo resize trên màn hình chính. Nội dung không còn bị kéo giãn méo theo hai chiều; các bố cục hẹp/thấp/cao tự thu gọn hoặc chuyển sang danh sách dễ đọc. Số ngày âm được căn theo phần chữ thực giữa **ÂM LỊCH** và **THÁNG**, và khung hôm nay trong lịch tháng giữ cả hai dòng ngày. Android 12+ sử dụng `OPTION_APPWIDGET_SIZES`/`RemoteViews(SizeF)` khi launcher hỗ trợ; có cách vẽ lại qua `onAppWidgetOptionsChanged` khi không có danh sách kích thước. **Chưa kiểm thử APK trên thiết bị Xiaomi thực tế.** [Chi tiết và giới hạn](docs/CHANGES_0_6_9.md).
+
 ## Bản 0.6.8 — Nhóm tính năng gọn và tiện thao tác
 
 Mục **Tiện ích** đã được chia thành **Tra cứu lịch / Sự kiện & cá nhân / Widget & giao diện**, và mục widget chia tiếp thành **Mẫu widget / Màu & thời tiết / Ứng dụng & dữ liệu**. Tab Đổi ngày chuyển đổi một chiều mỗi lần, tab Sự kiện ẩn cài đặt chuyên sâu trong thẻ mở rộng, tab Lịch có thao tác nhanh. Tăng khoảng đệm khung chọn ngày âm trong widget lịch tháng để tránh đè dòng âm lịch. Xem [`docs/CHANGES_0_6_8.md`](docs/CHANGES_0_6_8.md).

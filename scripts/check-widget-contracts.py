@@ -21,7 +21,8 @@ for style in styles:
 assert 'MAX_PIXELS' in java and 'MAX_PIXELS' in provider
 assert 'manager.updateAppWidget(id,views)' in provider
 assert 'catch(IllegalArgumentException tooLarge)' in provider
-assert 'getCurrentWindowMetrics()' in provider
+assert 'OPTION_APPWIDGET_SIZES' in provider and 'bitmapPixels(' in provider
+assert 'WidgetArtwork.MAX_PIXELS/valid.size()' in provider
 assert 'setImageViewBitmap' in provider and 'partiallyUpdateAppWidget' not in provider
 assert 'individualConfig(cfg,dates,id,fixedStyle)' in provider
 assert 'applySettingsToAll' in provider

@@ -5,7 +5,7 @@
     <ImageView android:id="@+id/widget_art"
         android:layout_width="match_parent" android:layout_height="match_parent"
         android:contentDescription="Lịch âm và thông tin widget"
-        android:scaleType="fitXY" />
+        android:scaleType="fitCenter" />
     <TextView android:id="@+id/widget_clock"
         android:layout_width="1dp" android:layout_height="1dp"
         android:visibility="gone" />

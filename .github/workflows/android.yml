@@ -60,6 +60,8 @@ jobs:
         run: python3 scripts/check-startup-contracts.py
       - name: Ten native widget contracts
         run: python3 scripts/check-widget-contracts.py
+      - name: v0.6.9 responsive widget resize and lunar optical centering
+        run: python3 scripts/check-v069-responsive-widgets.py
       - name: Ten independent Xiaomi widget-picker entries
         run: |
           python3 scripts/restore-widget-previews.py

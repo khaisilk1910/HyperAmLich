@@ -12,7 +12,7 @@ res=r/'android/app/src/main/res/drawable-nodpi'
 styles=['hero','month','agenda','lunar','minimal','weather','classic','neon','week','month_pro']
 secondary=['agenda','lunar','minimal','weather','classic','neon','month_pro']
 assert len(set(styles))==10
-assert 'canvas.clipPath(cardClip);' in java
+assert 'canvas.clipPath(clip);' in java
 assert 'private void premiumLunarNumber(' in java
 assert 'Paint.FontMetrics fm=p.getFontMetrics()' in java
 assert 'private void jewelPlate(' in java
@@ -30,7 +30,7 @@ for style in secondary:
     key={'agenda':'agendaCard','lunar':'lunarCard','minimal':'minimalCard','weather':'weatherCard',
         'classic':'classicCard','neon':'neonCard','month_pro':'proCard'}[style]
     section=java.split('private void '+key+'(){',1)[1].split('\n    }',1)[0]
-    assert 'premiumLunarNumber(' in section or 'lunarDayPlate(' in section,(style,'missing lunar numeral')
+    assert any(helper in section for helper in ('premiumLunarNumber(', 'lunarDayPlate(', 'lunarNumberBetween(', 'lunarNumberBelow(')),(style,'missing lunar numeral')
     assert style in js and f'.widget-stage.{style}' in css
     image=res/f'widget_preview_{style}.png'
     blob=image.read_bytes()

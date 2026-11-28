@@ -40,7 +40,7 @@ assert 'txtCenter(small,centerX,y+25.5f' in java
 assert 'txtCenter(WEEK[i],centerX,62' in java
 assert 'txtCenter(String.valueOf(dd),centerX,94' in java
 assert 'setImageViewBitmap' in (root/'android/app/src/main/java/com/hyperlicham/app/TodayWidgetProvider.java').read_text()
-assert 'android:scaleType="fitXY"' in xml
+assert 'android:scaleType="fitCenter"' in xml
 # Column midpoints cover the entire 7-column grid symmetrically, without drift.
 left,right=17,383
 width=(right-left)/7
@@ -52,8 +52,8 @@ start,rowsize=85,29.6
 last_row=start+5*rowsize
 marker_bottom=last_row+rowsize-6+2.6
 assert marker_bottom < 267,(start,rowsize,marker_bottom)
-assert 'float foot=274;' in java
-assert 'float rowH=29.6f;' in java
+assert 'float foot=H-26f;' in java
+assert 'final float rowH=Math.max(29.6f,(H-133f)/6f);' in java
 # Today frame contains both day baselines, and even the sixth row stays above footer.
 assert 'final float highlightTop=y-3.5f;' in java
 assert 'final float highlightBottom=y+rowH+1.5f;' in java

@@ -12,6 +12,8 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.util.DisplayMetrics;
+import android.util.SizeF;
+import android.content.res.Configuration;
 import android.util.Log;
 import android.util.TypedValue;
 import android.view.View;
@@ -19,6 +21,11 @@ import android.view.WindowManager;
 import android.widget.RemoteViews;
 import org.json.JSONObject;
 import java.util.Calendar;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.Locale;
 import java.util.TimeZone;
 
@@ -61,50 +68,114 @@ public class TodayWidgetProvider extends AppWidgetProvider {
             try{
                 JSONObject widgetCfg=individualConfig(cfg,dates,id,fixedStyle);
                 WidgetArtwork art=new WidgetArtwork(ctx,widgetCfg,today,weather,state,id,year,month);
-                int[] size=widgetBitmapDimensions(ctx,manager,id);
-                Bitmap bitmap=art.draw(size[0],size[1]);
-                RemoteViews views=new RemoteViews(ctx.getPackageName(),R.layout.widget_canvas);
-                views.setImageViewBitmap(R.id.widget_art,bitmap);
-                views.setOnClickPendingIntent(R.id.widget_art,openApp(ctx,id));
-                views.setOnClickPendingIntent(R.id.widget_clock,openApp(ctx,id));
-                views.setViewVisibility(R.id.widget_nav,art.isMonth()?View.VISIBLE:View.GONE);
-                for(int i=0;i<NAV_KEYS.length;i++){
-                    views.setOnClickPendingIntent(NAV_VIEWS[i],navigation(ctx,id,NAV_KEYS[i],NAV_STEPS[i]));
-                    views.setInt(NAV_VIEWS[i],"setTextColor",art.textColor());
-                }
-                // No daily widget renders a live clock; all designs lead with lunar date.
-                views.setViewVisibility(R.id.widget_clock,View.GONE);
+                RemoteViews views=responsiveViews(ctx,manager,id,art);
                 try{manager.updateAppWidget(id,views);}
                 catch(IllegalArgumentException tooLarge){
-                    // Android 17 rejects widget updates exceeding its bitmap memory ceiling.
-                    Log.e(TAG,"Widget bitmap rejected; falling back",tooLarge);
-                    views=new RemoteViews(ctx.getPackageName(),R.layout.widget_canvas);
-                    views.setImageViewBitmap(R.id.widget_art,WidgetArtwork.drawFallback());
-                    views.setOnClickPendingIntent(R.id.widget_art,openApp(ctx,id));
-                    views.setViewVisibility(R.id.widget_clock,View.GONE);
-                    views.setViewVisibility(R.id.widget_nav,View.GONE);
-                    manager.updateAppWidget(id,views);
+                    // Some OEM launchers apply a stricter RemoteViews bitmap budget.
+                    // Deliver a single, lower-memory version rather than a blank widget.
+                    Log.e(TAG,"Widget size variants rejected; using safe fallback",tooLarge);
+                    int[] dimensions=widgetBitmapDimensions(ctx,manager,id);
+                    float shrink=Math.min(1f,(float)Math.sqrt(90_000d/((long)dimensions[0]*dimensions[1])));
+                    float[] fallbackDp=fallbackDpDimensions(ctx,manager,id);
+                    Bitmap small=art.draw(Math.max(160,Math.round(dimensions[0]*shrink)),
+                            Math.max(80,Math.round(dimensions[1]*shrink)),fallbackDp[0],fallbackDp[1]);
+                    RemoteViews fallback=buildViews(ctx,id,art,small,false);
+                    try{manager.updateAppWidget(id,fallback);}
+                    catch(IllegalArgumentException stillTooLarge){
+                        Log.e(TAG,"Widget bitmap rejected; using text fallback",stillTooLarge);
+                        RemoteViews minimal=new RemoteViews(ctx.getPackageName(),R.layout.widget_canvas);
+                        minimal.setImageViewBitmap(R.id.widget_art,WidgetArtwork.drawFallback());
+                        minimal.setOnClickPendingIntent(R.id.widget_art,openApp(ctx,id));
+                        minimal.setViewVisibility(R.id.widget_clock,View.GONE);
+                        minimal.setViewVisibility(R.id.widget_nav,View.GONE);
+                        manager.updateAppWidget(id,minimal);
+                    }
                 }
             }catch(Exception | LinkageError ex){Log.e(TAG,"Widget update failed for "+id,ex);}
         }
     }
-    private static int[] widgetBitmapDimensions(Context context,AppWidgetManager manager,int id){
+    /** Android 12+ can tell us each exact size supported by the launcher. */
+    @SuppressWarnings("deprecation")
+    private static RemoteViews responsiveViews(Context ctx,AppWidgetManager manager,int id,WidgetArtwork art){
         Bundle options=manager.getAppWidgetOptions(id);
-        int widthDp=options==null?330:options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH,330);
-        int heightDp=options==null?220:options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT,220);
-        if(widthDp<=0)widthDp=330;if(heightDp<=0)heightDp=220;
-        DisplayMetrics dm=context.getResources().getDisplayMetrics();
-        int w=Math.max(260,(int)(widthDp*dm.density*1.0f));
-        int h=Math.max(130,(int)(heightDp*dm.density*1.0f));
-        int screenPixels=dm.widthPixels*dm.heightPixels;
-        if(Build.VERSION.SDK_INT>=30){
-            WindowManager wm=(WindowManager)context.getSystemService(Context.WINDOW_SERVICE);
-            if(wm!=null){android.graphics.Rect bounds=wm.getCurrentWindowMetrics().getBounds();
-                screenPixels=Math.max(1,bounds.width()*bounds.height());}
+        ArrayList<SizeF> sizes=null;
+        if(Build.VERSION.SDK_INT>=Build.VERSION_CODES.S && options!=null){
+            try{sizes=options.getParcelableArrayList(AppWidgetManager.OPTION_APPWIDGET_SIZES);}
+            catch(RuntimeException ex){Log.w(TAG,"Launcher has no valid widget size list",ex);}
         }
-        int budget=Math.max(35_000,Math.min(WidgetArtwork.MAX_PIXELS,screenPixels/2));
-        if((long)w*h>budget){double factor=Math.sqrt(budget/((double)w*h));w=(int)(w*factor);h=(int)(h*factor);}
-        return new int[]{Math.max(200,w),Math.max(90,h)};
+        if(sizes!=null&&!sizes.isEmpty()){
+            // Different designs for portrait/landscape/resize sizes. Limit entries
+            // and total bitmap pixels so Android's RemoteViews parcel stays small.
+            ArrayList<SizeF> valid=new ArrayList<>();
+            for(SizeF size:sizes){
+                if(size!=null&&size.getWidth()>=60&&size.getHeight()>=60&&
+                    size.getWidth()<=1400&&size.getHeight()<=1400&&!valid.contains(size))valid.add(size);
+            }
+            if(!valid.isEmpty()){
+                Collections.sort(valid,Comparator.comparingDouble(a->a.getWidth()*a.getHeight()));
+                if(valid.size()>4){
+                    ArrayList<SizeF> sampled=new ArrayList<>();
+                    for(int i=0;i<4;i++){
+                        SizeF item=valid.get(Math.round(i*(valid.size()-1)/3f));
+                        if(!sampled.contains(item))sampled.add(item);
+                    }
+                    valid=sampled;
+                }
+                int eachPixelBudget=Math.max(90_000,Math.min(210_000,
+                        WidgetArtwork.MAX_PIXELS/valid.size()));
+                Map<SizeF,RemoteViews> variants=new LinkedHashMap<>();
+                for(SizeF size:valid){
+                    int[] px=bitmapPixels(ctx,size.getWidth(),size.getHeight(),eachPixelBudget);
+                    Bitmap image=art.draw(px[0],px[1],size.getWidth(),size.getHeight());
+                    boolean nav=art.isMonth()&&size.getWidth()>=285f&&size.getHeight()>=190f;
+                    variants.put(size,buildViews(ctx,id,art,image,nav));
+                }
+                return new RemoteViews(variants);
+            }
+        }
+        // HyperOS and older launchers sometimes omit OPTION_APPWIDGET_SIZES.
+        // MIN/MAX dimensions still change on resize via onAppWidgetOptionsChanged.
+        float[] dp=fallbackDpDimensions(ctx,manager,id);
+        int[] px=bitmapPixels(ctx,dp[0],dp[1],WidgetArtwork.MAX_PIXELS);
+        boolean nav=art.isMonth()&&dp[0]>=285f&&dp[1]>=190f;
+        return buildViews(ctx,id,art,art.draw(px[0],px[1],dp[0],dp[1]),nav);
+    }
+    private static RemoteViews buildViews(Context ctx,int id,WidgetArtwork art,Bitmap bitmap,boolean navigationVisible){
+        RemoteViews views=new RemoteViews(ctx.getPackageName(),R.layout.widget_canvas);
+        views.setImageViewBitmap(R.id.widget_art,bitmap);
+        views.setOnClickPendingIntent(R.id.widget_art,openApp(ctx,id));
+        views.setOnClickPendingIntent(R.id.widget_clock,openApp(ctx,id));
+        views.setViewVisibility(R.id.widget_clock,View.GONE);
+        views.setViewVisibility(R.id.widget_nav,navigationVisible?View.VISIBLE:View.GONE);
+        for(int i=0;i<NAV_KEYS.length;i++){
+            views.setOnClickPendingIntent(NAV_VIEWS[i],navigation(ctx,id,NAV_KEYS[i],NAV_STEPS[i]));
+            views.setInt(NAV_VIEWS[i],"setTextColor",art.textColor());
+        }
+        return views;
+    }
+    /** Preserve aspect ratio after raster downsampling to avoid date distortion. */
+    private static int[] bitmapPixels(Context context,float widthDp,float heightDp,int pixelsBudget){
+        DisplayMetrics dm=context.getResources().getDisplayMetrics();
+        int w=Math.max(160,Math.round(widthDp*dm.density));
+        int h=Math.max(80,Math.round(heightDp*dm.density));
+        float s=Math.min(1f,(float)Math.sqrt(pixelsBudget/(double)((long)w*h)));
+        return new int[]{Math.max(160,Math.round(w*s)),Math.max(80,Math.round(h*s))};
+    }
+    private static int[] widgetBitmapDimensions(Context ctx,AppWidgetManager manager,int id){
+        float[] dp=fallbackDpDimensions(ctx,manager,id);
+        return bitmapPixels(ctx,dp[0],dp[1],WidgetArtwork.MAX_PIXELS);
+    }
+    private static float[] fallbackDpDimensions(Context ctx,AppWidgetManager manager,int id){
+        Bundle options=manager.getAppWidgetOptions(id);
+        int minW=options==null?330:options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH,330);
+        int minH=options==null?170:options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT,170);
+        int maxW=options==null?minW:options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH,minW);
+        int maxH=options==null?minH:options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT,minH);
+        boolean landscape=ctx.getResources().getConfiguration().orientation==Configuration.ORIENTATION_LANDSCAPE;
+        int widthDp=landscape?Math.max(minW,maxW):minW;
+        int heightDp=landscape?minH:Math.max(minH,maxH);
+        if(widthDp<=0)widthDp=330;if(heightDp<=0)heightDp=170;
+        return new float[]{widthDp,heightDp};
     }
     private static PendingIntent openApp(Context context,int id){
         Intent intent=new Intent(context,MainActivity.class);

@@ -7,14 +7,15 @@ a=r/'android/app/src/main'
 j=(a/'java/com/hyperlicham/app/WidgetArtwork.java').read_text()
 w=(a/'assets/app.js').read_text()
 c=(a/'assets/luxe-ui.css').read_text()
-assert 'canvas.clipPath(cardClip);' in j and 'canvas.restore();' in j
+assert 'canvas.clipPath(clip);' in j and 'canvas.restore();' in j
 assert 'drawCardFrame();' in j and 'drawRoundRect' in j
-assert 'glossyHeroNumber(109,85)' in j and 'centerTextInBox(' in j
+assert 'glossyHeroNumber(109);' in j and 'centerTextInBox(' in j
+assert 'lunarNumberBetween(cx,"ÂM LỊCH",22.5f,13f' in j
 assert 'Paint.FontMetrics fm=p.getFontMetrics()' in j
 assert 'compactWeatherPill(259,10,382,38)' in j
 assert 'weatherIcon(245,29,.76f)' in j
 assert 'No weather overlay on month' in j
-assert 'float rowH=29.6f;' in j and 'float foot=274;' in j
+assert 'final float rowH=Math.max(29.6f,(H-133f)/6f);' in j and 'float foot=H-26f;' in j
 assert 'lunar.optInt("day")==15' in j and 'lunar.optInt("day")==1' in j
 assert 'premiumIcon("lotus"' not in j and "icon('lotus')" not in w
 assert 'wp-hero-weather' in w and 'wp-hero-weather' in c
