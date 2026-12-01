@@ -94,7 +94,8 @@ jobs:
       - name: v0.7.2 Liquid Glass, native and WebView material persistence, contrast
         run: python3 scripts/check-v072-liquid-glass.py
       - name: v0.7.6 fixed number-8 launcher icon, five compact tabs and ten responsive widgets
-        run: python3 scripts/check-v076-static-icon-layout.py
+        # Run without site-packages: the icon regression test must be self-contained.
+        run: python3 -I -S scripts/check-v076-static-icon-layout.py
       - name: Rust calendar and event engine tests
         run: cargo test --manifest-path rust-core/Cargo.toml
       - name: Validate build entrypoints

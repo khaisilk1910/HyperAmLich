@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """v0.7.6 regression: fixed number-8/horse icon, 5 tabs and responsive 10 widgets."""
 from pathlib import Path
-from PIL import Image
+import struct
+import zlib
 import hashlib
 import xml.etree.ElementTree as ET
 ROOT=Path(__file__).resolve().parents[1]
@@ -9,10 +10,74 @@ MAIN=ROOT/'android/app/src/main'
 ASSETS=MAIN/'assets'
 BASE=MAIN/'java/com/hyperlicham/app'
 ICON=MAIN/'res/drawable-nodpi/launcher_static_8_horse.png'
+def png_size_and_alpha_samples(path, points):
+    """Read RGBA PNG samples using Python's stdlib; CI needs no Pillow.
+
+    PNG scanline filters must be reversed before inspecting the alpha values.
+    The launcher asset is deliberately an 8-bit, non-interlaced RGBA PNG.
+    """
+    raw = path.read_bytes()
+    assert raw.startswith(b"\x89PNG\r\n\x1a\n"), "Not a PNG"
+    offset, idat, dims = 8, [], None
+    while offset < len(raw):
+        assert offset + 12 <= len(raw), "Truncated PNG chunk"
+        length = struct.unpack_from(">I", raw, offset)[0]
+        name = raw[offset + 4:offset + 8]
+        payload = raw[offset + 8:offset + 8 + length]
+        assert len(payload) == length, "Truncated PNG payload"
+        if name == b"IHDR":
+            width, height, depth, color, compression, filtering, interlace = struct.unpack(">IIBBBBB", payload)
+            assert (depth, color, compression, filtering, interlace) == (8, 6, 0, 0, 0), "Expected 8-bit non-interlaced RGBA"
+            dims = (width, height)
+        elif name == b"IDAT":
+            idat.append(payload)
+        elif name == b"IEND":
+            break
+        offset += length + 12
+    assert dims is not None and idat, "Missing PNG image data"
+    width, height = dims
+    stride = width * 4
+    stream = zlib.decompress(b"".join(idat))
+    assert len(stream) == height * (stride + 1), "Unexpected PNG scanline length"
+    samples = {}
+    previous = bytearray(stride)
+    pos = 0
+    by_row = {}
+    for x, y in points:
+        assert 0 <= x < width and 0 <= y < height
+        by_row.setdefault(y, []).append(x)
+    for y in range(height):
+        filter_type = stream[pos]
+        row = bytearray(stream[pos + 1:pos + 1 + stride])
+        pos += stride + 1
+        assert filter_type in (0, 1, 2, 3, 4), "Invalid PNG filter"
+        for i in range(stride):
+            left = row[i - 4] if i >= 4 else 0
+            above = previous[i]
+            upper_left = previous[i - 4] if i >= 4 else 0
+            if filter_type == 1:
+                predictor = left
+            elif filter_type == 2:
+                predictor = above
+            elif filter_type == 3:
+                predictor = (left + above) // 2
+            elif filter_type == 4:
+                p = left + above - upper_left
+                distances = (abs(p - left), abs(p - above), abs(p - upper_left))
+                predictor = (left, above, upper_left)[distances.index(min(distances))]
+            else:
+                predictor = 0
+            row[i] = (row[i] + predictor) & 255
+        for x in by_row.get(y, ()):
+            samples[(x, y)] = row[4 * x + 3]
+        previous = row
+    return dims, samples
+
 assert ICON.is_file()
-im=Image.open(ICON);assert im.size==(432,432) and im.mode=='RGBA'
-assert im.getpixel((0,0))[3]==0
-assert im.getpixel((216,216))[3]>240
+size, alphas = png_size_and_alpha_samples(ICON, ((0, 0), (216, 216)))
+assert size == (432, 432)
+assert alphas[(0, 0)] == 0, "Icon corners must remain transparent"
+assert alphas[(216, 216)] > 240, "Icon center must remain opaque"
 # All previous launcher activity-alias component names continue to resolve and
 # show the same permanent icon even if the user had selected a style before.
 hash0=hashlib.sha256(ICON.read_bytes()).hexdigest()

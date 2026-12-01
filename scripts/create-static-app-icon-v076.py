@@ -70,7 +70,6 @@ keys=['ty','suu','dan','mao','thin','tysnake','ngo','mui','than','dau','tuat','h
 for style in ('jade','ivory'):
  for key in keys:
   main.save(DRAW/f'launcher_{style}_{key}.png',optimize=True)
-  main.resize((216,216),Image.Resampling.LANCZOS).save(preview/f'launcher_{style}_{key}.png',optimize=True)
 # Fixed app icon for OS settings, system shares and any component without aliases.
 for name in ['mdpi','hdpi','xhdpi','xxhdpi','xxxhdpi']:
  size={'mdpi':48,'hdpi':72,'xhdpi':96,'xxhdpi':144,'xxxhdpi':192}[name]
