@@ -42,7 +42,7 @@ assert all(x in weather for x in ['relative_humidity_2m','wind_speed_10m','weath
 assert (app/'res/xml/widget_info.xml').is_file()
 assert 'android.permission.ACCESS_NETWORK_STATE' in (app/'AndroidManifest.xml').read_text()
 assert 'contrastRatio' in java and 'composite(' in java, 'Transparent widgets must get adaptive contrast'
-assert 'id="widget-style-select"' in js and 'data-action="open-color-picker"' in js
-assert 'WidgetPinReceiver' in (app/'AndroidManifest.xml').read_text()
-assert 'showWidgetGuide()' in (app/'java/com/hyperlicham/app/MainActivity.java').read_text()
+assert 'id="widget-style-select"' not in js and 'data-action="open-color-picker"' in js
+assert 'WidgetPinReceiver' not in (app/'AndroidManifest.xml').read_text()
+assert 'showWidgetGuide()' not in (app/'java/com/hyperlicham/app/MainActivity.java').read_text()
 print('PASS: 11 native styles, HSV picker, contrast, compact selector, event marks, weather and widget pin fallback')

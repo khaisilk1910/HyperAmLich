@@ -21,7 +21,7 @@ assert "reminderTime2Enabled:true,theme:'dark'" in js
 assert css.count('[data-jade-hero]')>=15 and '.[data-jade-hero]' not in css
 for token in ('jade-weather-stats','jade-weather-main','.page-heading','.page-events',
               '.month-card','.detail-card','.nav button.active','.card:before',
-              '.section-head h2','.widget-style-chooser'):
+              '.section-head h2','.luxe-controls'):
     assert token in css,token
 assert 'overflow:hidden' in css and '#7bffe3' in css
 assert 'Color.rgb(4,19,22)' in java and 'view.setBackgroundColor(Color.rgb(4,19,22))' in java

@@ -342,6 +342,7 @@ final class WidgetArtwork {
             mascotBadge(213f,21f,25f);
     }
     private void compactWeekCard(){
+        txt("TUẦN NÀY",16,23,14,foreground,true);
         if(H>115f)compactWeatherPill(258,5,382,30);
         Calendar start=(Calendar)now.clone();
         start.add(Calendar.DAY_OF_YEAR,-(start.get(Calendar.DAY_OF_WEEK)+5)%7);
@@ -363,7 +364,8 @@ final class WidgetArtwork {
     }
     /** Narrow, tall resize: a readable vertical week instead of microscopic columns. */
     private void stackedWeekCard(boolean monthMode){
-        if(monthMode)txt(String.format(Locale.ROOT,"%02d / %04d",month,year),28,27,18,foreground,true);
+        txt(monthMode?"LỊCH THÁNG":"TUẦN NÀY",20,27,14,gold,true);
+        if(monthMode)txt(String.format(Locale.ROOT,"%02d / %04d",month,year),200,27,16,foreground,true);
         else compactWeatherPill(259,6,382,36);
         Calendar start=(Calendar)now.clone();
         if(monthMode){
@@ -978,75 +980,119 @@ final class WidgetArtwork {
      * Rainfall is in mm (1 mm = 1 L/m2), not mL. No fabricated values offline.
      * 7 columns on a wide launcher; 4 + 3 rows on narrow/tall widgets.
      */
+    /** Seven-day weather card with measured vertical bands, not fixed baselines.
+     * Each band responds to the exact launcher size and never spills into another.
+     * For a narrow tall widget, reflow seven dates into 4+3 or 2+2+2+1.
+     * An impossibly short widget suppresses secondary facts instead of overlap.
+     */
     private void forecastCard(float widthDp){
-        final boolean narrow=widthDp>0f&&widthDp<225f&&H>340f;
-        final float topBottom=Math.max(104f,Math.min(H*.47f,157f));
-        jewelPlate(13,12,196,topBottom-8f,19f);
-        txtCenter("ÂM LỊCH",101,31,13,gold,true);
-        float dayTop=35f,dayBottom=topBottom-35f;
-        float font=Math.min(72f,Math.max(33f,(dayBottom-dayTop)*1.04f));
-        centerTextInBox(lunarDayText(),101,(dayTop+dayBottom)*.5f,font,foreground,true);
-        txtCenter(lunarMonthText(),101,topBottom-20f,13f,gold,true);
-        line(209f,14f,209f,topBottom-9f,withAlpha(gold,158),1.2f);
-        weatherIcon(239f,52f,.78f);
-        txt(temp(),265f,62f,29f,foreground,true);
-        truncate(city(),223f,86f,161f,14f,gold,true);
-        truncate(weatherLabel(),223f,105f,164f,11f,secondary,false);
-        truncate(lunarYearText(),223f,topBottom-21f,161f,12f,secondary,true);
-        // Weather array must contain local ISO dates. Hide stale data after 18h.
-        JSONArray daily=weather.optJSONArray("daily");
-        boolean fresh=weather.optLong("updated",0)>0 &&
-            System.currentTimeMillis()-weather.optLong("updated",0)<18L*3600000L &&
-            city().equals(weather.optString("city", ""));
-        float gridTop=topBottom+2f;
-        line(17f,gridTop,383f,gridTop,withAlpha(gold,128),1.0f);
-        Calendar local=(Calendar)now.clone();local.set(Calendar.HOUR_OF_DAY,12);
-        final int columns=narrow?4:7;
-        float cw=368f/columns;
-        float gridBottom=H-10f;
-        float rowH=(gridBottom-gridTop)/(narrow?2f:1f);
+        final boolean portrait=widthDp>0f && widthDp<225f && H>205f;
+        final int columns=portrait?(H>680f?2:4):7;
+        final int rows=(7+columns-1)/columns;
+        final float headerBottom=portrait?Math.min(196f,Math.max(102f,H*.29f)):
+                Math.min(178f,Math.max(94f,Math.min(H*.45f,H-77f)));
+        final float headerHeight=Math.max(88f,headerBottom);
+        final float divider=headerHeight+2f;
+        jewelPlate(13f,11f,195f,headerHeight-7f,18f);
+        final float headingY=Math.max(25f,headerHeight*.19f);
+        final float monthY=headerHeight-19f;
+        txtCenter("ÂM LỊCH",102f,headingY,12.5f,gold,true);
+        lunarNumberBetween(102f,"ÂM LỊCH",headingY,12.5f,
+            lunarMonthText(),monthY,13f,Math.min(82f,headerHeight*.56f),172f);
+        txtCenter(lunarMonthText(),102f,monthY,13f,gold,true);
+        line(209f,15f,209f,headerHeight-10f,withAlpha(gold,148),1.2f);
+
+        // Weather header: every baseline has a distinct, bounded vertical band.
+        float tempY=Math.max(36f,headerHeight*.30f);
+        weatherIcon(233f,tempY-10f,.69f);
+        txt(temp(),267f,tempY,Math.min(28f,Math.max(21f,headerHeight*.19f)),foreground,true);
+        float cityY=Math.max(tempY+19f,headerHeight*.52f);
+        truncate(city(),222f,cityY,166f,13.5f,gold,true);
+        float yearY=headerHeight-14f;
+        // Keep the description only when the available height allows three rows.
+        if(headerHeight>=137f){
+            truncate(weatherLabel(),222f,cityY+16f,166f,11f,secondary,false);
+        }
+        if(yearY>cityY+(headerHeight>=137f?33f:16f)){
+            truncate(lunarYearText(),222f,yearY,164f,12f,secondary,true);
+        }
+        line(17f,divider,383f,divider,withAlpha(gold,127),1f);
+
+        final JSONArray daily=weather.optJSONArray("daily");
+        final long updated=weather.optLong("updated",0);
+        final boolean fresh=updated>0 && System.currentTimeMillis()-updated<18L*3600000L
+                && city().equals(weather.optString("city",""));
+        final float left=15f,cw=370f/columns;
+        final float bottom=H-9f;
+        final float rowHeight=Math.max(1f,(bottom-divider)/rows);
+        final Calendar local=(Calendar)now.clone();
+        local.set(Calendar.HOUR_OF_DAY,12);
+        final String[] days={"CN","T2","T3","T4","T5","T6","T7"};
         for(int i=0;i<7;i++){
-            Calendar date=(Calendar)local.clone();date.add(Calendar.DAY_OF_YEAR,i);
-            int col=i%columns,row=i/columns;
-            float left=16f+col*cw, cx=left+cw*.5f;
-            float y=gridTop+row*rowH;
-            float f=Math.min(1f,Math.max(.70f,rowH/112f));
-            if(i==0)panel(left+1f,y+4f,left+cw-1f,y+rowH-3f,12f,
-                    withAlpha(gold,lightGlass?23:30));
-            String[] wd={"CN","T2","T3","T4","T5","T6","T7"};
-            txtCenter(wd[date.get(Calendar.DAY_OF_WEEK)-1],cx,y+17f*f,11f*f,
-                    i==0?gold:secondary,true);
+            final Calendar date=(Calendar)local.clone();date.add(Calendar.DAY_OF_YEAR,i);
+            final int col=i%columns,row=i/columns;
+            final float boxLeft=left+col*cw, cx=boxLeft+cw*.5f;
+            final float y=divider+row*rowHeight;
+            final float inset=Math.min(5f,rowHeight*.065f);
+            if(i==0)panel(boxLeft+1f,y+inset,boxLeft+cw-1f,y+rowHeight-inset,
+                    11f,withAlpha(gold,lightGlass?25:34));
             String iso=String.format(Locale.ROOT,"%04d-%02d-%02d",date.get(Calendar.YEAR),
                     date.get(Calendar.MONTH)+1,date.get(Calendar.DAY_OF_MONTH));
             JSONObject d=null;
-            if(fresh&&daily!=null){
+            if(fresh && daily!=null){
                 for(int j=0;j<daily.length();j++){
                     JSONObject candidate=daily.optJSONObject(j);
-                    if(candidate!=null&&iso.equals(candidate.optString("date"))){d=candidate;break;}
+                    if(candidate!=null && iso.equals(candidate.optString("date"))){d=candidate;break;}
                 }
             }
             int code=d==null?-1:d.optInt("code",-1);
-            if(d!=null&&code>=0)weatherIconCode(cx,y+37f*f,.45f*f,code,1);
-            else txtCenter("—",cx,y+40f*f,18f*f,muted,true);
+            float scale=Math.min(1.15f,Math.max(.66f,rowHeight/126f));
+            // Allocate rows from the actual card height; avoid the previous fixed
+            // +79/+97 baselines that overlapped when short and left a big blank when tall.
+            float dayY=y+rowHeight*.14f;
+            float iconY=y+rowHeight*(rowHeight<118f?.38f:.31f);
+            float tempValueY=y+rowHeight*(rowHeight<118f?.66f:.52f);
+            float humidityY=y+rowHeight*(rowHeight<118f?.84f:.71f);
+            float rainY=y+rowHeight*.87f;
+            fittedCenter(days[date.get(Calendar.DAY_OF_WEEK)-1],cx,dayY,cw-8f,
+                11.6f*scale,8.5f,i==0?gold:secondary,true);
+            if(rowHeight>=76f){
+                if(code>=0)weatherIconCode(cx,iconY,.46f*scale,code,1);
+                else fittedCenter("—",cx,iconY+4f,cw-7f,16f*scale,10f,muted,true);
+            }
             String hi=d!=null&&d.has("max")?Math.round(d.optDouble("max"))+"°":"—";
             String lo=d!=null&&d.has("min")?Math.round(d.optDouble("min"))+"°":"—";
-            txtCenter(hi+"/"+lo,cx,y+63f*f,10.5f*f,foreground,true);
-            if(rowH>=84f){
+            if(rowHeight>=46f)fittedCenter(hi+"/"+lo,cx,tempValueY,cw-5f,11.5f*scale,8.5f,foreground,true);
+            if(rowHeight>=87f){
                 String hum=d!=null&&d.has("humidity")?Math.round(d.optDouble("humidity"))+"%":"—";
-                txtCenter("Ẩm "+hum,cx,y+79f*f,9.5f*f,secondary,false);
+                fittedCenter(hum,cx,humidityY,cw-5f,10f*scale,8f,secondary,false);
             }
-            if(rowH>=95f){
-                String rain=d!=null&&d.has("rain")?String.format(Locale.ROOT,"%.1f",d.optDouble("rain"))+"mm":"—";
-                txtCenter("Mưa "+rain,cx,y+97f*f,9.3f*f,blue,true);
+            if(rowHeight>=118f){
+                // Precipitation depth is mm, not mL. No redundant labels.
+                String rain=d!=null&&d.has("rain")?String.format(Locale.ROOT,"%.1fmm",d.optDouble("rain")):"—";
+                fittedCenter(rain,cx,rainY,cw-5f,9.8f*scale,8f,blue,true);
             }
         }
-        // The normal day mascot stays in its established position, clear of 7 columns.
-        if(topBottom>=145f)mascotBadge(192f,topBottom-28f,31f);
+        if(headerHeight>=140f)mascotBadge(193f,headerHeight-28f,30f);
+    }
+    /** Fit forecast values to a single column without cropping adjacent dates. */
+    private void fittedCenter(String value,float cx,float baseline,float width,
+                              float wanted,float minimum,int color,boolean bold){
+        p.reset();p.setAntiAlias(true);p.setTypeface(bold?Typeface.DEFAULT_BOLD:Typeface.DEFAULT);
+        p.setTextSize(wanted);
+        float textWidth=p.measureText(value);
+        float size=Math.min(wanted,wanted*width/Math.max(1f,textWidth));
+        // On extreme launcher sizes a dash is preferable to illegible text.
+        if(size<minimum){
+            if(textWidth*minimum/wanted>width){value="—";size=minimum;}
+            else size=minimum;
+        }
+        txtCenter(value,cx,baseline,size,color,bold);
     }
     private void weekCard(){
-        // Seven weekday labels make an additional top title unnecessary.
+        txt("TUẦN NÀY",18,29,15.3f,foreground,true);
         compactWeatherPill(259,10,382,38);
-        line(18,41,382,41,withAlpha(gold,118),.8f);
+        line(18,42,382,42,withAlpha(gold,118),.8f);
         Calendar start=(Calendar)now.clone();int weekday=(start.get(Calendar.DAY_OF_WEEK)+5)%7;
         start.add(Calendar.DAY_OF_YEAR,-weekday);
         final float gridLeft=18f,gridRight=382f,colWidth=(gridRight-gridLeft)/7f;

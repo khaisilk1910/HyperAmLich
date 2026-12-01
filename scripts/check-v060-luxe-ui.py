@@ -22,13 +22,13 @@ for banner in ('events','convert','good','widget'):
     assert f'{banner}-heading' in js and f'.{banner}-heading' in css,banner
 for card in ('luxe-detail','event-ledger','upcoming-ledger','lunar-reminders',
              'notification-settings','solar-form','lunar-form','good-filters',
-             'good-results','luxe-controls','widget-style-chooser'):
+             'good-results','luxe-controls'):
     assert card in js and f'.{card}' in css,card
 for icon in ('event','month','auspicious-star','compass'):
     f=assets/'luxe-icons'/f'{icon}.webp'
     assert f.read_bytes()[:4]==b'RIFF' and f'"luxe-icons/{icon}.webp"' in js
 assert '.widget-stage.hero {display:block' in css, 'Prevent calendar hero grid leaking into widget preview'
-assert 'data-action="add-event"' in js and 'data-action="pin-widget"' in js
+assert 'data-action="add-event"' in js and 'data-action="pin-widget"' not in js
 assert 'data-cfg="reminderTime1"' in js and 'data-cfg="reminderTime2"' in js
 assert 'calendar-key' in js and 'moon-marker' in js
 ET.parse(root/'android/app/src/main/AndroidManifest.xml')

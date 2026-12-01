@@ -20,9 +20,9 @@ for item in ("cfg.widgetColor='#087564'",'cfg.widgetOpacity=100','cfg.widgetTran
     assert item in js,item
 assert 'AndroidApp.applyWidgetStyles()' in js
 assert 'style="--wp-top:' not in js  # previously blocked by CSP
-assert 'data-top="${face(top)}" data-bottom="${face(bottom)}"' in js
-assert "stage.style.setProperty('--wp-top'" in js
-assert "stage.style.setProperty('--wp-bottom'" in js
+assert 'widgetOpacity' in js and 'widgetTransparent' in js
+assert 'widgetText' in js
+assert 'widgetTheme' in js
 assert 'let lastAppliedNativeTheme' in js
 assert 'AndroidApp.setAppTheme(theme===' in js
 assert '@JavascriptInterface public void setAppTheme(boolean light)' in activity

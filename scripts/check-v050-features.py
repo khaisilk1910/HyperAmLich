@@ -17,14 +17,14 @@ assert 'setContentView(rootLayout)' in java and 'WindowInsets.CONSUMED' in java
 assert 'class="hero hero-v2"' in js and 'Âm lịch Việt Nam · Múi giờ GMT+7' not in js
 assert 'weekdayIndex===6' in js and '.cal-day.saturday:not(.selected)' in css
 assert all(x in index for x in ['picker-sv','picker-hue','picker-hex','picker-apply'])
-assert all(x in js for x in ['hsvToHex','hexToHsv','openColorPicker','contrast(sample','opacity===0'])
+assert all(x in js for x in ['hsvToHex','hexToHsv','openColorPicker','cfg.widgetText','widgetOpacity'])
 assert 'widgetPalettes' not in js and 'data-action="widget-palette"' not in js
-assert 'id="widget-style-select"' in js and 'widget-style-step' in js
-assert 'isRequestPinAppWidgetSupported()' in java and 'showWidgetGuide()' in java
-assert 'WidgetPinReceiver' in manifest and (root/'android/app/src/main/java/com/hyperlicham/app/WidgetPinReceiver.java').exists()
+assert 'id="widget-style-select"' not in js and 'widget-style-step' not in js
+assert 'pinWidget()' not in java and 'showWidgetGuide()' not in java
+assert 'WidgetPinReceiver' not in manifest and not (root/'android/app/src/main/java/com/hyperlicham/app/WidgetPinReceiver.java').exists()
 assert all(x in widget for x in ['contrastRatio','composite(','Paint.Style.STROKE','col==5?blue'])
 assert all(x in js for x in ['getAll(\'leads\')','type="checkbox" name="leads"','reminderTime1','reminderTime2','reminderTime2Enabled'])
 assert all(x in rust for x in ['"leads":leads','"reminderTime1"','"reminderTime2"','"reminderTime2Enabled"','fn multiple_leads_and_two_times_create_unique_alarms'])
 assert 'int hour=a.optInt("hour",8),minute=a.optInt("minute",0)' in sched and 'hour,minute,0' in sched
 assert 'CHANNEL="hyper_lich_reminder_v2"' in notice and 'setLargeIcon(large)' in notice
-print('PASS: edge-to-edge margins, 10-widget dropdown, HSV picker, contrast, launcher fallback, multi-lead/two-time scheduling')
+print('PASS: edge-to-edge margins, native widget settings, HSV picker, contrast, multi-lead/two-time scheduling')

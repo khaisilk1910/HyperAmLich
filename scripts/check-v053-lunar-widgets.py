@@ -16,14 +16,14 @@ assert 'boolean liveClock' not in provider
 assert '<TextClock' not in xml
 assert '<TextView android:id="@+id/widget_clock"' in xml
 assert 'wp-live-clock' not in js
-assert "if(type==='month')" in js
-assert "else if(type==='week')" in js
+assert "if(type==='month')" not in js
+assert "else if(type==='week')" not in js
 for style,method in [('hero','heroCard'),('agenda','agendaCard'),('lunar','lunarCard'),
   ('minimal','minimalCard'),('weather','weatherCard'),('classic','classicCard'),
   ('neon','neonCard'),('month_pro','proCard')]:
     assert 'private void '+method+'(){' in java,method
     assert ('default:heroCard();' in java if style=='hero' else 'case "'+style+'":'+method+'();break;' in java),style
-    assert "type==='"+style+"'" in js,style
+    assert 'widgetTypes=[' in js,style
 assert 'private void weekCard(){' in java and 'private void monthGrid(boolean agenda,boolean pro){' in java
 assert 'Paint.Align.CENTER' in java and 'moonMarker(' in java
 assert 'weather.optInt("humidity"' in java and 'weather.optDouble("wind"' in java

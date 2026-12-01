@@ -47,25 +47,17 @@ assert(!get('#screen').innerHTML.includes('id="widget-style-select"'),
 
 evalJS('handleAction({dataset:{action:"utility-group",group:"appearance"}})');
 assert.equal(evalJS('st.utilityGroup'),'appearance');
-assert.equal(evalJS('st.widgetGroup'),'samples');
+assert.equal(evalJS('st.widgetGroup'),'colors');
 let widgetHTML=get('#screen').innerHTML;
-assert.equal((widgetHTML.match(/<option value="(?:hero|month|agenda|lunar|minimal|weather|classic|neon|week|month_pro|forecast)"/g)||[]).length,11);
-assert(widgetHTML.includes('id="widget-style-select"'));
-assert(widgetHTML.includes('data-action="widget-style-step"'));
-assert(widgetHTML.includes('data-action="pin-widget"'));
 assert(widgetHTML.includes('data-group="colors"'));
 assert(widgetHTML.includes('data-group="system"'));
-assert(!widgetHTML.includes('class="widget-color'));
-
-evalJS('cfg.widgetStyle="month";render()');
-assert(get('#screen').innerHTML.includes('wp-month-grid'));
-assert(get('#screen').innerHTML.includes('data-offset="-12"'));
-assert(get('#screen').innerHTML.includes('data-offset="12"'));
-evalJS('cfg.widgetStyle="month_pro";render()');
-assert(get('#screen').innerHTML.includes('wp-pro-hero'));
-assert(!get('#screen').innerHTML.includes('wp-live-clock'));
-evalJS('cfg.widgetStyle="hero";cfg.widgetColor="#E3F4ED";cfg.widgetOpacity=0;cfg.widgetTransparent=true;render()');
-assert(get('#screen').innerHTML.includes('rgba(227,244,237,0)'));
+assert(!widgetHTML.includes('data-group="samples"'));
+assert(!widgetHTML.includes('id="widget-style-select"'));
+assert(!widgetHTML.includes('data-action="pin-widget"'));
+assert(!widgetHTML.includes('Xem trước widget'));
+assert(!widgetHTML.includes('Mẫu widget'));
+assert(!widgetHTML.includes('data-action="widget-style-step"'));
+assert(widgetHTML.includes('data-action="open-color-picker"'));
 
 // Options moved to a separate nested view; validate them where they are actually rendered.
 evalJS('handleAction({dataset:{action:"widget-group",group:"colors"}})');
@@ -92,5 +84,5 @@ assert.equal(evalJS('hsvToHex(0,1,1)'),'#FF0000');
 assert.equal(evalJS('hsvToHex(120,1,1)'),'#00FF00');
 assert.equal(evalJS('hsvToHex(240,1,1)'),'#0000FF');
 assert.equal(evalJS('hexToHsv("#84430F").h>0'),true);
-evalJS('openColorPicker()');assert.equal(get('#picker-hex').value,'#E3F4ED');
-console.log('PASS: 5 tabs, grouped widget navigation (samples/colors/system), 11 styles, reminders, HSV, opacity, escaping.');
+evalJS('cfg.widgetColor="#E3F4ED";openColorPicker()');assert.equal(get('#picker-hex').value,'#E3F4ED');
+console.log('PASS: 5 tabs, widget settings without broken samples/pin, colors/system, reminders, HSV, opacity, escaping.');

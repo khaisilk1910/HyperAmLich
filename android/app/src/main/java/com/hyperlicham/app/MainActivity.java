@@ -4,18 +4,12 @@ import android.Manifest;
 import android.app.Activity;
 import android.content.ClipData;
 import android.content.ClipboardManager;
-import android.appwidget.AppWidgetManager;
-import android.app.AlertDialog;
-import android.app.PendingIntent;
 import android.widget.FrameLayout;
 import android.view.ViewGroup;
-import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
-import android.graphics.Bitmap;
-import android.util.Base64;
 import android.util.Log;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -280,34 +274,6 @@ public final class MainActivity extends Activity {
             }
         }
         @JavascriptInterface public void openAppSettings(){runOnUiThread(()->MainActivity.this.openAppSettings());}
-        @JavascriptInterface public void pinWidget(){runOnUiThread(()->{
-            try{
-                if(Build.VERSION.SDK_INT<26){showWidgetGuide();return;}
-                AppWidgetManager manager=AppWidgetManager.getInstance(MainActivity.this);
-                if(manager==null || !manager.isRequestPinAppWidgetSupported()){
-                    showWidgetGuide();return;
-                }
-                String selected="hero";
-                try {
-                    JSONObject state=new JSONObject(getSharedPreferences("hyper",MODE_PRIVATE).getString("state","{}"));
-                    JSONObject cfg=state.optJSONObject("cfg");
-                    if(cfg!=null)selected=cfg.optString("widgetStyle","hero");
-                }catch(Exception ex){Log.w("HyperLichAm","Widget style unavailable; using hero",ex);}
-                ComponentName provider=new ComponentName(MainActivity.this,WidgetCatalog.classForStyle(selected));
-                Intent callback=new Intent(MainActivity.this,WidgetPinReceiver.class);
-                callback.setAction("com.hyperlicham.app.WIDGET_PIN_SUCCESS");
-                int flags=PendingIntent.FLAG_UPDATE_CURRENT;
-                if(Build.VERSION.SDK_INT>=31)flags|=PendingIntent.FLAG_MUTABLE;
-                PendingIntent success=PendingIntent.getBroadcast(MainActivity.this,
-                    54011+WidgetCatalog.indexOfStyle(selected),callback,flags);
-                boolean accepted=manager.requestPinAppWidget(provider,null,success);
-                if(accepted)js("window.hyperNativeMessage&&window.hyperNativeMessage('Đã gửi mẫu widget đã chọn tới màn hình chính. Hãy xác nhận trong HyperOS nếu được hỏi.')");
-                else showWidgetGuide();
-            }catch(RuntimeException ex){
-                Log.w("HyperLichAm","Launcher cannot pin widget",ex);
-                showWidgetGuide();
-            }
-        });}
         @JavascriptInterface public void applyWidgetStyles(){
             Context app=getApplicationContext();
             new Thread(()->TodayWidgetProvider.applySettingsToAll(app),"hyper-widget-style").start();
@@ -335,41 +301,6 @@ public final class MainActivity extends Activity {
                 }
             });
         }
-        /** Preview is rendered by the exact same Canvas painter as home-screen widgets.
-         * Size is bounded; no WebView CSS approximation or untrusted image input.
-         */
-        @JavascriptInterface public String widgetPreview(String style,int widthDp,int heightDp,int year,int month){
-            if(!"hero".equals(style) && !"month".equals(style) &&
-               !"agenda".equals(style) && !"lunar".equals(style) &&
-               !"minimal".equals(style) && !"weather".equals(style) &&
-               !"classic".equals(style) && !"neon".equals(style) &&
-               !"week".equals(style) && !"month_pro".equals(style) &&
-               !"forecast".equals(style))return "";
-            if(widthDp<150||widthDp>480||heightDp<110||heightDp>530 ||
-               year<1900||year>2100||month<1||month>12)return "";
-            try{
-                Context ctx=getApplicationContext();
-                JSONObject state=new JSONObject(getSharedPreferences("hyper",MODE_PRIVATE).getString("state","{}"));
-                JSONObject cfg=state.optJSONObject("cfg");
-                if(cfg==null)cfg=new JSONObject();
-                JSONObject adjusted=new JSONObject(cfg.toString());
-                adjusted.put("widgetStyle",style);
-                JSONObject weather=new JSONObject(getSharedPreferences("hyper",MODE_PRIVATE).getString("weather","{}"));
-                java.util.Calendar n=java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("Asia/Ho_Chi_Minh"));
-                JSONObject today=new JSONObject(NativeCalendar.dayJson(n.get(java.util.Calendar.YEAR),
-                    n.get(java.util.Calendar.MONTH)+1,n.get(java.util.Calendar.DAY_OF_MONTH)));
-                WidgetArtwork art=new WidgetArtwork(ctx,adjusted,today,weather,state,-1,year,month);
-                int width=Math.min(520,widthDp);
-                int height=Math.round(width*(heightDp/(float)widthDp));
-                Bitmap bitmap=art.draw(width,height,widthDp,heightDp);
-                java.io.ByteArrayOutputStream out=new java.io.ByteArrayOutputStream(102400);
-                try{
-                    if(!bitmap.compress(Bitmap.CompressFormat.PNG,100,out))return "";
-                    if(out.size()>650000)return "";
-                    return Base64.encodeToString(out.toByteArray(),Base64.NO_WRAP);
-                }finally{bitmap.recycle();}
-            }catch(Exception | LinkageError ex){Log.w("HyperLichAm","Native widget preview failed",ex);return "";}
-        }
         @JavascriptInterface public String weather(){return getSharedPreferences("hyper",MODE_PRIVATE).getString("weather","{}");}
         @JavascriptInterface public void refreshWeather(){WeatherJobService.fetchAsync(MainActivity.this);}
         @JavascriptInterface public void exportData(String json){
@@ -385,21 +316,6 @@ public final class MainActivity extends Activity {
             Intent intent=new Intent(Intent.ACTION_OPEN_DOCUMENT);intent.setType("application/json");
             intent.addCategory(Intent.CATEGORY_OPENABLE);startActivityForResult(intent,IMPORT);
         });}
-    }
-    private void showWidgetGuide(){
-        if(isFinishing() || isDestroyed())return;
-        new AlertDialog.Builder(this)
-          .setTitle("Thêm widget vào màn hình chính")
-          .setMessage("Launcher Xiaomi/HyperOS hiện không nhận yêu cầu thêm widget tự động. " +
-              "Hãy về màn hình chính, chạm giữ vùng trống → Widget (Tiện ích) → " +
-              "ứng dụng Hyper Lịch Âm → kéo widget vào vị trí muốn đặt. " +
-              "Danh sách sẽ có 11 mẫu widget riêng biệt, mỗi mẫu có ảnh xem trước. " +
-              "Bạn cũng có thể thay đổi màu trong ứng dụng và nhấn ‘Áp dụng màu cho các widget đã cài’.")
-          .setPositiveButton("Về màn hình chính",(dialog,which)->{
-              try{Intent home=new Intent(Intent.ACTION_MAIN);
-                  home.addCategory(Intent.CATEGORY_HOME);home.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                  startActivity(home);}catch(RuntimeException ignored){}
-          }).setNegativeButton("Đóng",null).show();
     }
     private void openAppSettings(){
         try{startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,Uri.parse("package:"+getPackageName())));}

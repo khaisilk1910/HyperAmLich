@@ -22,7 +22,7 @@ assert '.wp-day.today{background:rgba(245,210,125,.23)' in css
 assert '.cal-day.saturday .solar{color:var(--sat)}' in css
 assert '.cal-day.sunday .solar{color:var(--sun)}' in css
 assert 'moon-marker new' in js and 'moon-marker full' in js
-assert 'wp-moon-marker' in js and 'wp-moon-marker' in css
+assert 'moonMarker(' in java and 'premiumIcon(' in java
 assert 'moonMarker(' in java and 'Path.Op.DIFFERENCE' in java
 assert 'moonMarker(centerX+columnWidth*.31f,y+10,4.7f,true)' in java
 assert 'moonMarker(centerX+columnWidth*.31f,y+10,4.7f,false)' in java

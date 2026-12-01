@@ -18,8 +18,8 @@ assert 'No weather overlay on month' in j
 assert 'final float rowH=Math.max(29.6f,(H-118f)/6f);' in j and 'float foot=H-26f;' in j
 assert 'lunar.optInt("day")==15' in j and 'lunar.optInt("day")==1' in j
 assert 'premiumIcon("lotus"' not in j and "icon('lotus')" not in w
-assert 'wp-hero-weather' in w and 'wp-hero-weather' in c
-assert 'wp-ref-header' in w and 'wp-ref-header' in c
+assert 'private void heroCard()' in j and 'compactWeatherPill(' in j
+assert 'jewelPlate(' in j and 'lunarDayPlate(' in j
 for style,expected in [('week',(652,273)),('month',(639,437)),('hero',(651,254))]:
     info=('widget_info' if style=='hero' else 'widget_info_'+style)
     provider=ET.parse(a/'res/xml'/f'{info}.xml').getroot()

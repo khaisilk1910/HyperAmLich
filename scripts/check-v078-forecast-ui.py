@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Guard UI grouping, new actual forecast, 11 native widget preview routing."""
+"""Guard new actual forecast, original layouts and 11 launcher widgets."""
 from pathlib import Path
 import re
 from xml.etree import ElementTree as ET
@@ -20,19 +20,19 @@ assert '.ref-tool>.hub-card-arrow' in css and 'ref-tool>.ref-tool-title' in css
 assert 'ForecastWidgetProvider' in widget and '"forecast"' in widget
 assert '"forecast".equals(style)' in art and 'forecastCard(' in art and 'weatherIconCode(' in art
 assert 'android.appwidget.provider' in (root/'AndroidManifest.xml').read_text()
-assert 'widgetPreview(String style,int widthDp,int heightDp,int year,int month)' in main
+assert 'widgetPreview(String style,int widthDp,int heightDp,int year,int month)' not in main
 assert 'WidgetArtwork.draw(' not in main or 'art.draw(' in main
-assert 'AndroidApp.widgetPreview(type,sz[0],sz[1]' in js
-assert 'data:image/png;base64,' in js
+assert 'AndroidApp.widgetPreview(' not in js and 'data-action="pin-widget"' not in js
+assert 'data-group="samples"' not in js and 'widget-style-select' not in js
 for field in ('weather_code','temperature_2m_max','temperature_2m_min','relative_humidity_2m_mean','precipitation_sum','forecast_days=7'):
  assert field in weather,field
 assert '"daily"' in weather and '"humidity"' in weather and '"rain"' in weather
 for v in ('7;i++','"max"','"min"','"rain"','"humidity"','"date"'):
  assert v in art,v
-assert '"%.1f"' in art and '+"mm"' in art
+assert '"%.1fmm"' in art and 'fittedCenter(rain,cx,rainY' in art
 assert (root/'res/xml/widget_info_forecast.xml').exists()
 assert (root/'res/drawable-nodpi/widget_preview_forecast.png').exists()
 assert '"lunar"' in widget and '"month_pro"' in widget and '"forecast"' in widget
 assert len(re.findall(r'\b[A-Za-z]+WidgetProvider\.class',widget))==11
 assert (asset/'zodiac').exists() and len(list((asset/'zodiac').glob('*.webp')))>=12
-print('PASS v0.7.8: 6 true hour records, clean cards, native forecast 7-day (mm), 11 widgets, Android Canvas preview and 12 mascots')
+print('PASS v0.7.8: 6 true hour records, clean cards, native forecast 7-day (mm), 11 launcher widgets, unused in-app preview removed and 12 mascots')

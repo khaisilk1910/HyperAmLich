@@ -27,5 +27,5 @@ for id in ids:
  assert data[0:4]==b'RIFF' and data[8:12]==b'WEBP',p
 assert java.count('mascotBadge(')>=16
 assert 'canvas.drawCircle(cx,cy,size*.44f,p);' not in java
-assert 'wp-mascot-floating' in app
+assert 'mascotImg(today' in app
 print('PASS: 12 zodiac images, Mão = mèo, dayCanChi mapping from Rust, native 11 widgets, HTML preview and reduced motion')

@@ -18,11 +18,11 @@ assert 'Paint.FontMetrics fm=p.getFontMetrics()' in java
 assert 'private void jewelPlate(' in java
 assert 'var(--wp-top),var(--wp-bottom)' in css
 assert '.page-widget .widget-stage.transparent' in css
-assert 'const top=rgb.map((v,i)=>v*.62+' in js
-assert 'data-top="${face(top)}" data-bottom="${face(bottom)}"' in js
-assert "stage.style.setProperty('--wp-top'" in js
-assert "stage.style.setProperty('--wp-bottom'" in js
-assert 'const bottom=rgb.map((v,i)=>v*.32+' in js
+assert 'Widget & giao diện' not in js or 'widget-group' in js
+assert 'applyWidgetStyles()' in js
+assert 'widgetText' in js
+assert 'widgetTheme' in js
+assert 'canvas.clipPath(clip);' in java
 assert 'premiumIcon("lotus"' not in java
 assert 'premiumIcon("lotus"' not in js
 for style in secondary:

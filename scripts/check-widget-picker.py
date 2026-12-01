@@ -80,8 +80,8 @@ assert 'WidgetCatalog.styleForId(manager,id)' in provider
 assert 'WidgetCatalog.classForId(manager,id)' in provider
 assert 'individualConfig(cfg,dates,id,fixedStyle)' in provider
 main_activity=(java/'MainActivity.java').read_text()
-assert 'WidgetCatalog.classForStyle(selected)' in main_activity
-assert 'requestPinAppWidget(provider,null,success)' in main_activity
+assert 'WidgetCatalog.classForStyle(selected)' not in main_activity
+assert 'requestPinAppWidget(provider,null,success)' not in main_activity
 widget_js=(main/'assets/app.js').read_text()
 for style,_,_ in expected:
     assert "['"+style+"'" in widget_js
