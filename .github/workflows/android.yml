@@ -53,6 +53,8 @@ jobs:
           test -d "$ANDROID_HOME/ndk/28.2.13676358/toolchains/llvm" || {
             echo '::error::Android NDK r28c missing after installation'; exit 1;
           }
+      - name: Forecast icon Java variable regression
+        run: python3 -I -S scripts/check-v0801-forecast-icon-variable.py
       # Fail fast on Java checked-exception errors before cross-compiling Rust for 3 ABIs.
       - name: Compile Android Java (catch widget errors early)
         run: |

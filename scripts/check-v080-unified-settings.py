@@ -35,5 +35,5 @@ app=xml.find('application');aliases=app.findall('activity-alias')
 assert len(aliases)==1 and aliases[0].get(ns+'name')=='.Launcher_Static8_2026'
 assert aliases[0].get(ns+'icon')=='@mipmap/ic_launcher'
 assert len(app.findall('receiver'))>=11
-assert re.search(r'versionName\s*=\s*"0\.8\.0"',(r/'android/app/build.gradle.kts').read_text())
+assert re.search(r'versionName\s*=\s*"0\.8\.0(?:\.\d+)?"', (r/'android/app/build.gradle.kts').read_text())
 print('PASS: unified instant appearance/settings, forecast weather hero, responsive mascots, 11 widgets, fixed icon')

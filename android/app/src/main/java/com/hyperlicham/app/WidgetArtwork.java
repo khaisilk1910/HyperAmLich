@@ -1060,15 +1060,15 @@ final class WidgetArtwork {
             // Allocate rows from the actual card height; avoid the previous fixed
             // +79/+97 baselines that overlapped when short and left a big blank when tall.
             float dayY=y+rowHeight*.14f;
-            float iconY=y+rowHeight*(rowHeight<118f?.38f:.31f);
+            final float dayIconY=y+rowHeight*(rowHeight<118f?.38f:.31f);
             float tempValueY=y+rowHeight*(rowHeight<118f?.66f:.52f);
             float humidityY=y+rowHeight*(rowHeight<118f?.84f:.71f);
             float rainY=y+rowHeight*.87f;
             fittedCenter(days[date.get(Calendar.DAY_OF_WEEK)-1],cx,dayY,cw-8f,
                 11.6f*scale,8.5f,i==0?gold:secondary,true);
             if(rowHeight>=76f){
-                if(code>=0)weatherIconCode(cx,iconY,.46f*scale,code,1);
-                else fittedCenter("—",cx,iconY+4f,cw-7f,16f*scale,10f,muted,true);
+                if(code>=0)weatherIconCode(cx,dayIconY,.46f*scale,code,1);
+                else fittedCenter("—",cx,dayIconY+4f,cw-7f,16f*scale,10f,muted,true);
             }
             String hi=d!=null&&d.has("max")?Math.round(d.optDouble("max"))+"°":"—";
             String lo=d!=null&&d.has("min")?Math.round(d.optDouble("min"))+"°":"—";
