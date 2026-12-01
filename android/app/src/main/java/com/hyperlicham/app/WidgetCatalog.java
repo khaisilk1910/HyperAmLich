@@ -9,9 +9,9 @@ import java.util.TreeSet;
 /** Each launcher choice has its own manifest receiver and widget metadata. */
 public final class WidgetCatalog {
     private WidgetCatalog() {}
-    public static final String[] STYLES = {"hero","month","agenda","lunar","minimal","weather","classic","neon","week","month_pro"};
+    public static final String[] STYLES = {"hero","month","agenda","lunar","minimal","weather","classic","neon","week","month_pro","forecast"};
     @SuppressWarnings("unchecked")
-    public static final Class<? extends TodayWidgetProvider>[] PROVIDERS = new Class[]{TodayWidgetProvider.class,MonthWidgetProvider.class,AgendaWidgetProvider.class,LunarWidgetProvider.class,MinimalWidgetProvider.class,WeatherWidgetProvider.class,ClassicWidgetProvider.class,NeonWidgetProvider.class,WeekWidgetProvider.class,MonthProWidgetProvider.class};
+    public static final Class<? extends TodayWidgetProvider>[] PROVIDERS = new Class[]{TodayWidgetProvider.class,MonthWidgetProvider.class,AgendaWidgetProvider.class,LunarWidgetProvider.class,MinimalWidgetProvider.class,WeatherWidgetProvider.class,ClassicWidgetProvider.class,NeonWidgetProvider.class,WeekWidgetProvider.class,MonthProWidgetProvider.class,ForecastWidgetProvider.class};
 
     public static int indexOfStyle(String style){
         for(int i=0;i<STYLES.length;i++)if(STYLES[i].equals(style))return i;

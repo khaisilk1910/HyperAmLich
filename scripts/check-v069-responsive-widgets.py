@@ -20,7 +20,7 @@ assert 'onAppWidgetOptionsChanged' in provider
 assert 'fallbackDpDimensions' in provider
 assert 'android:scaleType="fitCenter"' in layout
 xmls=list((root/'android/app/src/main/res/xml').glob('widget_info*.xml'))
-assert len(xmls)==10,len(xmls)
+assert len(xmls)==11,len(xmls)
 assert not any(p.name=="widget_info_icon_tile.xml" for p in xmls)
 for file in xmls:
     r=ET.parse(file).getroot()
@@ -31,11 +31,11 @@ for file in xmls:
 # Check the month highlight's *complete* two-line cell stays separated from
 # the footer, including six-week months and a large resizable widget.
 for height in (300,320,360,400,520,720):
-    row_h=max(29.6,(height-133)/6)
-    top=77+8
+    row_h=max(29.6,(height-118)/6)
+    top=62+8
     lunar_baseline=top+5*row_h+25.5+(row_h-29.6)*.35
     current_border_bottom=top+6*row_h+1.5
     foot_line=height-26-7
     assert lunar_baseline+4 < current_border_bottom,(height,'lunar outside highlight')
     assert current_border_bottom < foot_line,(height,'highlight overlaps footer')
-print('PASS: 10 native calendar layouts resizable; optical lunar alignment; size-aware RemoteViews and geometry.')
+print('PASS: 11 native calendar layouts resizable; optical lunar alignment; size-aware RemoteViews and geometry.')

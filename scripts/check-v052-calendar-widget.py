@@ -53,7 +53,7 @@ last_row=start+5*rowsize
 marker_bottom=last_row+rowsize-6+2.6
 assert marker_bottom < 267,(start,rowsize,marker_bottom)
 assert 'float foot=H-26f;' in java
-assert 'final float rowH=Math.max(29.6f,(H-133f)/6f);' in java
+assert 'final float rowH=Math.max(29.6f,(H-118f)/6f);' in java
 # Today frame contains both day baselines, and even the sixth row stays above footer.
 assert 'final float highlightTop=y-3.5f;' in java
 assert 'final float highlightBottom=y+rowH+1.5f;' in java

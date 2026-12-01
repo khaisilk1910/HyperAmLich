@@ -5,6 +5,7 @@ import android.app.job.JobService;
 import android.content.Context;
 import android.content.SharedPreferences;
 import org.json.JSONObject;
+import org.json.JSONArray;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
@@ -30,7 +31,9 @@ public class WeatherJobService extends JobService {
             }
             String[] points=coords.split(",");
             String endpoint="https://api.open-meteo.com/v1/forecast?latitude="+points[0]
-               +"&longitude="+points[1]+"&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code,is_day&daily=temperature_2m_max,temperature_2m_min&forecast_days=1&timezone=Asia%2FHo_Chi_Minh";
+               +"&longitude="+points[1]+"&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code,is_day"
+               +"&daily=weather_code,temperature_2m_max,temperature_2m_min,relative_humidity_2m_mean,precipitation_sum"
+               +"&forecast_days=7&timezone=Asia%2FHo_Chi_Minh";
             HttpURLConnection conn=(HttpURLConnection)new URL(endpoint).openConnection();
             try {
                 conn.setConnectTimeout(8000);conn.setReadTimeout(8000);
@@ -57,6 +60,26 @@ public class WeatherJobService extends JobService {
                             w.put("max",daily.optJSONArray("temperature_2m_max").optDouble(0));
                         if(daily.optJSONArray("temperature_2m_min")!=null)
                             w.put("min",daily.optJSONArray("temperature_2m_min").optDouble(0));
+                        // All seven records correspond to local Vietnamese calendar dates.
+                        // Never invent missing forecast values. Null is rendered as an em dash.
+                        JSONArray dates=daily.optJSONArray("time");
+                        JSONArray codes=daily.optJSONArray("weather_code");
+                        JSONArray highs=daily.optJSONArray("temperature_2m_max");
+                        JSONArray lows=daily.optJSONArray("temperature_2m_min");
+                        JSONArray humidities=daily.optJSONArray("relative_humidity_2m_mean");
+                        JSONArray rains=daily.optJSONArray("precipitation_sum");
+                        JSONArray forecast=new JSONArray();
+                        if(dates!=null)for(int i=0;i<Math.min(7,dates.length());i++){
+                            if(dates.isNull(i))continue;
+                            JSONObject d=new JSONObject();d.put("date",dates.optString(i,""));
+                            if(codes!=null&&i<codes.length()&&!codes.isNull(i))d.put("code",codes.optInt(i));
+                            if(highs!=null&&i<highs.length()&&!highs.isNull(i))d.put("max",highs.optDouble(i));
+                            if(lows!=null&&i<lows.length()&&!lows.isNull(i))d.put("min",lows.optDouble(i));
+                            if(humidities!=null&&i<humidities.length()&&!humidities.isNull(i))d.put("humidity",humidities.optDouble(i));
+                            if(rains!=null&&i<rains.length()&&!rains.isNull(i))d.put("rain",rains.optDouble(i));
+                            forecast.put(d);
+                        }
+                        w.put("daily",forecast);
                     }
                     w.put("updated",System.currentTimeMillis());
                     p.edit().putString("weather",w.toString()).apply();

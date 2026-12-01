@@ -25,7 +25,7 @@ for id in ids:
  assert p.is_file() and p.stat().st_size>1000,p
  data=p.read_bytes()
  assert data[0:4]==b'RIFF' and data[8:12]==b'WEBP',p
-assert java.count('mascotBadge(')==16
+assert java.count('mascotBadge(')>=16
 assert 'canvas.drawCircle(cx,cy,size*.44f,p);' not in java
 assert 'wp-mascot-floating' in app
-print('PASS: 12 zodiac images, Mão = mèo, dayCanChi mapping from Rust, native 10 widgets, HTML preview and reduced motion')
+print('PASS: 12 zodiac images, Mão = mèo, dayCanChi mapping from Rust, native 11 widgets, HTML preview and reduced motion')

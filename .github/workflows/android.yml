@@ -17,7 +17,7 @@ jobs:
         run: python3 -I -S scripts/cleanup-legacy-icon-components.py
       # Restore identical preview PNG assets if they were skipped by a GitHub web upload.
       # Uses only Python stdlib and 100% source-controlled data; runs before Gradle.
-      - name: Restore and verify 10 widget previews
+      - name: Restore and verify 11 widget previews
         run: python3 scripts/restore-widget-previews.py
       - name: JDK 17
         uses: actions/setup-java@v4
@@ -62,7 +62,7 @@ jobs:
         run: python3 scripts/verify-native-bridge.py
       - name: Android runtime startup contracts
         run: python3 scripts/check-startup-contracts.py
-      - name: Ten native widget contracts
+      - name: Eleven native widget contracts
         run: python3 scripts/check-widget-contracts.py
       - name: v0.6.9 responsive widget resize and lunar optical centering
         run: python3 scripts/check-v069-responsive-widgets.py
@@ -70,7 +70,7 @@ jobs:
         run: |
           python3 scripts/check-v070-zodiac.py
           node --check android/app/src/main/assets/app.js
-      - name: Ten independent Xiaomi widget-picker entries
+      - name: Eleven independent Xiaomi widget-picker entries
         run: |
           python3 scripts/restore-widget-previews.py
           python3 scripts/check-widget-picker.py
@@ -97,9 +97,11 @@ jobs:
           python3 scripts/check-v066-theme-widgets.py
       - name: v0.7.2 Liquid Glass, native and WebView material persistence, contrast
         run: python3 scripts/check-v072-liquid-glass.py
-      - name: v0.7.7 fixed number-8 icon; retired dynamic icons; preserve 12 mascots and 10 widgets
+      - name: v0.7.7 fixed number-8 icon; retired dynamic icons; preserve 12 mascots and 11 widgets
         # Run without site-packages: the icon regression test must be self-contained.
         run: python3 -I -S scripts/check-v077-clean-icon-preserve-mascots.py
+      - name: v0.7.8 six auspicious hours, clean layout, 7-day forecast and native widget previews
+        run: python3 scripts/check-v078-forecast-ui.py
       - name: Rust calendar and event engine tests
         run: cargo test --manifest-path rust-core/Cargo.toml
       - name: Validate build entrypoints

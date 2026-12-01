@@ -1,4 +1,4 @@
-## HyperLichAm v0.7.7 – Icon cố định, giữ 12 linh vật và 10 widget
+## HyperLichAm v0.7.8 – Giao diện gọn và widget thời tiết 7 ngày
 
 - **Icon ứng dụng:** duy nhất hình số **8** vàng và **ngựa** trên nền kem; không tự thay đổi theo ngày/tháng/năm âm lịch. Giữ một điểm mở launcher đã dùng ở v0.7.6 để giảm lỗi cập nhật.
 - **Đã dọn sạch:** mã MAML, lối tắt, nguồn dữ liệu icon động, widget hình icon 1×1, tài nguyên icon 24 con giáp trùng lặp và các bản thử nghiệm icon ngày âm.

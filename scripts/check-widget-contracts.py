@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Source contracts for ten native widget compositions; not a device runtime test."""
+"""Source contracts for eleven native widget compositions; not a device runtime test."""
 from pathlib import Path
 from xml.etree import ElementTree as ET
 import re
@@ -45,4 +45,4 @@ assert 'contrastRatio' in java and 'composite(' in java, 'Transparent widgets mu
 assert 'id="widget-style-select"' in js and 'data-action="open-color-picker"' in js
 assert 'WidgetPinReceiver' in (app/'AndroidManifest.xml').read_text()
 assert 'showWidgetGuide()' in (app/'java/com/hyperlicham/app/MainActivity.java').read_text()
-print('PASS: 10 native styles, HSV picker, contrast, compact selector, event marks, weather and widget pin fallback')
+print('PASS: 11 native styles, HSV picker, contrast, compact selector, event marks, weather and widget pin fallback')

@@ -15,7 +15,7 @@ assert 'Paint.FontMetrics fm=p.getFontMetrics()' in j
 assert 'compactWeatherPill(259,10,382,38)' in j
 assert 'weatherIcon(245,29,.76f)' in j
 assert 'No weather overlay on month' in j
-assert 'final float rowH=Math.max(29.6f,(H-133f)/6f);' in j and 'float foot=H-26f;' in j
+assert 'final float rowH=Math.max(29.6f,(H-118f)/6f);' in j and 'float foot=H-26f;' in j
 assert 'lunar.optInt("day")==15' in j and 'lunar.optInt("day")==1' in j
 assert 'premiumIcon("lotus"' not in j and "icon('lotus')" not in w
 assert 'wp-hero-weather' in w and 'wp-hero-weather' in c

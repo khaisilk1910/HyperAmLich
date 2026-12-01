@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regression: ten independent launcher-visible AppWidget providers with real previews."""
+"""Regression: eleven independent launcher-visible AppWidget providers with real previews."""
 from pathlib import Path
 from xml.etree import ElementTree as ET
 import re
@@ -20,7 +20,8 @@ expected=[
  ('classic','ClassicWidgetProvider','widget_info_classic'),
  ('neon','NeonWidgetProvider','widget_info_neon'),
  ('week','WeekWidgetProvider','widget_info_week'),
- ('month_pro','MonthProWidgetProvider','widget_info_month_pro')
+ ('month_pro','MonthProWidgetProvider','widget_info_month_pro'),
+ ('forecast','ForecastWidgetProvider','widget_info_forecast')
 ]
 manifest=ET.parse(main/'AndroidManifest.xml').getroot()
 app=manifest.find('application')
@@ -28,7 +29,7 @@ receiver=[]
 for element in app.findall('receiver'):
     metadata=element.find("meta-data[@"+ns+"name='android.appwidget.provider']")
     if metadata is not None:receiver.append((element,metadata))
-assert len(receiver)==10,f'Expected exactly 10 calendar widgets; got {len(receiver)}'
+assert len(receiver)==11,f'Expected exactly 11 calendar widgets; got {len(receiver)}'
 seen=set()
 strings=ET.parse(res/'values/strings.xml').getroot()
 resources={x.attrib.get('name'):x.text for x in strings.findall('string')}
@@ -84,5 +85,5 @@ assert 'requestPinAppWidget(provider,null,success)' in main_activity
 widget_js=(main/'assets/app.js').read_text()
 for style,_,_ in expected:
     assert "['"+style+"'" in widget_js
-assert len(re.findall(r"\['(?:hero|month|agenda|lunar|minimal|weather|classic|neon|week|month_pro)'",widget_js))>=10
-print('PASS: 10 independent calendar widget layouts, labels, previews and pin routing')
+assert len(re.findall(r"\['(?:hero|month|agenda|lunar|minimal|weather|classic|neon|week|month_pro|forecast)'",widget_js))>=11
+print('PASS: 11 independent calendar widget layouts, labels, previews and pin routing')

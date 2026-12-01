@@ -24,7 +24,7 @@ import java.util.Map;
 import java.util.TimeZone;
 
 /**
- * Ten actually different native widget compositions.
+ * Eleven distinct native widget compositions.
  * A single bounded bitmap (no huge photo backgrounds) keeps Android 17 RemoteViews
  * below the enforced bitmap memory limit. Calendar facts come from Rust via JNI.
  */
@@ -36,7 +36,7 @@ final class WidgetArtwork {
     private static final Map<String,Bitmap> ZODIAC_CACHE=new HashMap<>();
 
     static final String[] STYLES = {"hero","month","agenda","lunar","minimal",
-            "weather","classic","neon","week","month_pro"};
+            "weather","classic","neon","week","month_pro","forecast"};
     static final int MAX_PIXELS = 520_000; // 2.08 MB ARGB_8888 per update, well below a phone screen budget.
     static final String[] WEEK = {"T2","T3","T4","T5","T6","T7","CN"};
     final Context context;
@@ -191,7 +191,9 @@ final class WidgetArtwork {
         clip.addRoundRect(new RectF(1f,1f,W-1f,H-1f),27f,27f,Path.Direction.CW);
         canvas.clipPath(clip);
         paintBase();
-        if(isMonth){
+        if("forecast".equals(style)){
+            forecastCard(widthDp);
+        }else if(isMonth){
             if(widthDp>0f && widthDp<225f && H>420f)stackedWeekCard(true);
             else if(H<234f || (widthDp>0f && widthDp<225f))compactMonthCard();
             else if(H<300f)drawNormalAtHeight(300f);
@@ -315,8 +317,7 @@ final class WidgetArtwork {
     }
     /** At a very short calendar height, show an accurate seven-day strip. */
     private void compactMonthCard(){
-        txt("LỊCH THÁNG",16,25,13,gold,true);
-        txt(String.format(Locale.ROOT,"%02d / %04d",month,year),16,49,21,foreground,true);
+        txt(String.format(Locale.ROOT,"%02d / %04d",month,year),16,28,22,foreground,true);
         final float left=14f,cw=372f/7f;
         Calendar date=(Calendar)now.clone();date.clear();
         int visibleDay=year==solarY&&month==solarM?solarD:1;
@@ -341,7 +342,6 @@ final class WidgetArtwork {
             mascotBadge(213f,21f,25f);
     }
     private void compactWeekCard(){
-        txt("TUẦN NÀY",16,23,14,foreground,true);
         if(H>115f)compactWeatherPill(258,5,382,30);
         Calendar start=(Calendar)now.clone();
         start.add(Calendar.DAY_OF_YEAR,-(start.get(Calendar.DAY_OF_WEEK)+5)%7);
@@ -363,8 +363,7 @@ final class WidgetArtwork {
     }
     /** Narrow, tall resize: a readable vertical week instead of microscopic columns. */
     private void stackedWeekCard(boolean monthMode){
-        txt(monthMode?"LỊCH THÁNG":"TUẦN NÀY",20,27,14,gold,true);
-        if(monthMode)txt(String.format(Locale.ROOT,"%02d / %04d",month,year),200,27,16,foreground,true);
+        if(monthMode)txt(String.format(Locale.ROOT,"%02d / %04d",month,year),28,27,18,foreground,true);
         else compactWeatherPill(259,6,382,36);
         Calendar start=(Calendar)now.clone();
         if(monthMode){
@@ -553,11 +552,14 @@ final class WidgetArtwork {
         if(code>=95&&code<=99)return "Mưa dông";return "Thời tiết";
     }
     private void weatherIcon(float x,float y,float scale){
+        weatherIconCode(x,y,scale,hasWeather()?weather.optInt("code",-1):-1,
+                weather.optInt("isDay",1));
+    }
+    private void weatherIconCode(float x,float y,float scale,int code,int daylight){
         canvas.save();canvas.translate(x,y);canvas.scale(scale,scale);
-        int code=hasWeather()?weather.optInt("code",-1):-1;
         // Draw using vector shapes, avoiding unbounded icon bitmaps in RemoteViews.
         boolean sun=code<=2 && code>=0;
-        if(sun && weather.optInt("isDay",1)==0){
+        if(sun && daylight==0){
             Path crescent=new Path();crescent.addCircle(0,0,12,Path.Direction.CW);
             Path cutout=new Path();cutout.addCircle(6,-6,12,Path.Direction.CW);
             crescent.op(cutout,Path.Op.DIFFERENCE);
@@ -822,13 +824,12 @@ final class WidgetArtwork {
     private void minimalCard(){
         // Editorial composition: oversized centered numeral, slim vertical divider,
         // generous whitespace and two information rows. No clock or lotus.
-        txt("ÂM LỊCH  /  HÔM NAY",22,30,13,gold,true);
-        accentBar(23,42,354,withAlpha(gold,161));
-        jewelPlate(17,53,173,184,18);
-        txtCenter("NGÀY ÂM",95,72,11,gold,true);
-        lunarNumberBetween(95,"NGÀY ÂM",72,11,lunarMonthText(),173,13,88,156);
+        // Decorative header removed: use the full widget height for the lunar date.
+        jewelPlate(17,12,173,183,18);
+        txtCenter("NGÀY ÂM",95,35,11,gold,true);
+        lunarNumberBetween(95,"NGÀY ÂM",35,11,lunarMonthText(),173,13,92,156);
         txtCenter(lunarMonthText(),95,173,13,gold,true);
-        line(187,57,187,183,withAlpha(gold,154),1.2f);
+        line(187,14,187,183,withAlpha(gold,154),1.2f);
         truncate(lunarMonthText(),202,91,177,23,gold,true);
         truncate(lunarYearText(),202,122,174,17,foreground,true);
         truncate("Ngày "+dayStem(),202,148,176,13,secondary,true);
@@ -840,16 +841,16 @@ final class WidgetArtwork {
     }
     private void lunarCard(){
         // Celestial dial: one strong lunar day in a luminous circular medallion.
-        txtCenter("ÂM LỊCH VIỆT NAM",200,29,13,gold,true);
-        ring(200,114,73,withAlpha(gold,179),1.75f);
-        ring(200,114,80,withAlpha(gold,49),1f);
+        // Lunar centrepiece needs no duplicate banner.
+        ring(200,100,73,withAlpha(gold,179),1.75f);
+        ring(200,100,80,withAlpha(gold,49),1f);
         p.reset();p.setAntiAlias(true);p.setColor(withAlpha(Color.rgb(118,204,166),18));
-        canvas.drawCircle(200,114,70,p);
+        canvas.drawCircle(200,100,70,p);
         if(lunar().optInt("day")==15)moonMarker(200,42,7.3f,true);
         else if(lunar().optInt("day")==1)moonMarker(200,42,7.3f,false);
-        lunarNumberBelow(200,52f,166f,16f,96f,146f);
-        txtCenter(lunarMonthText(),200,166,16,gold,true);
-        txtCenter(lunarYearText(),200,188,13,foreground,true);
+        lunarNumberBelow(200,22f,151f,16f,102f,146f);
+        txtCenter(lunarMonthText(),200,151,16,gold,true);
+        txtCenter(lunarYearText(),200,184,13,foreground,true);
         panel(18,197,382,235,13,withAlpha(Color.rgb(103,178,156),40));
         txtCenter(solarDateShort()+"  ·  Ngày "+dayStem(),200,213,12.5f,foreground,true);
         txtCenter("Tháng "+monthStem()+"  ·  Trực "+today.optString("truc",""),200,228,10.8f,gold,false);
@@ -858,9 +859,8 @@ final class WidgetArtwork {
     private void weatherCard(){
         // A proper weather-and-almanac pair: both columns have bounded content,
         // the right-hand lunar day is emphatically larger than metadata.
-        txt("THỜI TIẾT & ÂM LỊCH",20,30,13,gold,true);
-        line(20,42,380,42,withAlpha(gold,139),1);
-        panel(16,51,191,179,18,withAlpha(Color.rgb(99,174,154),31));
+        // Current weather and lunar date already identify this composition.
+        panel(16,15,191,179,18,withAlpha(Color.rgb(99,174,154),31));
         weatherIcon(50,94,1.00f);
         txt(temp(),91,101,38,foreground,true);
         truncate(city(),29,126,155,14,gold,true);
@@ -869,7 +869,7 @@ final class WidgetArtwork {
             truncate("Cao "+Math.round(weather.optDouble("max"))+"°  ·  Thấp "+
                 Math.round(weather.optDouble("min"))+"°",29,163,155,10.5f,secondary,false);
         else truncate("Thời tiết hiện tại",29,163,155,10.5f,muted,false);
-        lunarDayPlate(202,52,384,179,false);
+        lunarDayPlate(202,15,384,179,false);
         line(18,187,382,187,withAlpha(gold,108),1);
         truncate(lunarYearText()+"  ·  "+solarDateShort(),22,204,354,12,foreground,true);
         truncate("Ngày "+dayStem()+"  ·  "+today.optString("label",""),22,221,354,11.8f,gold,true);
@@ -885,14 +885,13 @@ final class WidgetArtwork {
     private void classicCard(){
         // Vietnamese traditional almanac ornaments, with the SAME jade/glow
         // surface as the reference instead of the former brown background.
-        jewelPlate(13,14,387,232,22);
-        txtCenter("LỊCH VIỆT CỔ ĐIỂN",200,36,13,gold,true);
-        line(28,47,372,47,withAlpha(gold,148),1.2f);
-        jewelPlate(25,58,211,186,15);
+        jewelPlate(13,8,387,232,22);
+        // Ornate card, without redundant upper caption.
+        jewelPlate(25,19,211,186,15);
         txtCenter("NGÀY ÂM",118,78,11.5f,gold,true);
         lunarNumberBetween(118,"NGÀY ÂM",78,11.5f,lunarMonthText(),174,14,85,186);
         txtCenter(lunarMonthText(),118,174,14,gold,true);
-        line(226,61,226,186,withAlpha(gold,139),1.2f);
+        line(226,22,226,186,withAlpha(gold,139),1.2f);
         txt("DƯƠNG LỊCH",242,78,11,gold,true);
         truncate(solarDateShort(),241,107,139,19,foreground,true);
         truncate(lunarYearText(),242,133,136,15,gold,true);
@@ -906,15 +905,14 @@ final class WidgetArtwork {
     private void neonCard(){
         // Moon orbit has a turquoise light ring, ivory-gold date and the same
         // emerald gemstone substrate. It remains visually distinct from classic.
-        txt("ÂM LỊCH  /  DẠ QUANG",20,29,12.5f,gold,true);
-        line(20,41,380,41,withAlpha(blue,127),1.2f);
-        ring(99,115,58,withAlpha(blue,166),2.2f);
-        ring(99,115,66,withAlpha(gold,92),1.1f);
+        // Moon-orbit component is self-describing.
+        ring(99,104,58,withAlpha(blue,166),2.2f);
+        ring(99,104,66,withAlpha(gold,92),1.1f);
         p.reset();p.setAntiAlias(true);p.setColor(withAlpha(blue,20));
-        canvas.drawCircle(99,115,55,p);
+        canvas.drawCircle(99,104,55,p);
         lunarNumberBelow(99,57f,165f,13f,77f,140f);
         txtCenter(lunarMonthText(),99,165,13,gold,true);
-        jewelPlate(181,58,381,179,17);
+        jewelPlate(181,18,381,179,17);
         truncate(lunarYearText(),196,84,171,16,gold,true);
         truncate(solarDateShort(),196,109,171,21,foreground,true);
         truncate("Ngày "+dayStem(),197,136,168,12.5f,secondary,true);
@@ -927,10 +925,9 @@ final class WidgetArtwork {
     }
     private void agendaCard(){
         // Event ledger with a framed lunar date and secondary facts above it.
-        txt("NGÀY ÂM & SỰ KIỆN",20,31,14,gold,true);
-        line(20,45,380,45,withAlpha(gold,126),1);
-        lunarDayPlate(18,55,193,212,true);
-        line(204,55,204,211,withAlpha(gold,148),1.3f);
+        // The date frame and event ledger start directly at the top.
+        lunarDayPlate(18,12,193,212,true);
+        line(204,15,204,211,withAlpha(gold,148),1.3f);
         txt("DƯƠNG LỊCH",219,75,11,gold,true);
         truncate(solarDateShort(),219,102,161,21,foreground,true);
         truncate(lunarYearText(),219,126,161,14.5f,gold,true);
@@ -958,10 +955,9 @@ final class WidgetArtwork {
     }
     private void proCard(){
         // Tall encyclopedia panel; the 20th lunar day remains the primary item.
-        txt("VẠN NIÊN  /  NGÀY ÂM",20,31,14,gold,true);
-        line(20,45,380,45,withAlpha(gold,139),1);
-        lunarDayPlate(17,54,196,250,true);
-        line(206,55,206,250,withAlpha(gold,151),1.3f);
+        // Remove decorative banner; keep functional date labels inside the plate.
+        lunarDayPlate(17,12,196,250,true);
+        line(206,16,206,250,withAlpha(gold,151),1.3f);
         txt("DƯƠNG LỊCH",220,76,12,gold,true);
         truncate(solarDateShort(),220,104,161,21,foreground,true);
         truncate(lunarYearText(),220,130,163,15,gold,true);
@@ -978,10 +974,79 @@ final class WidgetArtwork {
         truncate(solarLine(),22,379,355,12,foreground,true);
             mascotBadge(199f,229f,42f);
     }
+    /** Seven LOCAL dates from Open-Meteo, with Rust lunar date above the forecast.
+     * Rainfall is in mm (1 mm = 1 L/m2), not mL. No fabricated values offline.
+     * 7 columns on a wide launcher; 4 + 3 rows on narrow/tall widgets.
+     */
+    private void forecastCard(float widthDp){
+        final boolean narrow=widthDp>0f&&widthDp<225f&&H>340f;
+        final float topBottom=Math.max(104f,Math.min(H*.47f,157f));
+        jewelPlate(13,12,196,topBottom-8f,19f);
+        txtCenter("ÂM LỊCH",101,31,13,gold,true);
+        float dayTop=35f,dayBottom=topBottom-35f;
+        float font=Math.min(72f,Math.max(33f,(dayBottom-dayTop)*1.04f));
+        centerTextInBox(lunarDayText(),101,(dayTop+dayBottom)*.5f,font,foreground,true);
+        txtCenter(lunarMonthText(),101,topBottom-20f,13f,gold,true);
+        line(209f,14f,209f,topBottom-9f,withAlpha(gold,158),1.2f);
+        weatherIcon(239f,52f,.78f);
+        txt(temp(),265f,62f,29f,foreground,true);
+        truncate(city(),223f,86f,161f,14f,gold,true);
+        truncate(weatherLabel(),223f,105f,164f,11f,secondary,false);
+        truncate(lunarYearText(),223f,topBottom-21f,161f,12f,secondary,true);
+        // Weather array must contain local ISO dates. Hide stale data after 18h.
+        JSONArray daily=weather.optJSONArray("daily");
+        boolean fresh=weather.optLong("updated",0)>0 &&
+            System.currentTimeMillis()-weather.optLong("updated",0)<18L*3600000L &&
+            city().equals(weather.optString("city", ""));
+        float gridTop=topBottom+2f;
+        line(17f,gridTop,383f,gridTop,withAlpha(gold,128),1.0f);
+        Calendar local=(Calendar)now.clone();local.set(Calendar.HOUR_OF_DAY,12);
+        final int columns=narrow?4:7;
+        float cw=368f/columns;
+        float gridBottom=H-10f;
+        float rowH=(gridBottom-gridTop)/(narrow?2f:1f);
+        for(int i=0;i<7;i++){
+            Calendar date=(Calendar)local.clone();date.add(Calendar.DAY_OF_YEAR,i);
+            int col=i%columns,row=i/columns;
+            float left=16f+col*cw, cx=left+cw*.5f;
+            float y=gridTop+row*rowH;
+            float f=Math.min(1f,Math.max(.70f,rowH/112f));
+            if(i==0)panel(left+1f,y+4f,left+cw-1f,y+rowH-3f,12f,
+                    withAlpha(gold,lightGlass?23:30));
+            String[] wd={"CN","T2","T3","T4","T5","T6","T7"};
+            txtCenter(wd[date.get(Calendar.DAY_OF_WEEK)-1],cx,y+17f*f,11f*f,
+                    i==0?gold:secondary,true);
+            String iso=String.format(Locale.ROOT,"%04d-%02d-%02d",date.get(Calendar.YEAR),
+                    date.get(Calendar.MONTH)+1,date.get(Calendar.DAY_OF_MONTH));
+            JSONObject d=null;
+            if(fresh&&daily!=null){
+                for(int j=0;j<daily.length();j++){
+                    JSONObject candidate=daily.optJSONObject(j);
+                    if(candidate!=null&&iso.equals(candidate.optString("date"))){d=candidate;break;}
+                }
+            }
+            int code=d==null?-1:d.optInt("code",-1);
+            if(d!=null&&code>=0)weatherIconCode(cx,y+37f*f,.45f*f,code,1);
+            else txtCenter("—",cx,y+40f*f,18f*f,muted,true);
+            String hi=d!=null&&d.has("max")?Math.round(d.optDouble("max"))+"°":"—";
+            String lo=d!=null&&d.has("min")?Math.round(d.optDouble("min"))+"°":"—";
+            txtCenter(hi+"/"+lo,cx,y+63f*f,10.5f*f,foreground,true);
+            if(rowH>=84f){
+                String hum=d!=null&&d.has("humidity")?Math.round(d.optDouble("humidity"))+"%":"—";
+                txtCenter("Ẩm "+hum,cx,y+79f*f,9.5f*f,secondary,false);
+            }
+            if(rowH>=95f){
+                String rain=d!=null&&d.has("rain")?String.format(Locale.ROOT,"%.1f",d.optDouble("rain"))+"mm":"—";
+                txtCenter("Mưa "+rain,cx,y+97f*f,9.3f*f,blue,true);
+            }
+        }
+        // The normal day mascot stays in its established position, clear of 7 columns.
+        if(topBottom>=145f)mascotBadge(192f,topBottom-28f,31f);
+    }
     private void weekCard(){
-        txt("TUẦN NÀY",18,29,15.3f,foreground,true);
+        // Seven weekday labels make an additional top title unnecessary.
         compactWeatherPill(259,10,382,38);
-        line(18,42,382,42,withAlpha(gold,118),.8f);
+        line(18,41,382,41,withAlpha(gold,118),.8f);
         Calendar start=(Calendar)now.clone();int weekday=(start.get(Calendar.DAY_OF_WEEK)+5)%7;
         start.add(Calendar.DAY_OF_YEAR,-weekday);
         final float gridLeft=18f,gridRight=382f,colWidth=(gridRight-gridLeft)/7f;
@@ -1060,14 +1125,13 @@ final class WidgetArtwork {
     private void monthGrid(boolean agenda,boolean pro){
         // Compact 4x3 calendar, preserving navigation (real RemoteViews), seven
         // aligned columns, all six possible weeks and live lunar-date markers.
-        txt(agenda?"LỊCH & SỰ KIỆN":pro?"LỊCH VẠN NIÊN":"LỊCH THÁNG",18,25,12,gold,true);
-        line(114,21,243,21,withAlpha(gold,115),.85f);
-        txt(String.format(Locale.ROOT,"%02d / %04d",month,year),18,53,26,foreground,true);
+        // Month and year are enough: omit the decorative calendar type heading.
+        txt(String.format(Locale.ROOT,"%02d / %04d",month,year),18,35,26,foreground,true);
         // No weather overlay on month: the top-right is reserved for navigation.
         final float gridLeft=17f,gridRight=383f;
         final float columnWidth=(gridRight-gridLeft)/7f;
-        final float top=77f;
-        final float rowH=Math.max(29.6f,(H-133f)/6f);
+        final float top=62f;
+        final float rowH=Math.max(29.6f,(H-118f)/6f);
         for(int i=0;i<7;i++){
             int cc=i==6?red:i==5?blue:secondary;
             float centerX=gridLeft+(i+.5f)*columnWidth;

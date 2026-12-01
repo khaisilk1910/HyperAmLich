@@ -44,7 +44,7 @@ for p in remove:
     if p.is_file():
         p.unlink()
         print('Removed retired icon artifact:',p.relative_to(root))
-# These assets are necessary for the 10 widget styles and app UI; never remove:
+# These assets are necessary for the 11 widget styles and app UI; never remove:
 for p in (main/'assets/zodiac').glob('*.webp'):
     assert p.is_file()
 assert len(list((main/'assets/zodiac').glob('*.webp')))==12

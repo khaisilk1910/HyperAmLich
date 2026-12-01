@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""v0.7.7: no dynamic launcher icon, all lunar mascots & 10 calendar widgets retained.
+"""v0.7.7: no dynamic launcher icon, all lunar mascots & 11 calendar widgets retained.
 Python standard library only (including isolated -I -S CI run)."""
 from pathlib import Path
 from xml.etree import ElementTree as ET
@@ -25,7 +25,7 @@ for provider in app.findall('receiver'):
 assert not any(x.get(ns+'name')=='.LunarIconDataProvider' for x in app.findall('provider'))
 widget_names={'TodayWidgetProvider','MonthWidgetProvider','AgendaWidgetProvider','LunarWidgetProvider',
  'MinimalWidgetProvider','WeatherWidgetProvider','ClassicWidgetProvider','NeonWidgetProvider',
- 'WeekWidgetProvider','MonthProWidgetProvider'}
+ 'WeekWidgetProvider','MonthProWidgetProvider','ForecastWidgetProvider'}
 actual={r.get(ns+'name').removeprefix('.') for r in app.findall('receiver')
     if r.find("meta-data[@"+ns+"name='android.appwidget.provider']") is not None}
 assert actual==widget_names,(actual,widget_names)
@@ -67,4 +67,4 @@ css=(assets/'layout-polish-v076.css').read_text(encoding='utf-8')
 for key in ('.page-heading','.ref-view','.widget-stage','.month-card','.nav','.hub-group-tabs'):
  assert key in css,key
 assert 'fixed-brand-icon.css' in (assets/'index.html').read_text(encoding='utf-8')
-print('PASS: 1 fixed launcher icon, no dynamic icon, 10 responsive widgets, 12 preserved zodiac mascots, 5-tab UI')
+print('PASS: 1 fixed launcher icon, no dynamic icon, 11 responsive widgets, 12 preserved zodiac mascots, 5-tab UI')

@@ -51,7 +51,8 @@ const widgetTypes=[
   ['classic','Cổ điển','Lịch truyền thống nền ngọc lục bảo, viền vàng','gift'],
   ['neon','Dạ quang âm lịch','Vòng trăng xanh ngọc, số âm lịch ánh vàng','sparkles'],
   ['week','Lịch tuần','7 ngày · lịch âm · đánh dấu','calendar'],
-  ['month_pro','Vạn niên chi tiết','Số âm lịch và thông tin ngày đầy đủ','widget']
+  ['month_pro','Vạn niên chi tiết','Số âm lịch và thông tin ngày đầy đủ','widget'],
+  ['forecast','Lịch âm & thời tiết 7 ngày','Hàng trên âm lịch và thời tiết, hàng dưới 7 ngày dự báo','cloud']
 ];
 const widgetNames=Object.fromEntries(widgetTypes.map(t=>[t[0],t[1]]));
 const purposes={c:'Cưới hỏi',k:'Khai trương',d:'Động thổ',x:'Xuất hành',n:'Nhập trạch'};
@@ -356,7 +357,7 @@ function formatEvent(e){
 }
 function eventsScreen(){
   const upcoming=remindersNext(60).slice(0,12);
-  return `<div class="page-heading events-heading"><div class="heading-copy"><span class="heading-kicker">✦ NHỮNG NGÀY ĐÁNG NHỚ</span><h1 class="page-title">${ic('bell')} Sự kiện & nhắc lịch</h1><p class="page-sub">Nâng niu kỷ niệm, nhắc đúng lúc — theo cả âm và dương lịch.</p></div><img src="luxe-icons/event.webp" alt="" class="heading-art"></div>
+  return `<div class="page-heading events-heading"><div class="heading-copy"><h1 class="page-title">${ic('bell')} Sự kiện & nhắc lịch</h1></div><img src="luxe-icons/event.webp" alt="" class="heading-art"></div>
     <button class="button full" data-action="add-event">${ic('plus')} Tạo sự kiện mới</button>
     <div class="hub-quick-links events-quick-links"><button type="button" data-action="open-countdown">${ic('clock')} Đếm ngược sự kiện</button></div>
     <div class="section-head"><h2>${ic('heart')} Sự kiện của bạn</h2><span class="pill">${events.length} sự kiện</span></div>
@@ -397,7 +398,7 @@ function permissionRows(){
 }
 function convertScreen(){
   const s=st.chosen,info=dayData(s);
-  return `<div class="page-heading convert-heading"><div class="heading-copy"><span class="heading-kicker">✦ HAI DÒNG THỜI GIAN</span><h1 class="page-title">${ic('refresh')} Đổi âm – dương lịch</h1><p class="page-sub">Kết nối ngày dương và ngày âm với phép đổi lịch Việt chính xác.</p></div><img src="luxe-icons/month.webp" alt="" class="heading-art"></div>
+  return `<div class="page-heading convert-heading"><div class="heading-copy"><h1 class="page-title">${ic('refresh')} Đổi âm – dương lịch</h1></div><img src="luxe-icons/month.webp" alt="" class="heading-art"></div>
     <div class="hub-convert-modes" role="group" aria-label="Chiều đổi lịch">
       <button type="button" class="${st.convertMode==='solar'?'active':''}" data-action="convert-mode" data-mode="solar" aria-pressed="${st.convertMode==='solar'}">${ic('sun')} Dương → âm</button>
       <button type="button" class="${st.convertMode==='lunar'?'active':''}" data-action="convert-mode" data-mode="lunar" aria-pressed="${st.convertMode==='lunar'}">${ic('moon')} Âm → dương</button>
@@ -422,9 +423,8 @@ function goodScreen(){
   const start=dateFromIso(st.goodStart)||TODAY;
   const rows=rangeData(start,45).filter(Boolean);
   const filtered=st.filter?rows.filter(x=>x.score>=2&&!(x.avoidCodes||'').includes(st.purpose)&&(x.suitableCodes||'').includes(st.purpose)):rows;
-  return `<div class="page-heading good-heading"><div class="heading-copy"><span class="heading-kicker">✦ TRI THỨC DÂN GIAN</span><h1 class="page-title">${ic('sparkles')} Xem ngày tốt xấu</h1><p class="page-sub">Xem Can Chi, Hoàng đạo và Thập nhị trực để tham khảo kế hoạch.</p></div><img src="luxe-icons/auspicious-star.webp" alt="" class="heading-art"></div>
-    <div class="section-head"><h2>${ic('heart')} Chọn việc dự định</h2></div>
-    <div class="choices purpose-choices">${Object.entries(purposes).map(([k,v])=>`<button class="choice ${st.purpose===k?'active':''}" data-action="purpose" data-purpose="${k}">${ic(k==='c'?'heart':k==='x'?'map':k==='d'?'settings':'star')} ${v}</button>`).join('')}</div>
+  return `<div class="page-heading good-heading"><div class="heading-copy"><h1 class="page-title">${ic('sparkles')} Xem ngày tốt xấu</h1></div><img src="luxe-icons/auspicious-star.webp" alt="" class="heading-art"></div>
+    <div class="choices purpose-choices" role="group" aria-label="Chọn việc dự định">${Object.entries(purposes).map(([k,v])=>`<button class="choice ${st.purpose===k?'active':''}" data-action="purpose" data-purpose="${k}">${ic(k==='c'?'heart':k==='x'?'map':k==='d'?'settings':'star')} ${v}</button>`).join('')}</div>
     <div class="card flat good-filters"><label class="field"><span>${ic('calendar','s')} Xem từ ngày</span><input type="date" id="good-date" min="1900-01-01" max="2100-11-16" value="${st.goodStart}"></label>
       <div class="switch-row"><div><b>${ic('check')} Chỉ hiển thị ngày hợp</b><small>Lọc theo ${h(purposes[st.purpose])} và điểm tham khảo.</small></div>
       <label class="switch"><input type="checkbox" data-action="good-filter" ${st.filter?'checked':''}><span></span></label></div></div>
@@ -460,6 +460,22 @@ function syncWidgetPreviewCSS(){
 }
 function widgetPreview(){
   const info=dayData(TODAY),weather=st.weather||{},type=cfg.widgetStyle||'hero';
+  // Android preview is rendered by the SAME native Canvas as the launcher bitmap.
+  // Fallback to HTML only in a desktop/browser demo without the JNI bridge.
+  if(native && typeof AndroidApp.widgetPreview==='function') {
+    try {
+      const sz=type==='month'? [340,370] : ['agenda','month_pro'].includes(type)?[340,335] :
+               type==='forecast'?[340,268]:type==='week'?[340,180]:[340,220];
+      const encoded=AndroidApp.widgetPreview(type,sz[0],sz[1],st.widgetPreviewYear,st.widgetPreviewMonth);
+      if(encoded && encoded.length>40){
+        const links=type==='month'?`<div class="native-preview-nav" role="group" aria-label="Chuyển tháng xem trước">
+          <button data-action="widget-preview-shift" data-offset="-1">‹ Tháng trước</button>
+          <button data-action="widget-preview-reset">Hôm nay</button>
+          <button data-action="widget-preview-shift" data-offset="1">Tháng sau ›</button></div>`:'';
+        return `<div class="widget-stage native-canvas"><img class="native-preview-image" alt="Bản vẽ thật của widget ${h(widgetNames[type]||type)} trên Android" src="data:image/png;base64,${encoded}"></div>${links}`;
+      }
+    }catch(err){console.warn('Native widget preview unavailable',err);}
+  }
   const valid=/^#[0-9a-fA-F]{6}$/.test(cfg.widgetColor||'')?cfg.widgetColor:'#126F60';
   const rgb=[1,3,5].map(i=>parseInt(valid.slice(i,i+2),16));
   const opacity=cfg.widgetTransparent?0:Math.max(0,Math.min(100,+cfg.widgetOpacity||0))/100;
@@ -504,7 +520,7 @@ function widgetPreview(){
       const date=d.solar,l=d.lunar,marks=[l.day===1?'m1':'',l.day===15?'ram':'',eventsOn(d).length||d.holiday?'event':''].filter(Boolean);
       return `<span class="wp-day ${same(date,TODAY)?'today':''} ${date.weekdayIndex===6?'sat':date.weekdayIndex===0?'sun':''}"><b>${date.day}</b><small>${l.day===1?'1/'+l.month:l.day}</small>${marks.map(mark=>mark==='event'?'<i class="wp-mark event"></i>':`<span class="wp-moon-marker ${mark==='ram'?'full':'new'}" aria-label="${mark==='ram'?'Rằm':'Mùng 1'}">${mark==='ram'?'🌕':'🌙'}</span>`).join('')}</span>`;
     }).join('');
-    inner=`<div class="wp-month-title"><div><small>${type==='month_pro'?'LỊCH VẠN NIÊN':type==='agenda'?'LỊCH & SỰ KIỆN':'LỊCH THÁNG'}</small><strong>${pad(m)} / ${y}</strong></div><div class="wp-nav"><button data-action="widget-preview-shift" data-offset="-12" aria-label="Năm trước">«</button><button data-action="widget-preview-shift" data-offset="-1" aria-label="Tháng trước">‹</button><button data-action="widget-preview-reset" aria-label="Về hôm nay">⌂</button><button data-action="widget-preview-shift" data-offset="1" aria-label="Tháng sau">›</button><button data-action="widget-preview-shift" data-offset="12" aria-label="Năm sau">»</button></div></div>
+    inner=`<div class="wp-month-title"><div><strong>${pad(m)} / ${y}</strong></div><div class="wp-nav"><button data-action="widget-preview-shift" data-offset="-12" aria-label="Năm trước">«</button><button data-action="widget-preview-shift" data-offset="-1" aria-label="Tháng trước">‹</button><button data-action="widget-preview-reset" aria-label="Về hôm nay">⌂</button><button data-action="widget-preview-shift" data-offset="1" aria-label="Tháng sau">›</button><button data-action="widget-preview-shift" data-offset="12" aria-label="Năm sau">»</button></div></div>
       <div class="wp-month-grid">${['T2','T3','T4','T5','T6','T7','CN'].map((x,i)=>`<b class="wp-wd ${i===5?'sat':i===6?'sun':''}">${x}</b>`).join('')}${dayCells}</div>
       <div class="wp-legend"><span>🔴 Sự kiện</span><span>🟡 Rằm 15</span><span>🌙 Mùng 1</span></div>
       ${type==='agenda'?`<div class="wp-extra">${ic('bell')} ${h(remindersNext(31)[0]?.title||'Thêm sự kiện để hiện lịch nhắc')}</div>`:''}
@@ -513,7 +529,7 @@ function widgetPreview(){
     const base=new Date(Date.UTC(TODAY.year,TODAY.month-1,TODAY.day));base.setUTCDate(base.getUTCDate()-((base.getUTCDay()+6)%7));
     const cards=Array.from({length:7},(_,i)=>{const d=new Date(base.getTime());d.setUTCDate(d.getUTCDate()+i);const s={year:d.getUTCFullYear(),month:d.getUTCMonth()+1,day:d.getUTCDate()},x=dayData(s);
       return `<span class="wp-week-day ${i===5?'sat':i===6?'sun':''} ${same(s,TODAY)?'today':''}"><small>${['T2','T3','T4','T5','T6','T7','CN'][i]}</small><b>${s.day}</b><small>${x.lunar.day}/${x.lunar.month}</small></span>`}).join('');
-    inner=`<div class="wp-ref-header"><b class="wp-kicker">TUẦN NÀY</b><span class="wp-weather-pill">${ic(weatherIconName(weather.code,weather.isDay))}<strong>${h(t)} ${h(cfg.city)}</strong></span></div><div class="wp-week">${cards}</div><div class="wp-ref-foot"><span>Hôm nay: ${h(info.solar.weekday)}, <b>${pad(TODAY.day)}/${pad(TODAY.month)}/${TODAY.year}</b></span><b class="wp-day-label">${h(info.holiday||info.label)}</b></div>`;
+    inner=`<div class="wp-ref-header"><b class="wp-kicker">LỊCH TUẦN</b><span class="wp-weather-pill">${ic(weatherIconName(weather.code,weather.isDay))}<strong>${h(t)} ${h(cfg.city)}</strong></span></div><div class="wp-week">${cards}</div><div class="wp-ref-foot"><span>Hôm nay: ${h(info.solar.weekday)}, <b>${pad(TODAY.day)}/${pad(TODAY.month)}/${TODAY.year}</b></span><b class="wp-day-label">${h(info.holiday||info.label)}</b></div>`;
   }else{
     // Lunar-first designs mirror the eight native Canvas compositions.
     // The month and week branches above intentionally remain unchanged.
@@ -531,36 +547,51 @@ function widgetPreview(){
       <span>Ngày ${canchi}</span><span>Tháng ${mcan}</span><em>${h(info.label)} · Trực ${h(info.truc||'--')}</em></div></div>`;
     }else if(type==='agenda'){
       const es=remindersNext(31).slice(0,3);
-      inner=`<div class="wp-luxe-head">\u2726 NG\u00c0Y \u00c2M & S\u1ef0 KI\u1ec6N ${icon('event')}</div>
+      inner=`
       <div class="wp-agenda-hero">${lunarBig}<div>${lunarTag}<strong>${year}</strong><span>\u2600 ${solar}</span><small>Ng\u00e0y ${canchi}</small></div></div>
       <div class="wp-agenda-list"><b>\u2726 S\u1ef0 KI\u1ec6N S\u1eaeP T\u1edaI</b>${es.length?es.map(e=>`<div>\u2022 ${h(e.title)}</div>`).join(''):`<div>\u2605 ${h(info.label)}</div><div>${good}</div><div>Sao ${h(info.star||'--')}</div>`}</div>
       <div class="wp-agenda-footer">${h(info.solar.weekday)}, ${solar}</div>`;
     }else if(type==='lunar'){
-      inner=`<div class="wp-orbit">${icon('new-moon')}<small>L\u1ecaCH \u00c2M VI\u1ec6T NAM</small>${lunarBig}
+      inner=`<div class="wp-orbit">${icon('new-moon')}${lunarBig}
       <b>${month} \u00b7 ${year}</b></div><div class="wp-orbit-foot"><b>${solar} \u2022 ${canchi}</b><span>\u2726 ${h(info.label)} \u00b7 Tr\u1ef1c ${h(info.truc||'--')}</span></div>`;
     }else if(type==='minimal'){
-      inner=`<div class="wp-min-head">\u00c2M L\u1ecaCH / H\u00d4M NAY ${icon('month')}</div>
+      inner=`
       <div class="wp-min-grid">${lunarBig}<div>${lunarTag}<b>${year}</b><small>Ng\u00e0y ${canchi}</small></div></div>
       <div class="wp-min-foot"><b>${h(info.solar.weekday)}, ${solar}</b><span>${good}</span></div>`;
     }else if(type==='weather'){
       const weatherAsset=!Number.isFinite(+weather.code)?'cloud':weather.code>=95?'storm':weather.code>=51?'rain':weather.code>=1?'cloud':'sun';
-      inner=`<div class="wp-luxe-head">\u2601 TH\u1edcI TI\u1ebeT / ${h(cfg.city)} ${icon(weatherAsset)}</div>
+      inner=`
       <div class="wp-weather-layout"><div class="wp-meteo"><div>${ic(weatherIconName(weather.code,weather.isDay))}<strong>${h(t)}</strong></div>
       <b>${h(desc)}</b><small>\u1ea8m ${h(weather.humidity??'--')}% \u00b7 Gi\u00f3 ${h(weather.wind??'--')} km/h</small></div>
       <div class="wp-weather-lunar"><small>\u00c2M L\u1ecaCH</small>${lunarBig}${lunarTag}</div></div>
       <div class="wp-weather-foot">${solar} \u00b7 ${year} \u00b7 Ng\u00e0y ${canchi}</div>`;
     }else if(type==='classic'){
-      inner=`<div class="wp-classic-head">LỊCH VIỆT CỔ ĐIỂN</div>
+      inner=`
       <div class="wp-classic-split"><div><small>NG\u00c0Y \u00c2M</small>${lunarBig}${lunarTag}</div>
       <div><small>D\u01af\u01a0NG L\u1ecaCH</small><strong>${pad(TODAY.day)}/${pad(TODAY.month)}</strong><span>${TODAY.year}</span><b>${year}</b></div></div>
       <div class="wp-classic-foot">\u2605 ${canchi} \u00b7 ${h(info.label)}<small>${good}</small></div>`;
     }else if(type==='neon'){
-      inner=`<div class="wp-neon-head">ÂM LỊCH / ÁNH TRĂNG ${icon('auspicious-star')}</div>
+      inner=`
       <div class="wp-neon-main"><div class="wp-neon-orbit">${lunarBig}<small>${month}</small></div>
       <div>${year}<strong>${solar}</strong><b>\u2726 Ng\u00e0y ${canchi}</b><em>${h(info.label)}</em></div></div>
       <div class="wp-neon-foot">CAN CHI TH\u00c1NG ${mcan} \u00b7 ${good}</div>`;
+    }else if(type==='forecast'){
+      const data=Array.isArray(weather.daily)?weather.daily:[];
+      const todayDate=new Date(Date.UTC(TODAY.year,TODAY.month-1,TODAY.day));
+      const cols=Array.from({length:7},(_,i)=>{
+        const v=data[i]||{};const d=new Date(todayDate.getTime()+i*86400000);
+        const wd=['CN','T2','T3','T4','T5','T6','T7'][d.getUTCDay()];
+        const max=Number.isFinite(+v.max)&&v.max!==undefined?`${Math.round(v.max)}°`:'—';
+        const min=Number.isFinite(+v.min)&&v.min!==undefined?`${Math.round(v.min)}°`:'—';
+        const humid=Number.isFinite(+v.humidity)&&v.humidity!==undefined?`${Math.round(v.humidity)}%`:'—';
+        const rain=Number.isFinite(+v.rain)&&v.rain!==undefined?`${(+v.rain).toFixed(1)}mm`:'—';
+        return `<div class="wp-forecast-day"><b>${wd}</b>${ic(weatherIconName(v.code??-1,1))}<strong>${max}/${min}</strong><small>Ẩm ${humid}</small><small>Mưa ${rain}</small></div>`;
+      }).join('');
+      inner=`<div class="wp-forecast-top"><div><small>ÂM LỊCH</small><strong>${day}</strong><b>${month}</b><em>${year}</em></div>
+        <div><small>${h(cfg.city)}</small><strong>${ic(weatherIconName(weather.code,weather.isDay))} ${h(t)}</strong><b>${h(desc)}</b><em>${solar}</em></div></div>
+        <div class="wp-forecast-week">${cols}</div>`;
     }else if(type==='month_pro'){
-      inner=`<div class="wp-luxe-head">\u2726 V\u1ea0N NI\u00caN / NG\u00c0Y \u00c2M ${icon('compass')}</div>
+      inner=`
       <div class="wp-pro-hero"><div class="wp-pro-date"><small>\u00c2M L\u1ecaCH</small>${lunarBig}${lunarTag}</div>
       <div><small>\u2600 D\u01af\u01a0NG L\u1ecaCH</small><strong>${solar}</strong><b>${year}</b><span>Ng\u00e0y ${canchi}</span><span>Th\u00e1ng ${mcan}</span></div></div>
       <div class="wp-pro-facts"><b>${good}</b><span>\u2726 Sao ${h(info.star||'--')}</span><span>${h(info.holiday||'\u00c2m l\u1ecbch Vi\u1ec7t Nam')}</span></div>
@@ -569,7 +600,7 @@ function widgetPreview(){
   }
   // Use the same opacity on BOTH gradient stops as the native Canvas.
   const face=arr=>`rgba(${arr.map(v=>Math.round(v)).join(',')},${opacity})`;
-  return `<div class="widget-stage ${h(type)} ${textMode} ${opacity===0?'transparent':''} ${cfg.widgetTheme==='liquid'?'liquid-glass':'jade-glass'}" data-bg="${bg}" data-accent="${valid}" data-top="${face(top)}" data-bottom="${face(bottom)}">${inner}${mascotForDay(info)&&!['month','week'].includes(type)?mascotImg(info,'wp-mascot-floating'):''}</div>`;
+  return `<div class="widget-stage ${h(type)} ${textMode} ${opacity===0?'transparent':''} ${cfg.widgetTheme==='liquid'?'liquid-glass':'jade-glass'}" data-bg="${bg}" data-accent="${valid}" data-top="${face(top)}" data-bottom="${face(bottom)}">${inner}${mascotForDay(info)&&!['month','week','forecast'].includes(type)?mascotImg(info,'wp-mascot-floating'):''}</div>`;
 }
 /** Stable launcher branding. Lunar date information is intentionally NOT embedded in the app icon. */
 function staticAppIconCard(){
@@ -583,7 +614,7 @@ function staticAppIconCard(){
 function widgetScreen(){
   const weather=st.weather||{};
   const temp=weather.city===cfg.city&&weather.updated&&Date.now()-weather.updated<6*3600_000&&Number.isFinite(+weather.temperature)?`${Math.round(weather.temperature)}°C`:'--°C';
-  return `<div class="page-heading widget-heading"><div class="heading-copy"><span class="heading-kicker">✦ KHÔNG GIAN CỦA BẠN</span><h1 class="page-title">${ic('widget')} Tiện ích & cá nhân hóa</h1><p class="page-sub">Tính năng được chia nhóm, thao tác nhanh, giữ phong cách xanh ngọc – vàng.</p></div><img src="luxe-icons/compass.webp" alt="" class="heading-art"></div>
+  return `<div class="page-heading widget-heading"><div class="heading-copy"><h1 class="page-title">${ic('widget')} Tiện ích & cá nhân hóa</h1></div><img src="luxe-icons/compass.webp" alt="" class="heading-art"></div>
     ${ReferenceFeatures.panel(st)}
     ${st.utilityGroup==='appearance'?`<section class="hub-widget-area" aria-label="Quản lý widget và giao diện">
       <div class="hub-widget-tabs" role="group" aria-label="Nhóm cài đặt giao diện">
@@ -591,7 +622,7 @@ function widgetScreen(){
       </div>
       ${st.widgetGroup==='samples'?`    <div class="section-head"><h2>${ic('star')} Xem trước widget</h2><span class="pill gold">${h(widgetNames[cfg.widgetStyle]||'Đồng hồ nổi bật')}</span></div>
     ${widgetPreview()}
-    <div class="section-head"><h2>${ic('layout')} Chọn trong 10 mẫu</h2></div>
+    <div class="section-head"><h2>${ic('layout')} Chọn trong 11 mẫu</h2></div>
     <div class="widget-style-chooser card"><button class="icon-button" data-action="widget-style-step" data-delta="-1" aria-label="Mẫu trước">${ic('chevron-left')}</button>
       <label class="widget-style-select grow"><span>Kiểu widget</span><select id="widget-style-select" aria-label="Chọn mẫu widget">${widgetTypes.map(([id,name,desc],i)=>`<option value="${id}" ${cfg.widgetStyle===id?'selected':''}>${String(i+1).padStart(2,'0')} · ${h(name)}</option>`).join('')}</select>
       <small>${h(widgetTypes.find(t=>t[0]===cfg.widgetStyle)?.[2]||'')}</small></label>
@@ -623,7 +654,7 @@ function widgetScreen(){
     <div class="card material-settings"><b>Chất liệu trong ứng dụng</b><p>Giao diện kính mờ hỗ trợ cả theme sáng và tối, tăng độ rõ của chữ trên nền kính.</p>
     <div class="material-choices" role="group" aria-label="Chọn chất liệu ứng dụng">
     ${[['jade','Ngọc lục bảo','Giữ giao diện hiện tại'],['liquid','Liquid Glass 3D','Kính mờ · phản chiếu 3D']].map(([id,label,sub])=>`<button type="button" data-action="set-app-material" data-material="${id}" class="material-choice ${cfg.appMaterial===id?'active':''}" aria-pressed="${cfg.appMaterial===id}"><span class="material-gem ${id}"></span><b>${label}</b><small>${sub}</small></button>`).join('')}</div>
-    <button type="button" class="button full material-apply" data-action="sync-material">${ic('sparkles')} Đồng bộ chất liệu này cho ứng dụng và 10 widget</button></div>
+    <button type="button" class="button full material-apply" data-action="sync-material">${ic('sparkles')} Đồng bộ chất liệu này cho ứng dụng và 11 widget</button></div>
     ${staticAppIconCard()}
     <div class="section-head"><h2>${ic('shield')} Dữ liệu & thiết bị</h2></div>
     <div class="card"><div class="settings-row"><div class="icon-circle">${ic('download')}</div><div class="grow"><b>Sao lưu sự kiện</b><small>Xuất dữ liệu JSON do bạn quản lý.</small></div><button class="button tiny ghost" data-action="export">${ic('download')} Xuất</button></div>

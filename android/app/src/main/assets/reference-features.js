@@ -32,8 +32,8 @@ const ReferenceFeatures = (() => {
     return `<section class="ref-home-summary" aria-label="Tiết khí và giờ hoàng đạo">
       <div class="ref-mini"><span>${ic('sun')} TIẾT KHÍ</span><b>${h(t?.name||'Chưa có dữ liệu')}</b>
         <small>${t?.startsToday?'Bắt đầu hôm nay':t?.nextDate?`Tiếp: ${h(t.nextName)} · ${h(t.nextDate.split('-').reverse().join('/'))}`:''}</small></div>
-      <div class="ref-mini"><span>${ic('clock')} GIỜ HOÀNG ĐẠO</span><b>${hours.length?`${hours.length} khung giờ`:'Chưa có dữ liệu'}</b>
-        <small>${hours.slice(0,3).map(x=>h(x.branch)).join(' · ')}</small></div></section>`;
+      <div class="ref-mini ref-hours-home"><span>${ic('clock')} GIỜ HOÀNG ĐẠO</span>
+        <div class="ref-hours-home-grid">${hours.length?hours.map(x=>`<span><b>${h(x.branch)}</b><small>${h(x.from)}–${h(x.to)}</small></span>`).join(''):'<small>Chưa có dữ liệu</small>'}</div></div></section>`;
   }
   function dayPicker(date, id='ref-date') {
     return `<label class="field ref-date-field"><span>${ic('calendar','s')} Ngày tra cứu</span>
@@ -177,7 +177,7 @@ const ReferenceFeatures = (() => {
     const filtered=tools.filter(x=>choices.includes(x[0]));
     const nav=[['lookup','Tra cứu lịch','calendar'],['personal','Sự kiện & cá nhân','heart'],['appearance','Widget & giao diện','widget']];
     const headings={lookup:'Tra cứu âm dương & văn hóa',personal:'Kế hoạch và ghi chép cá nhân',appearance:'Widget, thời tiết & cài đặt'};
-    const sub={lookup:'Tra tiết khí, giờ tốt, lịch tuần, lễ Tết và Can Chi tuổi.',personal:'Sự kiện, lịch nhắc, đếm ngược và nhật ký cá nhân.',appearance:'10 mẫu widget, màu nền, thời tiết, theme và sao lưu.'};
+    const sub={lookup:'Tra tiết khí, giờ tốt, lịch tuần, lễ Tết và Can Chi tuổi.',personal:'Sự kiện, lịch nhắc, đếm ngược và nhật ký cá nhân.',appearance:'11 mẫu widget, màu nền, thời tiết, theme và sao lưu.'};
     const detail=active==='terms'?termsScreen():active==='hours'?hoursScreen(st):active==='weekly'?weekScreen(st):
       active==='holidays'?holidayScreen():active==='countdown'?countdownScreen():active==='zodiac'?zodiacScreen(st):
       active==='journal'?journalScreen(st):'';
@@ -185,12 +185,12 @@ const ReferenceFeatures = (() => {
       <div class="hub-group-tabs" role="group" aria-label="Chọn nhóm tính năng">
         ${nav.map(([id,name,icon])=>`<button type="button" data-action="utility-group" data-group="${id}" class="${group===id?'active':''}" aria-pressed="${group===id}">${ic(icon)}<span>${name}</span></button>`).join('')}
       </div>
-      <div class="hub-group-label"><h2>${ic(group==='lookup'?'calendar':group==='personal'?'heart':'widget')} ${headings[group]}</h2><small>${sub[group]}</small></div>
+      <div class="hub-group-label"><h2>${ic(group==='lookup'?'calendar':group==='personal'?'heart':'widget')} ${headings[group]}</h2></div>
       ${group==='appearance'?'' : active?`<section class="card ref-view" aria-label="${h(selected[1])}">
         <button class="ref-back" type="button" data-action="ref-tool" data-tool="">${ic('chevron-left')} Tất cả tiện ích ${group==='lookup'?'tra cứu':'cá nhân'}</button>
         ${detail}</section>`:`<div class="ref-tools-grid hub-feature-grid" aria-label="Chức năng ${h(group)}">
         ${filtered.map(([id,name,icon,subtitle])=>`<button type="button" class="ref-tool" data-action="ref-tool" data-tool="${id}">
-          <span class="ref-tool-icon">${ic(icon)}</span><span><b>${h(name)}</b><small>${h(subtitle)}</small></span>${ic('chevron-right','hub-card-arrow')}
+          <span class="ref-tool-icon">${ic(icon)}</span><span class="ref-tool-title"><b>${h(name)}</b></span>${ic('chevron-right','hub-card-arrow')}
         </button>`).join('')}
         </div>
         <div class="hub-related-links" aria-label="Tác vụ liên quan">

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Hyper Lịch Âm</string>
-    <string name="widget_description">10 kiểu widget âm dương, Can Chi và thời tiết</string>
+    <string name="widget_description">11 kiểu widget âm dương, Can Chi và thời tiết</string>
     <string name="widget_name_hero">Hyper Lịch Âm - Ngày âm tinh hoa</string>
     <string name="widget_description_hero">Ngày âm chủ đạo, ngày dương và Can Chi</string>
     <string name="widget_name_month">Hyper Lịch Âm - Lịch tháng</string>
@@ -22,4 +22,6 @@
     <string name="widget_description_week">Bảy ngày âm dương, ngày đặc biệt</string>
     <string name="widget_name_month_pro">Hyper Lịch Âm - Vạn niên chi tiết</string>
     <string name="widget_description_month_pro">Ngày âm lớn, Can Chi và lịch vạn niên chi tiết</string>
+    <string name="widget_name_forecast">Hyper Lịch Âm - Dự báo 7 ngày</string>
+    <string name="widget_description_forecast">Âm lịch, thời tiết hiện tại và bảy ngày dự báo</string>
 </resources>
