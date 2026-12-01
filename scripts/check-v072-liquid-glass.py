@@ -12,8 +12,8 @@ provider=(a/'java/com/hyperlicham/app/TodayWidgetProvider.java').read_text()
 art=(a/'java/com/hyperlicham/app/WidgetArtwork.java').read_text()
 assert '<link rel="stylesheet" href="liquid-glass-v072.css">' in html
 assert 'data-material' in js and "appMaterial:'jade'" in js and "widgetTheme:'jade'" in js
-assert "a==='set-app-material'" in js and "a==='set-widget-material'" in js
-assert "a==='sync-material'" in js and "a==='sync-widget-material'" in js
+assert "a==='set-unified-material'" in js and "cfg.appMaterial=material;cfg.widgetTheme=material" in js
+assert "a==='sync-material'" not in js and "a==='sync-widget-material'" not in js
 assert "cfg.widgetText='auto'" in js
 assert '"appMaterial":app_material' in rust and '"liquid"' in rust
 assert '"material-"+id' in provider

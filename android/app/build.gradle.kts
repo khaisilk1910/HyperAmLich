@@ -14,8 +14,8 @@ android {
         applicationId = "com.hyperlicham.app"
         minSdk = 26
         targetSdk = 37
-        versionCode = 36
-        versionName = "0.7.9.2"
+        versionCode = 37
+        versionName = "0.8.0"
         externalNativeBuild { cmake { arguments += listOf("-DANDROID_STL=c++_static") } }
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64") }
     }

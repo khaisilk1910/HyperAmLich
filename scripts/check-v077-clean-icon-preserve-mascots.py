@@ -15,7 +15,7 @@ assert app is not None
 aliases=app.findall('activity-alias')
 assert len(aliases)==1, 'only one static launcher entry point is permitted'
 a=aliases[0]
-assert a.get(ns+'name')=='.Launcher_jade_ngo' # keep old enabled launcher for upgrade
+assert a.get(ns+'name')=='.Launcher_Static8_2026' # invalidate outdated launcher component cache
 assert a.get(ns+'enabled')=='true' and a.get(ns+'icon')=='@mipmap/ic_launcher'
 assert not any('launcher_' in str(a.get(ns+'icon')) for a in aliases)
 assert a.find('intent-filter') is not None

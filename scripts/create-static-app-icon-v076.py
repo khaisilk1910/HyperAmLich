@@ -30,7 +30,7 @@ for density, size in [('mdpi',48),('hdpi',72),('xhdpi',96),('xxhdpi',144),('xxxh
     # Android's adaptive icon can be masked into a circle or rounded square.
     # The original entire gold rim is inset so no text/horse is clipped.
     foreground = Image.new('RGBA',(size,size),(0,0,0,0))
-    inside = int(round(size * .64))
+    inside = int(round(size * .74))
     icon = art.resize((inside,inside),Image.Resampling.LANCZOS)
     foreground.alpha_composite(icon,((size-inside)//2,(size-inside)//2))
     save(foreground,folder/'ic_launcher_foreground.png')

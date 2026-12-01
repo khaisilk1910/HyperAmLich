@@ -61,12 +61,11 @@ with sync_playwright() as p:
      page.locator(f'.ref-tool[data-tool="{tool}"]').click();check('Cá nhân-'+tool)
      page.locator('.ref-back').click()
     page.locator('[data-action="utility-group"][data-group="appearance"]').click();check('Widget')
-    assert page.locator('.widget-stage').count()==1
-    page.locator('[data-action="widget-group"][data-group="colors"]').click();check('Màu')
+    assert page.locator('.hub-settings-tabs').count()==1
+    page.locator('[data-action="widget-group"][data-group="appearance"]').click();check('Màu')
     assert page.locator('.widget-opacity-range').count()==1
-    page.locator('[data-action="widget-group"][data-group="system"]').click();check('Hệ thống')
-    assert page.locator('[data-action="app-theme"]').count()==3
-    page.locator('[data-action="widget-group"][data-group="samples"]').click()
+    page.locator('[data-action="widget-group"][data-group="settings"]').click();check('Hệ thống')
+    assert page.locator('[data-action="refresh-weather"]').count()==1
   page.locator('.nav [data-nav="good"]').click();check('Tốt xấu')
   page.close()
  browser.close()

@@ -1,0 +1,17 @@
+/* v0.8.0: Unified appearance + settings, no duplicate apply controls. */
+.hub-settings-tabs {grid-template-columns:repeat(2,minmax(0,1fr))!important;margin:7px 0 9px!important;gap:8px!important}
+.hub-settings-tabs button {min-height:46px;font-size:13px;gap:7px}
+.hub-settings-tabs button .ico {width:18px;height:18px}
+.glass-appearance {padding:12px!important}
+.setting-group-title {display:flex;align-items:center;gap:8px;color:var(--ink,#fff5d3);font-size:15px;font-weight:850;margin-bottom:9px}
+.setting-group-title .ico {width:18px;height:18px;color:#f7d399}
+.setting-divider {height:1px;background:linear-gradient(90deg,transparent,#dfc58a82,transparent);margin:14px 0 12px}
+.app-theme-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.app-theme-choices .choice{min-width:0;min-height:45px;display:flex;justify-content:center;align-items:center;gap:6px;padding:6px 2px}
+.glass-appearance .material-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.glass-appearance .material-choice{min-width:0;min-height:100px}
+.widget-controls .color-picker-open{margin:0 0 8px}
+.setting-footnote{padding:5px 9px 12px;font-size:11px;line-height:1.45;color:var(--muted,#bddfd9)}
+:root[data-theme=light] .setting-group-title {color:#064e44}
+:root[data-theme=light] .setting-footnote {color:#315951}
+@media(max-width:360px){.hub-settings-tabs button{font-size:12px}.setting-group-title{font-size:13px}}

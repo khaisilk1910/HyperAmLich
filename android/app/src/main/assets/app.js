@@ -65,8 +65,10 @@ const TODAY=todayVN();
 const defaults={m1:true,ram:true,lead:1,reminderTime1:'08:00',reminderTime2:'19:00',reminderTime2Enabled:true,theme:'dark',appMaterial:'jade',widgetTheme:'jade',widgetStyle:'hero',widgetColor:'#126F60',widgetOpacity:94,widgetTransparent:false,widgetText:'auto',city:'Hà Nội'};
 let stored = native ? parse(AndroidApp.loadState(),{}) : parse(localStorage.getItem('hyper-preview')||'{}',{});
 let cfg = {...defaults,...(stored.cfg||{})};
+cfg.appMaterial=cfg.appMaterial==='liquid'?'liquid':'jade';
+cfg.widgetTheme=cfg.appMaterial;
 let events=Array.isArray(stored.events)?stored.events.map(regularizeEvent).filter(Boolean).slice(0,1000):[];
-const st={tab:'calendar',year:TODAY.year,month:TODAY.month,selected:{...TODAY},chosen:{...TODAY},from:iso(TODAY),goodStart:iso(TODAY),purpose:'c',filter:false,converted:null,permissions:{},weather:{},widgetPreviewYear:TODAY.year,widgetPreviewMonth:TODAY.month,toolView:'',utilityGroup:'lookup',widgetGroup:'colors',convertMode:'solar',eventSettingsOpen:false,toolDate:iso(TODAY),toolWeek:iso(TODAY),birthDate:'1990-07-01'};
+const st={tab:'calendar',year:TODAY.year,month:TODAY.month,selected:{...TODAY},chosen:{...TODAY},from:iso(TODAY),goodStart:iso(TODAY),purpose:'c',filter:false,converted:null,permissions:{},weather:{},widgetPreviewYear:TODAY.year,widgetPreviewMonth:TODAY.month,toolView:'',utilityGroup:'lookup',widgetGroup:'appearance',convertMode:'solar',eventSettingsOpen:false,toolDate:iso(TODAY),toolWeek:iso(TODAY),birthDate:'1990-07-01'};
 function regularizeEvent(e){
   if(!e||typeof e!=='object')return null;
   const title=String(e.title||e.t||'').trim().slice(0,180);
@@ -232,9 +234,9 @@ function fitHomeMascot(){
   const plate=card.querySelector('.hero-date').getBoundingClientRect();
   const cardRect=card.getBoundingClientRect();
   const plateRight=plate.right-cardRect.left;
-  const target=Math.min(96,width*.255,height*.44);
-  const rightAnchors=[plateRight+13,plateRight+10,plateRight+7,plateRight+4];
-  const bottomOffsets=[2,4,8,12];
+  const target=Math.min(132,width*.34,height*.57);
+  const rightAnchors=[plateRight+16,plateRight+12,plateRight+8,plateRight+4];
+  const bottomOffsets=[2,5,9,14];
   let best=null;
   for(let size=target;size>=28&&!best;size-=2){
     for(const right of rightAnchors){
@@ -444,58 +446,51 @@ function weatherIconName(code,isDay=1){
   if(code>=51&&code<=67||code>=80&&code<=82)return 'cloud-rain';return 'cloud';
 }
 // CSSOM properties are allowed by the strict local CSP; inline style= attributes are not.
-/** Stable launcher branding. Lunar date information is intentionally NOT embedded in the app icon. */
-function staticAppIconCard(){
-  return `<details class="card brand-static-details"><summary>${ic('calendar')} Biểu tượng ứng dụng cố định</summary>
-  <div class="brand-static-content"><img src="brand-icon.png" alt="Biểu tượng số 8 và linh vật ngựa" width="108" height="108" loading="lazy">
-  <p>Biểu tượng <b>số 8 · linh vật ngựa</b> dùng cố định trong danh sách ứng dụng.
-  Ngày/tháng âm và linh vật theo ngày vẫn cập nhật chính xác trong <b>Lịch</b> và các widget từ Rust.</p></div>
-  </details>`;
-}
-
 function widgetScreen(){
   const weather=st.weather||{};
   const temp=weather.city===cfg.city&&weather.updated&&Date.now()-weather.updated<6*3600_000&&Number.isFinite(+weather.temperature)?`${Math.round(weather.temperature)}°C`:'--°C';
+  const material=cfg.appMaterial==='liquid'?'liquid':'jade';
   return `<div class="page-heading widget-heading"><div class="heading-copy"><h1 class="page-title">${ic('widget')} Tiện ích & cá nhân hóa</h1></div><img src="luxe-icons/compass.webp" alt="" class="heading-art"></div>
     ${ReferenceFeatures.panel(st)}
-    ${st.utilityGroup==='appearance'?`<section class="hub-widget-area" aria-label="Quản lý widget và giao diện">
-      <div class="hub-widget-tabs" role="group" aria-label="Nhóm cài đặt giao diện">
-        ${[['colors','Màu & thời tiết','sun'],['system','Ứng dụng & dữ liệu','settings']].map(([id,label,icon])=>`<button type="button" data-action="widget-group" data-group="${id}" class="${st.widgetGroup===id?'active':''}" aria-pressed="${st.widgetGroup===id}">${ic(icon)} <span>${label}</span></button>`).join('')}
+    ${st.utilityGroup==='appearance'?`<section class="hub-widget-area" aria-label="Giao diện và cài đặt">
+      <div class="hub-widget-tabs hub-settings-tabs" role="group" aria-label="Chọn nhóm cấu hình">
+        ${[['appearance','Giao diện','sparkles'],['settings','Cài đặt','settings']].map(([id,label,icon])=>`<button type="button" data-action="widget-group" data-group="${id}" class="${st.widgetGroup===id?'active':''}" aria-pressed="${st.widgetGroup===id}">${ic(icon)} <span>${label}</span></button>`).join('')}
       </div>
-      ${st.widgetGroup==='colors'?`    <div class="section-head"><h2>${ic('sun')} Màu nền & độ trong suốt</h2></div>
-    <div class="card material-settings" aria-label="Chất liệu widget"><b>Chất liệu widget</b><p>Giữ 10 bố cục hiện có; chỉ thay chất liệu, phản chiếu và viền kính.</p>
-    <div class="material-choices" role="group" aria-label="Chọn chất liệu widget">
-    ${[['jade','Ngọc lục bảo','Nền ngọc trầm ấm'],['liquid','Liquid Glass 3D','Kính mờ · phản chiếu ánh sáng']].map(([id,label,sub])=>`<button type="button" data-action="set-widget-material" data-material="${id}" class="material-choice ${cfg.widgetTheme===id?'active':''}" aria-pressed="${cfg.widgetTheme===id}"><span class="material-gem ${id}"></span><b>${label}</b><small>${sub}</small></button>`).join('')}</div></div>
-    <div class="card widget-controls luxe-controls"><button class="color-picker-open" data-action="open-color-picker" type="button">
-      <span class="color-picker-swatch" data-widget-color="${h(cfg.widgetColor)}"></span>
-      <span class="grow"><b>Chọn màu từ bảng màu</b><small>Kéo bảng sắc độ, chọn màu và nhập HEX</small></span>
-      <code>${h(cfg.widgetColor.toUpperCase())}</code>${ic('chevron-right')}</button>
-    <label class="widget-opacity-label"><span>Độ đậm nền</span><strong id="widget-opacity-readout">${cfg.widgetTransparent?'0':cfg.widgetOpacity}%</strong></label>
-    <input class="widget-opacity-range" type="range" min="0" max="100" step="1" data-cfg="widgetOpacity" value="${Number(cfg.widgetOpacity)}" ${cfg.widgetTransparent?'disabled':''}>
-    <div class="switch-row"><div><b>${ic('sparkles')} Trong suốt hoàn toàn</b><small>Giữ chữ và biểu tượng, không vẽ nền màu.</small></div><label class="switch"><input data-cfg="widgetTransparent" type="checkbox" ${cfg.widgetTransparent?'checked':''}><span></span></label></div>
-    <label class="field"><span>${ic('sun')} Màu chữ</span><select data-cfg="widgetText"><option value="auto" ${cfg.widgetText==='auto'?'selected':''}>Tự động theo màu nền</option><option value="light" ${cfg.widgetText==='light'?'selected':''}>Trắng</option><option value="dark" ${cfg.widgetText==='dark'?'selected':''}>Đậm</option></select></label></div>
-    <div class="section-head"><h2>${ic('cloud')} Thời tiết thực tế</h2></div>
-    <div class="card"><div class="city-row"><label class="field"><span>${ic('map','s')} Thành phố</span><select data-cfg="city">${cities.map(c=>`<option value="${h(c)}" ${cfg.city===c?'selected':''}>${h(c)}</option>`).join('')}</select></label>
-    <button class="icon-button" data-action="refresh-weather" aria-label="Cập nhật thời tiết">${ic('refresh')}</button></div>
-    <div class="weather-data-grid"><div><b>${h(temp)}</b><small>${h(weatherDesc(weather.code))}</small></div><div><b>${weather.humidity??'--'}%</b><small>Độ ẩm</small></div><div><b>${weather.wind??'--'}</b><small>Gió km/h</small></div><div><b>${weather.max??'--'}°</b><small>Nhiệt độ cao</small></div></div>
-    <div class="tiny-line">${ic('clock')} ${weather.updated?`Cập nhật: ${h(new Date(weather.updated).toLocaleString('vi-VN'))}`:'Chưa có bản tin thời tiết.'}</div>
-    <div class="tiny-line">${ic('shield')} Không dùng GPS. Thời tiết từ Open-Meteo; cập nhật định kỳ, có thể trễ do giới hạn pin.</div></div>
-    <div class="stack"><button class="button full material-apply" data-action="sync-widget-material">${ic('sparkles')} Áp dụng chất liệu đang chọn cho ứng dụng & widget</button>
-    <button class="button full reference-preset" data-action="widget-reference-preset">${ic('sparkles')} Áp dụng giao diện nổi bật như ảnh mẫu</button>
-    <div class="widget-preset-help">Nền xanh ngọc đậm 100%, số âm lịch vàng sáng, chữ trắng rõ ràng. Tự cập nhật cả widget đã cài, giữ nguyên kiểu và kích thước.</div>
-    <button class="button ghost full" data-action="widget-apply-all">${ic('refresh')} Áp dụng màu & chất liệu cho các widget đã cài</button></div>
-    <div class="notice">${ic('info')} Mẫu lịch tháng có nút « / ‹ / ⌂ / › / » để lùi năm, lùi tháng, trở về hôm nay, tiến tháng và tiến năm. Tô màu hôm nay; Thứ bảy, Chủ nhật, rằm, mùng 1 và ngày có sự kiện dùng ký hiệu riêng. Kéo widget lớn hơn để xem đủ 6 hàng ngày.</div>`:`    <div class="section-head"><h2>${ic('settings')} Giao diện ứng dụng</h2></div>
-    <div class="card"><div class="choices">${[['auto','Tự động','sparkles'],['light','Sáng','sun'],['dark','Tối','moon']].map(([id,name,i])=>`<button class="choice ${cfg.theme===id?'active':''}" data-action="app-theme" data-theme="${id}">${ic(i)} ${name}</button>`).join('')}</div></div>
-    <div class="card material-settings"><b>Chất liệu trong ứng dụng</b><p>Giao diện kính mờ hỗ trợ cả theme sáng và tối, tăng độ rõ của chữ trên nền kính.</p>
-    <div class="material-choices" role="group" aria-label="Chọn chất liệu ứng dụng">
-    ${[['jade','Ngọc lục bảo','Giữ giao diện hiện tại'],['liquid','Liquid Glass 3D','Kính mờ · phản chiếu 3D']].map(([id,label,sub])=>`<button type="button" data-action="set-app-material" data-material="${id}" class="material-choice ${cfg.appMaterial===id?'active':''}" aria-pressed="${cfg.appMaterial===id}"><span class="material-gem ${id}"></span><b>${label}</b><small>${sub}</small></button>`).join('')}</div>
-    <button type="button" class="button full material-apply" data-action="sync-material">${ic('sparkles')} Đồng bộ chất liệu này cho ứng dụng và 11 widget</button></div>
-    ${staticAppIconCard()}
-    <div class="section-head"><h2>${ic('shield')} Dữ liệu & thiết bị</h2></div>
-    <div class="card"><div class="settings-row"><div class="icon-circle">${ic('download')}</div><div class="grow"><b>Sao lưu sự kiện</b><small>Xuất dữ liệu JSON do bạn quản lý.</small></div><button class="button tiny ghost" data-action="export">${ic('download')} Xuất</button></div>
-      <div class="settings-row"><div class="icon-circle gold">${ic('upload')}</div><div class="grow"><b>Khôi phục sự kiện</b><small>Nhập tệp sao lưu Hyper Lịch Âm.</small></div><button class="button tiny ghost" data-action="import">${ic('upload')} Nhập</button></div>
-      <div class="settings-row"><div class="icon-circle">${ic('settings')}</div><div class="grow"><b>Tùy chọn hệ thống</b><small>Thông báo, pin và tự khởi động.</small></div><button class="button tiny ghost" data-action="settings">Mở</button></div></div>
-    <div class="notice warn">${ic('info')} Mỗi mẫu widget được liệt kê riêng trong trình chọn widget của HyperOS, có tên và ảnh xem trước. Nút Áp dụng chỉ cập nhật màu và độ trong suốt, không tự đổi bố cục widget đã cài. Mỗi lịch tháng lưu tháng đang xem độc lập. HyperOS có thể hạn chế thời điểm cập nhật thời tiết; chạm biểu tượng làm mới hoặc mở ứng dụng khi cần.</div>`}
+      ${st.widgetGroup==='appearance'?`
+        <div class="card glass-appearance" aria-label="Giao diện">
+          <b class="setting-group-title">${ic('sparkles')} Giao diện</b>
+          <div class="material-choices" role="group" aria-label="Chọn giao diện cho ứng dụng và 11 widget">
+            ${[['jade','Ngọc lục bảo','Xanh ngọc · ánh kim'],['liquid','Liquid Glass 3D','Kính mờ · phản chiếu']].map(([id,label,sub])=>`<button type="button" data-action="set-unified-material" data-material="${id}" class="material-choice ${material===id?'active':''}" aria-pressed="${material===id}"><span class="material-gem ${id}"></span><b>${label}</b><small>${sub}</small></button>`).join('')}
+          </div>
+          <div class="setting-divider"></div>
+          <b class="setting-group-title">${ic('sun')} Chế độ màu</b>
+          <div class="choices app-theme-choices">${[['auto','Tự động','sparkles'],['light','Sáng','sun'],['dark','Tối','moon']].map(([id,name,i])=>`<button class="choice ${cfg.theme===id?'active':''}" data-action="app-theme" data-theme="${id}">${ic(i)} ${name}</button>`).join('')}</div>
+        </div>
+        <div class="card widget-controls luxe-controls" aria-label="Màu nền và chữ widget">
+          <b class="setting-group-title">${ic('sun')} Màu nền & chữ widget</b>
+          <button class="color-picker-open" data-action="open-color-picker" type="button">
+            <span class="color-picker-swatch" data-widget-color="${h(cfg.widgetColor)}"></span>
+            <span class="grow"><b>Chọn màu nền</b><small>Màu HEX áp dụng cho các widget</small></span>
+            <code>${h(cfg.widgetColor.toUpperCase())}</code>${ic('chevron-right')}</button>
+          <label class="widget-opacity-label"><span>Độ đậm nền</span><strong id="widget-opacity-readout">${cfg.widgetTransparent?'0':cfg.widgetOpacity}%</strong></label>
+          <input class="widget-opacity-range" type="range" min="0" max="100" step="1" data-cfg="widgetOpacity" value="${Number(cfg.widgetOpacity)}" ${cfg.widgetTransparent?'disabled':''}>
+          <div class="switch-row"><div><b>${ic('sparkles')} Nền trong suốt</b><small>Ưu tiên độ rõ của chữ.</small></div><label class="switch"><input data-cfg="widgetTransparent" type="checkbox" ${cfg.widgetTransparent?'checked':''}><span></span></label></div>
+          <label class="field"><span>${ic('sun')} Màu chữ widget</span><select data-cfg="widgetText"><option value="auto" ${cfg.widgetText==='auto'?'selected':''}>Tự động theo màu nền</option><option value="light" ${cfg.widgetText==='light'?'selected':''}>Sáng</option><option value="dark" ${cfg.widgetText==='dark'?'selected':''}>Tối</option></select></label>
+        </div>
+        <div class="setting-footnote">Thay đổi được lưu ngay và gửi đến 11 widget đang dùng. Không cần nút đồng bộ hoặc áp dụng riêng.</div>
+      `:`
+        <div class="section-head"><h2>${ic('cloud')} Thời tiết</h2></div>
+        <div class="card"><div class="city-row"><label class="field"><span>${ic('map','s')} Thành phố</span><select data-cfg="city">${cities.map(c=>`<option value="${h(c)}" ${cfg.city===c?'selected':''}>${h(c)}</option>`).join('')}</select></label>
+          <button class="icon-button" data-action="refresh-weather" aria-label="Cập nhật thời tiết">${ic('refresh')}</button></div>
+          <div class="weather-data-grid"><div><b>${h(temp)}</b><small>${h(weatherDesc(weather.code))}</small></div><div><b>${weather.humidity??'--'}%</b><small>Độ ẩm</small></div><div><b>${weather.wind??'--'}</b><small>Gió km/h</small></div><div><b>${weather.max??'--'}°</b><small>Nhiệt độ cao</small></div></div>
+          <div class="tiny-line">${ic('clock')} ${weather.updated?`Cập nhật: ${h(new Date(weather.updated).toLocaleString('vi-VN'))}`:'Chưa có bản tin thời tiết.'}</div>
+          <div class="tiny-line">${ic('shield')} Thời tiết từ Open-Meteo · không dùng GPS.</div>
+        </div>
+        <div class="section-head"><h2>${ic('shield')} Dữ liệu & thiết bị</h2></div>
+        <div class="card"><div class="settings-row"><div class="icon-circle">${ic('download')}</div><div class="grow"><b>Sao lưu sự kiện</b><small>Xuất dữ liệu JSON.</small></div><button class="button tiny ghost" data-action="export">${ic('download')} Xuất</button></div>
+          <div class="settings-row"><div class="icon-circle gold">${ic('upload')}</div><div class="grow"><b>Khôi phục sự kiện</b><small>Nhập tệp sao lưu.</small></div><button class="button tiny ghost" data-action="import">${ic('upload')} Nhập</button></div>
+          <div class="settings-row"><div class="icon-circle">${ic('settings')}</div><div class="grow"><b>Tùy chọn hệ thống</b><small>Thông báo, pin, tự khởi động.</small></div><button class="button tiny ghost" data-action="settings">Mở</button></div></div>
+      `}
     </section>`:''}`;
 }
 // Compact HSV picker matching the Android-like square/hue/HEX controls.
@@ -551,7 +546,7 @@ $('#picker-close').addEventListener('click',closeColorPicker);
 $('#picker-cancel').addEventListener('click',closeColorPicker);
 $('#picker-apply').addEventListener('click',()=>{
   const hex=$('#picker-hex').value.trim();if(!hexToHsv(hex)){toast('Mã HEX không hợp lệ (ví dụ #126F60)');return;}
-  cfg.widgetColor=hex.toUpperCase();if(persist()){closeColorPicker();render();}
+  cfg.widgetColor=hex.toUpperCase();if(persist()){if(native)AndroidApp.applyWidgetStyles();closeColorPicker();render();}
 });
 $('#color-modal').addEventListener('click',e=>{if(e.target.id==='color-modal')closeColorPicker();});
 function weatherDesc(c){
@@ -605,7 +600,7 @@ function handleAction(el){
     return;
   }
   if(a==='widget-group') {
-    if(['colors','system'].includes(el.dataset.group)){st.widgetGroup=el.dataset.group;render();$('#screen').scrollTop=0;}
+    if(['appearance','settings'].includes(el.dataset.group)){st.widgetGroup=el.dataset.group;render();$('#screen').scrollTop=0;}
     return;
   }
   if(a==='convert-mode') {
@@ -657,24 +652,20 @@ function handleAction(el){
   }
   if(a==='open-result'){const d=dateFromIso(el.dataset.date);if(d){st.chosen=d;st.tab='convert';st.convertMode='solar';st.converted=null;render();$('#screen').scrollTop=0;}return;}
   if(a==='purpose'){st.purpose=el.dataset.purpose;render();return;}
-  if(a==='app-theme'){cfg.theme=el.dataset.theme;persist();render();return;}
+  if(a==='app-theme'){cfg.theme=el.dataset.theme;if(persist()){if(native)AndroidApp.applyWidgetStyles();render();}return;}
   if(a==='open-color-picker'){openColorPicker();return;}
-  if(a==='cycle-theme'){cfg.theme=cfg.theme==='auto'?'light':cfg.theme==='light'?'dark':'auto';persist();render();return;}
+  if(a==='cycle-theme'){cfg.theme=cfg.theme==='auto'?'light':cfg.theme==='light'?'dark':'auto';if(persist()){if(native)AndroidApp.applyWidgetStyles();render();}return;}
   if(a==='notify-permission'){if(native){if(st.permissions.notifications)AndroidApp.openAppSettings();else AndroidApp.requestNotifications();}else toast('Chỉ dùng được khi cài trên Android');return;}
   if(a==='exact-permission'){if(native){if(st.permissions.exact)toast('Đã có quyền báo đúng giờ');else AndroidApp.requestExactAlarm();}else toast('Chỉ dùng được khi cài trên Android');return;}
-  if(a==='set-widget-material'){cfg.widgetTheme=el.dataset.material==='liquid'?'liquid':'jade';cfg.widgetText='auto';if(persist()){render();toast('Đã chọn chất liệu widget; chạm Áp dụng để cập nhật widget đã cài');}return;}
-  if(a==='set-app-material'){cfg.appMaterial=el.dataset.material==='liquid'?'liquid':'jade';if(persist())render();return;}
-  if(a==='sync-widget-material'){cfg.appMaterial=cfg.widgetTheme==='liquid'?'liquid':'jade';cfg.widgetText='auto';if(!persist())return;
-    if(native)AndroidApp.applyWidgetStyles();render();toast('Đã áp dụng chất liệu cho ứng dụng và widget');return;}
-  if(a==='sync-material'){cfg.widgetTheme=cfg.appMaterial==='liquid'?'liquid':'jade';cfg.widgetText='auto';if(!persist())return;
-    if(native)AndroidApp.applyWidgetStyles();render();toast('Đã đồng bộ chất liệu và màu chữ tự động');return;}
-  if(a==='widget-reference-preset'){
-    cfg.widgetColor='#087564';cfg.widgetOpacity=100;cfg.widgetTransparent=false;cfg.widgetText='auto';cfg.widgetTheme='jade';
-    if(!persist())return;
-    if(native)AndroidApp.applyWidgetStyles();
-    render();toast('Đã chọn nền ngọc nổi bật và đồng bộ widget');return;
+  if(a==='set-unified-material'){
+    const material=el.dataset.material==='liquid'?'liquid':'jade';
+    cfg.appMaterial=material;cfg.widgetTheme=material;cfg.widgetText='auto';
+    if(persist()){
+      if(native)AndroidApp.applyWidgetStyles();
+      render();toast('Đã áp dụng giao diện cho ứng dụng và 11 widget');
+    }
+    return;
   }
-  if(a==='widget-apply-all'){if(!persist())return;if(native){AndroidApp.applyWidgetStyles();toast('Đã đồng bộ màu, chất liệu và độ tương phản với widget đã cài');}else toast('Chỉ dùng trên Android');return;}
   if(a==='refresh-weather'){if(native){AndroidApp.refreshWeather();toast('Đang làm mới thời tiết');}else toast('Chỉ cập nhật trên điện thoại Android');return;}
   if(a==='export'){const backup=JSON.stringify({format:'hyperlicham-backup',version:2,exportedAt:new Date().toISOString(),events,cfg},null,2);
     if(native){AndroidApp.exportData(backup);}else{const blob=new Blob([backup],{type:'application/json'});const u=URL.createObjectURL(blob);const link=document.createElement('a');link.href=u;link.download='hyper-lich-am-backup.json';link.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}return;}
@@ -701,7 +692,7 @@ document.addEventListener('change',e=>{
   if(target.dataset.cfg){const key=target.dataset.cfg;
     if((key==='reminderTime1'||key==='reminderTime2')&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(target.value)){toast('Giờ không hợp lệ');render();return;}
     cfg[key]=target.type==='checkbox'?target.checked:['lead','widgetOpacity'].includes(key)?Number(target.value):target.value;
-    persist();if(key==='city'&&native){AndroidApp.refreshWeather()}render();return;}
+    if(persist()){if(key==='city'&&native)AndroidApp.refreshWeather();if(native&&['widgetOpacity','widgetTransparent','widgetText'].includes(key))AndroidApp.applyWidgetStyles();render();}return;}
   if(target.dataset.action==='good-filter'){st.filter=target.checked;render();return;}
   if(target.id==='good-date'){const d=dateFromIso(target.value);if(d){st.goodStart=iso(d);render()}else toast('Ngày không hợp lệ');return;}
 });
@@ -725,13 +716,14 @@ window.hyperImportData=function(json){
     cfg.widgetText=['auto','light','dark'].includes(cfg.widgetText)?cfg.widgetText:'auto';
     cfg.widgetTheme=cfg.widgetTheme==='liquid'?'liquid':'jade';
     cfg.appMaterial=cfg.appMaterial==='liquid'?'liquid':'jade';
+    cfg.widgetTheme=cfg.appMaterial;
     cfg.theme=['light','dark','auto'].includes(cfg.theme)?cfg.theme:'auto';
     cfg.lead=[0,1,2,3,7].includes(+cfg.lead)?Number(cfg.lead):1;
     cfg.reminderTime1=/^([01]\d|2[0-3]):[0-5]\d$/.test(cfg.reminderTime1)?cfg.reminderTime1:'08:00';
     cfg.reminderTime2=/^([01]\d|2[0-3]):[0-5]\d$/.test(cfg.reminderTime2)?cfg.reminderTime2:'19:00';
     cfg.reminderTime2Enabled=Boolean(cfg.reminderTime2Enabled);
     if(!persist()){events=oldEvents;cfg=oldCfg;return;}
-    render();toast(`Đã khôi phục ${clean.length} sự kiện`);
+    if(native)AndroidApp.applyWidgetStyles();render();toast(`Đã khôi phục ${clean.length} sự kiện`);
   }catch(err){toast('Tệp sao lưu không hợp lệ');}
 };
 window.hyperNativeMessage=toast;

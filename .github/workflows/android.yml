@@ -62,6 +62,8 @@ jobs:
         run: cargo install cargo-ndk --locked
       - name: UI smoke test
         run: node scripts/ui-smoke.cjs
+      - name: v0.8.0 unified interface, weather hero and launcher icon contracts
+        run: python3 scripts/check-v080-unified-settings.py
       - name: Rust/Android bridge contracts
         run: python3 scripts/verify-native-bridge.py
       - name: Android runtime startup contracts

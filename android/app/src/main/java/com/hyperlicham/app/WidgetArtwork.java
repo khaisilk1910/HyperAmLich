@@ -775,7 +775,8 @@ final class WidgetArtwork {
         // Uniform-coordinate scaling follows widget resize without stretching art.
         // Upper cap is large enough for modern 4x2, 4x3 widgets, while a
         // short widget naturally reduces the mascot to protect the date text.
-        float renderSize=Math.min(size,Math.max(18f,Math.min(86f,H*.40f)));
+        float wanted=(style.equals("hero")?size:size*1.16f);
+        float renderSize=Math.min(wanted,Math.max(18f,Math.min(90f,H*.44f)));
         if(H<105f || renderSize<19f)return;
         p.reset();p.setAntiAlias(true);p.setFilterBitmap(true);
         float actualAspect=(float)image.getWidth()/Math.max(1,image.getHeight());
@@ -994,27 +995,36 @@ final class WidgetArtwork {
         final float headerHeight=Math.max(88f,headerBottom);
         final float divider=headerHeight+2f;
         jewelPlate(13f,11f,195f,headerHeight-7f,18f);
-        final float headingY=Math.max(25f,headerHeight*.19f);
-        final float monthY=headerHeight-19f;
+        // Left: the lunar date stays the dominant calendar figure.  At taller
+        // sizes the lunar year also belongs to this half, NOT the weather.
+        final boolean detailed=headerHeight>=132f;
+        final float headingY=Math.max(22f,headerHeight*.17f);
+        final float monthY=headerHeight-(detailed?35f:17f);
         txtCenter("ÂM LỊCH",102f,headingY,12.5f,gold,true);
         lunarNumberBetween(102f,"ÂM LỊCH",headingY,12.5f,
-            lunarMonthText(),monthY,13f,Math.min(82f,headerHeight*.56f),172f);
+            lunarMonthText(),monthY,13f,Math.min(82f,headerHeight*.53f),172f);
         txtCenter(lunarMonthText(),102f,monthY,13f,gold,true);
+        if(detailed)fittedCenter(lunarYearText(),102f,headerHeight-14f,174f,11.5f,8f,secondary,true);
         line(209f,15f,209f,headerHeight-10f,withAlpha(gold,148),1.2f);
 
-        // Weather header: every baseline has a distinct, bounded vertical band.
-        float tempY=Math.max(36f,headerHeight*.30f);
-        weatherIcon(233f,tempY-10f,.69f);
-        txt(temp(),267f,tempY,Math.min(28f,Math.max(21f,headerHeight*.19f)),foreground,true);
-        float cityY=Math.max(tempY+19f,headerHeight*.52f);
-        truncate(city(),222f,cityY,166f,13.5f,gold,true);
-        float yearY=headerHeight-14f;
-        // Keep the description only when the available height allows three rows.
-        if(headerHeight>=137f){
-            truncate(weatherLabel(),222f,cityY+16f,166f,11f,secondary,false);
-        }
-        if(yearY>cityY+(headerHeight>=137f?33f:16f)){
-            truncate(lunarYearText(),222f,yearY,164f,12f,secondary,true);
+        // Right: the weather condition ICON is the hero. Its own vertical
+        // band is centred, then condition, temperature and location occupy
+        // three non-overlapping caption bands BELOW the icon.
+        final float wx=297f;
+        final float iconScale=headerHeight>=146f?Math.min(1.55f,headerHeight/104f):
+                              Math.max(.67f,Math.min(1.08f,headerHeight/118f));
+        final float iconY=headerHeight>=146f?headerHeight*.23f:headerHeight*.24f;
+        weatherIcon(wx,iconY,iconScale);
+        if(headerHeight>=115f){
+            fittedCenter(weatherLabel(),wx,headerHeight*.62f,174f,12.8f,10f,secondary,true);
+            fittedCenter(temp(),wx,headerHeight*.81f,174f,30f,19f,foreground,true);
+            fittedCenter(city(),wx,headerHeight-12f,174f,12.5f,9f,gold,true);
+        }else{
+            // The launcher may make this header only 88dp tall: never stack
+            // four baseline rows into too little height.
+            fittedCenter(weatherLabel(),wx,headerHeight*.64f,174f,11.8f,9f,secondary,true);
+            fittedCenter(temp(),wx,headerHeight*.86f,174f,21f,15f,foreground,true);
+            // The city is still accessible in the app and larger resize modes.
         }
         line(17f,divider,383f,divider,withAlpha(gold,127),1f);
 
@@ -1073,7 +1083,7 @@ final class WidgetArtwork {
                 fittedCenter(rain,cx,rainY,cw-5f,9.8f*scale,8f,blue,true);
             }
         }
-        if(headerHeight>=140f)mascotBadge(193f,headerHeight-28f,30f);
+        if(headerHeight>=135f)mascotBadge(195f,headerHeight-28f,Math.min(48f,headerHeight*.30f));
     }
     /** Fit forecast values to a single column without cropping adjacent dates. */
     private void fittedCenter(String value,float cx,float baseline,float width,

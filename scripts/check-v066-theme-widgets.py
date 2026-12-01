@@ -15,8 +15,9 @@ assert ':root[data-theme=dark]' in css and ':root[data-theme=light]' in css
 assert '--back-mid:#073e38' in css and '--back-mid:#e4f5e9' in css
 assert '#app-shell' in css and 'linear-gradient(161deg' in css
 assert '.topbar:before' in css and '.jade-home-title' in css
-assert "a==='widget-reference-preset'" in js
-for item in ("cfg.widgetColor='#087564'",'cfg.widgetOpacity=100','cfg.widgetTransparent=false',"cfg.widgetText='auto'"):
+assert "a==='set-unified-material'" in js
+assert "a==='widget-reference-preset'" not in js
+for item in ("cfg.widgetColor", "cfg.widgetOpacity", "cfg.widgetTransparent", "cfg.widgetText='auto'"):
     assert item in js,item
 assert 'AndroidApp.applyWidgetStyles()' in js
 assert 'style="--wp-top:' not in js  # previously blocked by CSP

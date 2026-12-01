@@ -21,8 +21,8 @@
             android:windowSoftInputMode="adjustResize">
         </activity>
 
-        <!-- One stable launcher entry point for existing installations; this is NOT dynamic. -->
-        <activity-alias android:name=".Launcher_jade_ngo"
+        <!-- One fixed icon entry: use a fresh launcher component to invalidate legacy HyperOS icon caches. -->
+        <activity-alias android:name=".Launcher_Static8_2026"
             android:enabled="true" android:exported="true"
             android:targetActivity=".MainActivity"
             android:label="@string/app_name"

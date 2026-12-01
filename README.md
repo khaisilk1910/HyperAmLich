@@ -1,3 +1,12 @@
+## HyperLichAm v0.8.0 — Tinh gọn giao diện và widget thời tiết
+
+- **Tiện ích → Widget & giao diện:** chỉ còn hai mục con **Giao diện** và **Cài đặt**. Trong *Giao diện*, chọn Ngọc lục bảo hoặc Liquid Glass 3D sẽ lưu đồng thời `appMaterial` và `widgetTheme`, tự cập nhật 11 widget đã cài. Chế độ sáng/tối và màu/độ đậm/chữ widget cũng được cập nhật ngay khi thay đổi. Không còn nút đồng bộ thừa hoặc khối thông tin icon cố định.
+- **Cài đặt:** gộp thành phố và dữ liệu thời tiết với sao lưu/khôi phục sự kiện và tùy chọn thiết bị.
+- **Widget dự báo 7 ngày:** vùng phải phía trên ưu tiên biểu tượng điều kiện thời tiết lớn ở giữa, sau đó mô tả, nhiệt độ và thành phố; năm Can Chi chuyển vào nửa bên trái. Các dải tự rút gọn theo chiều cao, không ép chữ chồng lên nhau.
+- **12 linh vật:** ảnh trong suốt vẫn lấy theo Địa Chi ngày từ Rust, tăng kích thước có kiểm soát; trong app dò chính xác vùng chữ để chặn va chạm.
+- **Icon ứng dụng:** vẫn dùng chính ảnh số 8 + ngựa do người dùng cung cấp; một launcher alias tĩnh mới `Launcher_Static8_2026` nhằm buộc các launcher nhận lại biểu tượng. Không dùng icon lịch âm động. Nếu Xiaomi Themes vẫn áp đặt icon cũ theo gói ứng dụng, người dùng cần chọn biểu tượng mặc định trong Themes; APK không thể gỡ chế độ theme bên thứ ba một cách tự động. Thay alias có thể cần thêm lại biểu tượng trên màn hình chính sau cập nhật.
+- **Kiểm chứng:** JavaScript, UI 320–430 px, test nguồn và cấu trúc XML. Chưa build APK đầy đủ hoặc thử launcher HyperOS 4/Android 17 trực tiếp ở đây.
+
 ## HyperLichAm v0.7.8 – Giao diện gọn và widget thời tiết 7 ngày
 
 - **Icon ứng dụng:** duy nhất hình số **8** vàng và **ngựa** trên nền kem; không tự thay đổi theo ngày/tháng/năm âm lịch. Giữ một điểm mở launcher đã dùng ở v0.7.6 để giảm lỗi cập nhật.

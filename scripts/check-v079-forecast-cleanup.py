@@ -20,8 +20,8 @@ assert 'Math.max(94f,Math.min(H*.45f,H-77f))' not in art or 'headerBottom=' in a
 assert 'private void weekCard(){\n        txt("TUẦN NÀY",18,29,15.3f,foreground,true);' in art
 assert 'private void compactWeekCard(){\n        txt("TUẦN NÀY",16,23,14,foreground,true);' in art
 assert 'private void stackedWeekCard(boolean monthMode){\n        txt(monthMode?"LỊCH THÁNG":"TUẦN NÀY",20,27,14,gold,true);' in art
-assert "widgetGroup:'colors'" in js
-assert "[['colors','Màu & thời tiết','sun'],['system','Ứng dụng & dữ liệu','settings']]" in js
+assert "widgetGroup:'appearance'" in js
+assert "[['appearance','Giao diện','sparkles'],['settings','Cài đặt','settings']]" in js
 for dead in ['Mẫu widget','Xem trước widget','data-action="pin-widget"','widgetPreview(){',
              'widget-preview-shift','widget-style-select','widget-style-step','data-group="samples"']:
  assert dead not in js,dead
