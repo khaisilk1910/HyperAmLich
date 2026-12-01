@@ -47,5 +47,5 @@ for mode,stops,ink in (
   for wallpaper in [(0,0,0),(255,255,255)]:
    ratio=contrast(comp(color,wallpaper,alpha),ink)
    assert ratio>=4.5,(mode,color,wallpaper,ratio)
-assert re.search(r'versionCode\s*=\s*28', (root/'android/app/build.gradle.kts').read_text())
+assert int(re.search(r'versionCode\s*=\s*(\d+)', (root/'android/app/build.gradle.kts').read_text()).group(1))>=28
 print('PASS: two selectable materials, application + 10 widget update path, automatic ink, no fixed cyan frame, 4.5:1 glass contrast for black/white backdrop samples at default opacity.')

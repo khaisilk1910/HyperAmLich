@@ -93,6 +93,8 @@ jobs:
           python3 scripts/check-v066-theme-widgets.py
       - name: v0.7.2 Liquid Glass, native and WebView material persistence, contrast
         run: python3 scripts/check-v072-liquid-glass.py
+      - name: Dynamic lunar icon, Rust year mascot, Android shortcut QA
+        run: python3 scripts/check-v073-dynamic-icon.py
       - name: Rust calendar and event engine tests
         run: cargo test --manifest-path rust-core/Cargo.toml
       - name: Validate build entrypoints

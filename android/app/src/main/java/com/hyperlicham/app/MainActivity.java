@@ -136,6 +136,8 @@ public final class MainActivity extends Activity {
         new Thread(()->{
             try {BackgroundJobs.schedule(app);}
             catch(RuntimeException | LinkageError ex){Log.e("HyperLichAm", "Background startup jobs failed", ex);}
+            try {LunarDynamicIcon.refreshIfNeeded(app);LunarDynamicIcon.scheduleNext(app);}
+            catch(RuntimeException | LinkageError ex){Log.e("HyperLichAm", "Dynamic icon refresh failed", ex);}
             try {ReminderScheduler.reschedule(app);}
             catch(RuntimeException | LinkageError ex){Log.e("HyperLichAm", "Reminders startup failed", ex);}
         },"hyper-startup").start();
@@ -202,7 +204,10 @@ public final class MainActivity extends Activity {
         return out.toString();
     }
 
-    @Override public void onResume(){super.onResume();if(view!=null)view.evaluateJavascript("window.hyperAppResumed&&window.hyperAppResumed()",null);}
+    @Override public void onResume(){super.onResume();
+        new Thread(()->{LunarDynamicIcon.refreshIfNeeded(getApplicationContext());
+            LunarDynamicIcon.scheduleNext(getApplicationContext());},"hyper-icon-resume").start();
+        if(view!=null)view.evaluateJavascript("window.hyperAppResumed&&window.hyperAppResumed()",null);}
     @Override public void onBackPressed(){
         if(view!=null){view.evaluateJavascript("window.hyperBack&&window.hyperBack()",null);}
         else super.onBackPressed();
@@ -277,6 +282,21 @@ public final class MainActivity extends Activity {
             }
         }
         @JavascriptInterface public void openAppSettings(){runOnUiThread(()->MainActivity.this.openAppSettings());}
+        @JavascriptInterface public String lunarIconStyle(){return LunarDynamicIcon.style(MainActivity.this);}
+        @JavascriptInterface public String lunarIconStatus(){
+            return "{\"supported\":"+LunarDynamicIcon.supported(MainActivity.this)+
+                   ",\"pinned\":"+LunarDynamicIcon.pinned(MainActivity.this)+"}";
+        }
+        @JavascriptInterface public void setLunarIconStyle(String style){
+            new Thread(()->LunarDynamicIcon.setStyle(getApplicationContext(),style),"hyper-icon-style").start();
+        }
+        @JavascriptInterface public void pinLunarIcon(){
+            // ShortcutManager publication can block; never do it on the WebView/UI thread.
+            new Thread(()->{
+                String message=LunarDynamicIcon.requestPin(MainActivity.this);
+                runOnUiThread(()->Toast.makeText(MainActivity.this,message,Toast.LENGTH_LONG).show());
+            },"hyper-pin-icon").start();
+        }
         @JavascriptInterface public void pinWidget(){runOnUiThread(()->{
             try{
                 if(Build.VERSION.SDK_INT<26){showWidgetGuide();return;}

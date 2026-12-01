@@ -1,0 +1,29 @@
+/* v0.7.3: the preview reproduces the same geometry as LunarDynamicIcon.java. */
+.dynamic-icon-card{padding:16px!important;display:grid;gap:13px}
+.dynamic-icon-header b{font-size:17px;display:flex;align-items:center;gap:8px}
+.dynamic-icon-header p{font-size:13px;margin:5px 0 0;line-height:1.45;opacity:.86}
+.dynamic-icon-row{display:flex;align-items:center;gap:17px;min-width:0}
+.dynamic-icon-tile{width:164px;height:164px;flex:none;position:relative;overflow:hidden;border-radius:34px;
+ background:linear-gradient(140deg,#259688,#066356 44%,#063338);
+ border:2px solid #e8d195;box-shadow:inset 0 2px 3px #fff6,0 10px 25px #031f2565;
+ color:#fbe2a3;font-family:system-ui,'Arial',sans-serif}
+.dynamic-icon-tile:after{content:"";position:absolute;inset:4px;border:1px solid #fff5;border-radius:30px;pointer-events:none}
+.dynamic-icon-tile.is-ivory{background:linear-gradient(135deg,#fff,#fff7e4 62%,#ffdfb2);border-color:#67472b;color:#ce2725}
+.lunar-icon-yearname{position:absolute;top:12.2%;left:6%;width:88%;font-size:17px;text-align:center;font-weight:950;letter-spacing:-.7px;white-space:nowrap}
+.lunar-icon-yearnumber{position:absolute;top:24.4%;left:0;width:100%;text-align:center;font-size:10px;color:#ebddbb;font-weight:600}
+.is-ivory .lunar-icon-yearnumber{color:#755b45}
+.lunar-icon-day{position:absolute;left:12%;top:29%;width:59%;height:46%;display:flex;align-items:center;justify-content:center;
+ font-size:88px;line-height:1;font-weight:1000;letter-spacing:-7px;color:#ffe6a6;text-shadow:0 2px 2px #0004;white-space:nowrap}
+.is-ivory .lunar-icon-day{color:#b67616}
+.lunar-icon-rule{position:absolute;left:15%;top:73%;width:46%;height:1px;background:#ffe5ae9c}
+.lunar-icon-month{position:absolute;left:12%;bottom:9%;width:55%;text-align:center;font-size:13px;font-weight:950;white-space:nowrap}
+.lunar-icon-mascot{position:absolute;right:3%;bottom:12%;width:34%;height:35%;object-fit:contain;filter:drop-shadow(0 2px 2px #0008)}
+.dynamic-icon-meta{display:grid;align-content:center;gap:5px;min-width:0;font-size:13px}
+.dynamic-icon-meta b{font-size:15px;line-height:1.4}
+.dynamic-icon-meta small{opacity:.77;line-height:1.45}
+.dynamic-icon-styles{display:flex;gap:8px;flex-wrap:wrap}
+.dynamic-icon-styles button{border-radius:100px;padding:9px 14px;background:#1b6b6260;border:1px solid #86d9c278;color:inherit;font-size:13px;font-weight:700}
+.dynamic-icon-styles button.active{background:#edd39935;border-color:#f6d98b;color:inherit}
+.dynamic-icon-note{font-size:12px;line-height:1.45;opacity:.78;margin:0}
+@media(max-width:355px){.dynamic-icon-tile{width:144px;height:144px;border-radius:30px}.dynamic-icon-row{gap:10px}.dynamic-icon-meta{font-size:12px}.dynamic-icon-meta b{font-size:13px}.lunar-icon-day{font-size:76px}.lunar-icon-yearname{font-size:15px}.lunar-icon-month{font-size:11px}}
+@media(prefers-reduced-motion:no-preference){.lunar-icon-mascot{animation:lunar-icon-float 4.5s ease-in-out infinite}@keyframes lunar-icon-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}}

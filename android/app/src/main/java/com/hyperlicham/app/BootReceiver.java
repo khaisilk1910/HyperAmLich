@@ -10,10 +10,20 @@ public class BootReceiver extends BroadcastReceiver {
         if(action==null)return;
         if(Intent.ACTION_BOOT_COMPLETED.equals(action)||Intent.ACTION_MY_PACKAGE_REPLACED.equals(action)
            ||Intent.ACTION_TIME_CHANGED.equals(action)||Intent.ACTION_TIMEZONE_CHANGED.equals(action)
+           ||Intent.ACTION_DATE_CHANGED.equals(action)
            ||"android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED".equals(action)){
+            if(Intent.ACTION_DATE_CHANGED.equals(action)){
+                final PendingResult datePending=goAsync();
+                new Thread(()->{try{LunarDynamicIcon.refreshIfNeeded(ctx.getApplicationContext());
+                        LunarDynamicIcon.scheduleNext(ctx.getApplicationContext());}
+                    finally{datePending.finish();}},"hyper-icon-midnight").start();
+                return;
+            }
             BackgroundJobs.schedule(ctx);
             PendingResult pending=goAsync();
-            new Thread(()->{try{ReminderScheduler.reschedule(ctx.getApplicationContext());}finally{pending.finish();}},"hyper-boot").start();
+            new Thread(()->{try{ReminderScheduler.reschedule(ctx.getApplicationContext());
+                LunarDynamicIcon.refreshIfNeeded(ctx.getApplicationContext());
+                LunarDynamicIcon.scheduleNext(ctx.getApplicationContext());}finally{pending.finish();}},"hyper-boot").start();
         }
     }
 }

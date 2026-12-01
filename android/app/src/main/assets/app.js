@@ -61,6 +61,7 @@ function todayVN(){
   return {year:get('year'),month:get('month'),day:get('day')};
 }
 const TODAY=todayVN();
+let lunarIconStyle = native && typeof AndroidApp.lunarIconStyle === 'function' ? AndroidApp.lunarIconStyle() : (localStorage.getItem('lunar-icon-style')||'jade');
 const defaults={m1:true,ram:true,lead:1,reminderTime1:'08:00',reminderTime2:'19:00',reminderTime2Enabled:true,theme:'dark',appMaterial:'jade',widgetTheme:'jade',widgetStyle:'hero',widgetColor:'#126F60',widgetOpacity:94,widgetTransparent:false,widgetText:'auto',city:'Hà Nội'};
 let stored = native ? parse(AndroidApp.loadState(),{}) : parse(localStorage.getItem('hyper-preview')||'{}',{});
 let cfg = {...defaults,...(stored.cfg||{})};
@@ -517,6 +518,41 @@ function widgetPreview(){
   const face=arr=>`rgba(${arr.map(v=>Math.round(v)).join(',')},${opacity})`;
   return `<div class="widget-stage ${h(type)} ${textMode} ${opacity===0?'transparent':''} ${cfg.widgetTheme==='liquid'?'liquid-glass':'jade-glass'}" data-bg="${bg}" data-accent="${valid}" data-top="${face(top)}" data-bottom="${face(bottom)}">${inner}${mascotForDay(info)&&!['month','week'].includes(type)?mascotImg(info,'wp-mascot-floating'):''}</div>`;
 }
+function dynamicLunarIconCard(){
+  const lunar=dayData(TODAY)?.lunar;
+  const name=String(lunar?.yearName||'Bính Ngọ').toUpperCase();
+  const chi=name.split(/\s+/).at(-1);
+  // Lunar year mascot, not the day mascot. For Việt Nam Mão = mèo.
+  const animal=VIET_ZODIAC.find(row=>row[0].toUpperCase()===chi);
+  const img=animal?`<img src="zodiac/${animal[2]}.webp" alt="Linh vật ${h(animal[1])} theo năm âm lịch" class="lunar-icon-mascot">`:'';
+  const status=native&&typeof AndroidApp.lunarIconStatus==='function'?
+    parse(AndroidApp.lunarIconStatus(),{}):{};
+  return `<section class="card dynamic-icon-card" aria-label="Biểu tượng lịch âm đổi theo ngày">
+    <div class="dynamic-icon-header"><div><b>${ic('calendar')} Biểu tượng lịch âm động</b>
+      <p>Ngày âm · tháng âm · năm âm và linh vật theo <strong>năm âm lịch</strong> từ Rust.</p></div></div>
+    <div class="dynamic-icon-row">
+      <div class="dynamic-icon-tile ${lunarIconStyle==='ivory'?'is-ivory':'is-jade'}" aria-label="Xem trước icon ngày âm lịch">
+        <div class="lunar-icon-yearname">${h(name)}</div>
+        <div class="lunar-icon-yearnumber">${h(lunar?.year||2026)}</div>
+        <div class="lunar-icon-day">${h(lunar?.day||1)}</div>
+        <div class="lunar-icon-rule"></div>
+        <div class="lunar-icon-month">THÁNG ${h(lunar?.month||1)}${lunar?.leap?' NHUẬN':''}</div>
+        ${img}
+      </div>
+      <div class="dynamic-icon-meta"><b>${h(name)} · ${h(lunar?.year||2026)}</b>
+        <span>Ngày ${h(lunar?.day||1)} / tháng ${h(lunar?.month||1)}${lunar?.leap?' nhuận':''}</span>
+        <span>Linh vật: ${h(animal?.[1]||'—')} theo năm âm.</span>
+        <small>${status.pinned?'Đã ghim lối tắt. Cập nhật khi sang ngày mới.':
+            'Chưa ghim lối tắt lịch âm lên màn hình chính.'}</small></div>
+    </div>
+    <div class="dynamic-icon-styles" role="group" aria-label="Phong cách biểu tượng lịch âm">
+      <button type="button" data-action="lunar-icon-style" data-style="jade" class="${lunarIconStyle==='jade'?'active':''}">Ngọc lục bảo</button>
+      <button type="button" data-action="lunar-icon-style" data-style="ivory" class="${lunarIconStyle==='ivory'?'active':''}">Sáng · vàng đỏ</button>
+    </div>
+    <button type="button" class="button full" data-action="pin-lunar-icon">${ic('plus')} ${status.pinned?'Cập nhật icon đã ghim':'Thêm icon lịch âm động ra màn hình'}</button>
+    <p class="dynamic-icon-note">Android không hỗ trợ đổi bitmap của icon cài đặt gốc hằng ngày. Đây là lối tắt mở ứng dụng, được hệ thống yêu cầu ghim và cập nhật theo ngày. Launcher HyperOS có thể lưu ảnh cũ hoặc giới hạn làm mới.</p>
+  </section>`;
+}
 function widgetScreen(){
   const weather=st.weather||{};
   const temp=weather.city===cfg.city&&weather.updated&&Date.now()-weather.updated<6*3600_000&&Number.isFinite(+weather.temperature)?`${Math.round(weather.temperature)}°C`:'--°C';
@@ -561,6 +597,7 @@ function widgetScreen(){
     <div class="material-choices" role="group" aria-label="Chọn chất liệu ứng dụng">
     ${[['jade','Ngọc lục bảo','Giữ giao diện hiện tại'],['liquid','Liquid Glass 3D','Kính mờ · phản chiếu 3D']].map(([id,label,sub])=>`<button type="button" data-action="set-app-material" data-material="${id}" class="material-choice ${cfg.appMaterial===id?'active':''}" aria-pressed="${cfg.appMaterial===id}"><span class="material-gem ${id}"></span><b>${label}</b><small>${sub}</small></button>`).join('')}</div>
     <button type="button" class="button full material-apply" data-action="sync-material">${ic('sparkles')} Đồng bộ chất liệu này cho ứng dụng và 10 widget</button></div>
+    ${dynamicLunarIconCard()}
     <div class="section-head"><h2>${ic('shield')} Dữ liệu & thiết bị</h2></div>
     <div class="card"><div class="settings-row"><div class="icon-circle">${ic('download')}</div><div class="grow"><b>Sao lưu sự kiện</b><small>Xuất dữ liệu JSON do bạn quản lý.</small></div><button class="button tiny ghost" data-action="export">${ic('download')} Xuất</button></div>
       <div class="settings-row"><div class="icon-circle gold">${ic('upload')}</div><div class="grow"><b>Khôi phục sự kiện</b><small>Nhập tệp sao lưu Hyper Lịch Âm.</small></div><button class="button tiny ghost" data-action="import">${ic('upload')} Nhập</button></div>
@@ -755,6 +792,17 @@ function handleAction(el){
     render();toast('Đã chọn nền ngọc nổi bật và đồng bộ widget');return;
   }
   if(a==='widget-apply-all'){if(!persist())return;if(native){AndroidApp.applyWidgetStyles();toast('Đã đồng bộ màu, chất liệu và độ tương phản với widget đã cài');}else toast('Chỉ dùng trên Android');return;}
+  if(a==='lunar-icon-style'){
+    lunarIconStyle=el.dataset.style==='ivory'?'ivory':'jade';
+    if(native&&typeof AndroidApp.setLunarIconStyle==='function')AndroidApp.setLunarIconStyle(lunarIconStyle);
+    else localStorage.setItem('lunar-icon-style',lunarIconStyle);
+    render();return;
+  }
+  if(a==='pin-lunar-icon'){
+    if(native&&typeof AndroidApp.pinLunarIcon==='function')AndroidApp.pinLunarIcon();
+    else toast('Hãy mở ứng dụng Android để thêm biểu tượng ra màn hình chính.');
+    return;
+  }
   if(a==='pin-widget'){if(native){AndroidApp.pinWidget();}else toast('Widget chỉ có trong ứng dụng Android');return;}
   if(a==='refresh-weather'){if(native){AndroidApp.refreshWeather();toast('Đang làm mới thời tiết');}else toast('Chỉ cập nhật trên điện thoại Android');return;}
   if(a==='export'){const backup=JSON.stringify({format:'hyperlicham-backup',version:2,exportedAt:new Date().toISOString(),events,cfg},null,2);
