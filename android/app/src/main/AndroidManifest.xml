@@ -260,6 +260,17 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity-alias>
+        <!-- Optional 1x1 Rust lunar widget; never replaces the fixed application icon. -->
+        <receiver android:name=".LunarIconTileProvider" android:exported="true"
+            android:label="@string/widget_name_icon_tile">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+                <action android:name="android.intent.action.DATE_CHANGED"/>
+                <action android:name="android.intent.action.TIME_SET"/>
+                <action android:name="android.intent.action.TIMEZONE_CHANGED"/>
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_icon_tile"/>
+        </receiver>
         <receiver android:name=".TodayWidgetProvider" android:exported="true"
             android:enabled="true" android:label="@string/widget_name_hero">
             <intent-filter>
@@ -333,8 +344,6 @@
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_month_pro"/>
         </receiver>
-        <receiver android:name=".LunarIconRefreshReceiver" android:exported="false"/>
-        <receiver android:name=".LunarIconPinReceiver" android:exported="false"/>
         <receiver android:name=".WidgetPinReceiver" android:exported="false"/>
         <receiver android:name=".ReminderReceiver" android:exported="false"/>
         <receiver android:name=".BootReceiver" android:enabled="true" android:exported="false">

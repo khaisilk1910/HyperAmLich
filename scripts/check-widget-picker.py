@@ -28,7 +28,8 @@ receiver=[]
 for element in app.findall('receiver'):
     metadata=element.find("meta-data[@"+ns+"name='android.appwidget.provider']")
     if metadata is not None:receiver.append((element,metadata))
-assert len(receiver)==10,f'Expected 10 launcher widget receivers; got {len(receiver)}'
+assert len(receiver)==11,f'Expected 10 original widgets + mini lunar icon; got {len(receiver)}'
+assert len([x for x,md in receiver if x.get(ns+'name')=='.LunarIconTileProvider'])==1
 seen=set()
 strings=ET.parse(res/'values/strings.xml').getroot()
 resources={x.attrib.get('name'):x.text for x in strings.findall('string')}
@@ -85,4 +86,4 @@ widget_js=(main/'assets/app.js').read_text()
 for style,_,_ in expected:
     assert "['"+style+"'" in widget_js
 assert len(re.findall(r"\['(?:hero|month|agenda|lunar|minimal|weather|classic|neon|week|month_pro)'",widget_js))>=10
-print('PASS: 10 independently discoverable provider components, labels, metadata, thumbnails, pin routing')
+print('PASS: 10 independent widget layouts plus 1 lunar icon widget, labels, previews and pin routing')

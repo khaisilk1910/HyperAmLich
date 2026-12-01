@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Hyper Lịch Âm</string>
+    <string name="widget_name_icon_tile">Hyper Lịch Âm - Widget ngày âm 1×1</string>
+    <string name="widget_description_icon_tile">Ngày tháng âm, năm Can Chi và linh vật theo năm, tự cập nhật bằng Rust</string>
     <string name="widget_description">10 kiểu widget âm dương, Can Chi và thời tiết</string>
     <string name="widget_name_hero">Hyper Lịch Âm - Ngày âm tinh hoa</string>
     <string name="widget_description_hero">Ngày âm chủ đạo, ngày dương và Can Chi</string>

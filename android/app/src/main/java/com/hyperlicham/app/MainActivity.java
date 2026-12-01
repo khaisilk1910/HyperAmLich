@@ -136,8 +136,8 @@ public final class MainActivity extends Activity {
         new Thread(()->{
             try {BackgroundJobs.schedule(app);}
             catch(RuntimeException | LinkageError ex){Log.e("HyperLichAm", "Background startup jobs failed", ex);}
-            try {LauncherAppIcon.refreshIfNeeded(app);LunarDynamicIcon.refreshIfNeeded(app);LunarDynamicIcon.scheduleNext(app);}
-            catch(RuntimeException | LinkageError ex){Log.e("HyperLichAm", "Dynamic icon refresh failed", ex);}
+            try {LunarIconTileProvider.updateAll(app);}
+            catch(RuntimeException | LinkageError ex){Log.e("HyperLichAm", "1x1 lunar widget refresh failed", ex);}
             try {ReminderScheduler.reschedule(app);}
             catch(RuntimeException | LinkageError ex){Log.e("HyperLichAm", "Reminders startup failed", ex);}
         },"hyper-startup").start();
@@ -205,9 +205,7 @@ public final class MainActivity extends Activity {
     }
 
     @Override public void onResume(){super.onResume();
-        new Thread(()->{LauncherAppIcon.refreshIfNeeded(getApplicationContext());
-            LunarDynamicIcon.refreshIfNeeded(getApplicationContext());
-            LunarDynamicIcon.scheduleNext(getApplicationContext());},"hyper-icon-resume").start();
+        new Thread(()->LunarIconTileProvider.updateAll(getApplicationContext()),"hyper-tile-resume").start();
         if(view!=null)view.evaluateJavascript("window.hyperAppResumed&&window.hyperAppResumed()",null);}
     @Override public void onBackPressed(){
         if(view!=null){view.evaluateJavascript("window.hyperBack&&window.hyperBack()",null);}
@@ -283,25 +281,19 @@ public final class MainActivity extends Activity {
             }
         }
         @JavascriptInterface public void openAppSettings(){runOnUiThread(()->MainActivity.this.openAppSettings());}
-        @JavascriptInterface public String launcherIconStatus(){return LauncherAppIcon.status(MainActivity.this);}
-        @JavascriptInterface public String applyLunarLauncherIcon(String style){
-            return LauncherAppIcon.apply(getApplicationContext(),style);
-        }
-        @JavascriptInterface public String lunarIconStyle(){return LunarDynamicIcon.style(MainActivity.this);}
-        @JavascriptInterface public String lunarIconStatus(){
-            return "{\"supported\":"+LunarDynamicIcon.supported(MainActivity.this)+
-                   ",\"pinned\":"+LunarDynamicIcon.pinned(MainActivity.this)+"}";
-        }
-        @JavascriptInterface public void setLunarIconStyle(String style){
-            new Thread(()->LunarDynamicIcon.setStyle(getApplicationContext(),style),"hyper-icon-style").start();
-        }
-        @JavascriptInterface public void pinLunarIcon(){
-            // ShortcutManager publication can block; never do it on the WebView/UI thread.
-            new Thread(()->{
-                String message=LunarDynamicIcon.requestPin(MainActivity.this);
-                runOnUiThread(()->Toast.makeText(MainActivity.this,message,Toast.LENGTH_LONG).show());
-            },"hyper-pin-icon").start();
-        }
+        @JavascriptInterface public void pinLunarIconTile(){runOnUiThread(()->{
+            try{
+                if(Build.VERSION.SDK_INT<26){showWidgetGuide();return;}
+                AppWidgetManager manager=AppWidgetManager.getInstance(MainActivity.this);
+                if(manager==null||!manager.isRequestPinAppWidgetSupported()){
+                    Toast.makeText(MainActivity.this,"Hãy mở bộ chọn widget Hyper Lịch Âm và thêm 'Icon ngày âm 1×1'.",Toast.LENGTH_LONG).show();
+                    return;
+                }
+                ComponentName component=new ComponentName(MainActivity.this,LunarIconTileProvider.class);
+                boolean accepted=manager.requestPinAppWidget(component,null,null);
+                if(!accepted)Toast.makeText(MainActivity.this,"Launcher không hỗ trợ ghim trực tiếp. Thêm widget Icon ngày âm 1×1 từ màn hình chính.",Toast.LENGTH_LONG).show();
+            }catch(RuntimeException e){Log.w("HyperLichAm","Cannot pin lunar icon tile",e);}
+        });}
         @JavascriptInterface public void pinWidget(){runOnUiThread(()->{
             try{
                 if(Build.VERSION.SDK_INT<26){showWidgetGuide();return;}

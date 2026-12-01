@@ -1,0 +1,142 @@
+/* v0.7.6 — unified 5-tab / 10-widget layout polish.
+   Preserve all Rust-driven features and liquid/jade materials. Avoid cramped
+   typography (<11px) and keep actionable controls >=44px on phones. */
+:root { --block-gap:9px; --section-gap:12px; }
+#screen { scroll-padding-bottom:22px; }
+.page { min-width:0; }
+.page :is(.card,.ref-view,.page-heading,.month-card,.widget-stage) { max-width:100%; }
+.page :is(.page-title,.section-head h2,.ref-heading h2,.hub-group-label h2) { overflow-wrap:break-word; }
+.page :is(.card,.ref-tool,.ref-row,.ref-mini,.ref-stat) { min-width:0; }
+.page .field input,.page .field select,.page .ref-date-field input { max-width:100%; }
+/* Favor content over decoration: consistent spacing, not blank banner space. */
+@media(max-width:679px) {
+  #app-shell { min-height:350px; }
+  .topbar { height:60px;min-height:60px;padding:6px 12px;gap:9px; }
+  .topbar:before { border-radius:17px; }
+  .brand-icon { width:39px;height:39px;border-radius:12px; }
+  .brand-title { font-size:18px;line-height:1.12; }
+  .brand-caption.brand-overline { font-size:9px;letter-spacing:.35px; }
+  #screen { padding:7px 12px 15px; }
+  .page-heading,.events-heading,.convert-heading,.good-heading,.widget-heading {
+    min-height:78px;padding:10px 12px;margin:2px 0 9px;
+    gap:10px;border-radius:20px;
+  }
+  .page-heading .page-title { font-size:clamp(17px,4.9vw,21px);line-height:1.17;margin:2px 0 3px; }
+  .page-heading .page-sub { font-size:11px;line-height:1.36;margin:0; }
+  .heading-kicker { font-size:9.5px;line-height:1.25;letter-spacing:.75px; }
+  .heading-art { width:44px;height:44px;border-radius:12px; }
+  .section-head,.ref-section-head { margin:10px 1px 6px;gap:6px;align-items:center; }
+  .section-head h2 { font-size:clamp(13px,3.6vw,15px);padding:6px 11px; }
+  .section-head>.pill { padding:4px 8px; }
+  .card { padding:11px 12px;margin:7px 0;border-radius:18px; }
+  .stack { gap:7px; }
+  .card .field { margin:4px 0 7px; }
+  .field-grid { gap:7px; }
+  .button { min-height:44px;padding:8px 12px;line-height:1.3;font-size:13px; }
+  .button.tiny { min-height:40px; }
+  .icon-button { min-width:42px;height:42px; }
+  .choices,.purpose-choices { gap:6px;margin:6px 0; }
+  .choice { min-height:42px; }
+  .switch-row { min-height:47px;padding:7px 0; }
+  .event-row { padding:8px 0;min-height:57px; }
+  .empty-state { padding:14px 7px; }
+  .detail-card { margin-top:7px; }
+  .detail-grid { margin-top:7px; }
+  .detail-field { padding:8px; }
+  .detail-pills { margin:6px 0; }
+  /* Home screen: retain the oversized lunar day while reducing surrounding whitespace. */
+  .jade-home-title { margin:4px 1px 7px; }
+  .hero.hero-v2[data-jade-hero] { min-height:210px;padding:9px;gap:8px;border-radius:22px; }
+  [data-jade-hero] .hero-date { min-height:190px;margin-right:6px;padding:7px 1px; }
+  [data-jade-hero] .hero-date strong { font-size:clamp(66px,21vw,92px);line-height:1; }
+  [data-jade-hero] .hero-info { padding:2px 0 2px 9px; }
+  [data-jade-hero] .hero-facts { gap:3px;margin-top:5px; }
+  [data-jade-hero] .hero-facts span { line-height:1.22;font-size:11px; }
+  .hero-rule { margin:6px 0; }
+  .hero-solar-day { font-size:clamp(17px,4.6vw,24px); }
+  .card.jade-weather { min-height:98px;padding:10px 32px 10px 10px;margin-top:9px;border-radius:20px; }
+  .jade-weather-main { gap:5px; }
+  .jade-weather-stats { gap:4px; }
+  .ref-home-summary { gap:7px;margin:8px 0 9px; }
+  .ref-mini { min-height:74px;padding:8px; }
+  .month-head { margin:11px 0 7px; }
+  .month-card { margin:0;padding:8px 6px 9px;border-radius:20px; }
+  .weekdays,.days { gap:2px; }
+  .weekdays>span { padding:5px 0 7px; }
+  .cal-day { min-height:46px;padding:3px 1px 2px;gap:1px;border-radius:10px; }
+  .cal-day .solar { font-size:15px;line-height:18px; }
+  .cal-day .lunar { font-size:10px;line-height:13px; }
+  .cal-day .marks { min-height:8px; }
+  .calendar-key { margin:6px 2px;gap:8px; }
+  /* Compact utility hubs without removing navigation cues. */
+  .hub-groups { margin:5px 0 8px; }
+  .hub-group-tabs,.hub-widget-tabs { gap:5px;margin:3px 0 8px; }
+  .hub-group-tabs button,.hub-widget-tabs button,.hub-convert-modes button {
+    min-height:44px;padding:5px 4px;font-size:11px;gap:4px;line-height:1.2;
+  }
+  .hub-group-label { gap:2px;margin:4px 1px 7px; }
+  .hub-feature-grid { gap:6px!important;margin-bottom:7px!important; }
+  .hub-feature-grid .ref-tool { min-height:60px;padding:7px; }
+  .hub-related-links,.hub-quick-links { margin:7px 0;gap:6px; }
+  .ref-tools-grid { gap:7px;margin-bottom:8px; }
+  .ref-tool { min-height:63px;padding:7px;gap:7px; }
+  .ref-view { padding:10px!important;margin-bottom:9px;border-radius:17px!important; }
+  .ref-heading { margin-bottom:7px; }
+  .ref-heading h2 { font-size:16px; }
+  .ref-info-slab { min-height:80px;margin:7px 0;padding:9px; }
+  .ref-hours-grid,.ref-paired,.ref-list { gap:6px;margin:7px 0; }
+  .ref-hour { min-height:49px;padding:7px; }
+  .ref-row { min-height:54px;padding:7px;gap:7px; }
+  .ref-week-day { min-height:65px;padding:5px 1px;gap:3px; }
+  .ref-stat { min-height:61px;padding:8px; }
+  .ref-footnote { margin:8px 1px 2px; }
+  .widget-style-chooser,.luxe-controls { padding:10px; }
+  .widget-stage { border-radius:20px; }
+  .widget-stage.agenda,.widget-stage.month_pro { min-height:345px; }
+  .wp-luxe-head,.wp-min-head,.wp-neon-head,.wp-classic-head { margin-bottom:8px; }
+  .wp-agenda-list { padding:10px;min-height:90px;gap:7px; }
+  .wp-pro-facts { padding:10px;gap:7px;margin-top:10px; }
+  .wp-agenda-footer,.wp-pro-foot,.wp-neon-foot { margin-top:9px;padding-top:8px; }
+  .widget-stage.month .wp-month-grid { grid-auto-rows:minmax(35px,auto); }
+  .widget-stage.month .wp-day { min-width:0; }
+  .widget-stage.week .wp-week { gap:1px; }
+  .material-choices { gap:7px; }
+  .material-choice { min-height:96px;padding:8px 5px; }
+  .material-settings { padding:11px!important; }
+  .material-settings p { margin:3px 0 8px; }
+  .nav { margin:0 7px 5px;padding:4px 3px;border-radius:19px; }
+  .nav button { min-height:53px;padding:4px 2px;font-size:10.5px;gap:3px;border-radius:13px; }
+  .nav button .ico { width:20px;height:20px; }
+}
+@media(max-width:359px) {
+  #screen { padding-left:8px;padding-right:8px; }
+  .page-heading { padding:9px 10px; }
+  .heading-art { width:39px;height:39px; }
+  .hero.hero-v2[data-jade-hero] { grid-template-columns:45% minmax(0,55%); }
+  [data-jade-hero] .hero-date strong { font-size:clamp(61px,20vw,76px); }
+  .hero-solar-day { font-size:16px; }
+  .ref-tool { padding:6px;gap:5px; }
+  .ref-tool b,.hub-feature-grid .ref-tool b { font-size:11.5px; }
+  .widget-stage.hero .wp-folio { gap:7px; }
+  .widget-stage.hero .wp-folio-facts { padding-left:7px; }
+  .widget-stage.hero .wp-folio-date .wp-big-lunar { font-size:clamp(70px,20vw,85px); }
+  .widget-stage.hero .wp-hero-weather>span { max-width:60px; }
+}
+@media(min-width:680px) {
+  #screen { padding-bottom:22px; }
+  .page-heading { min-height:122px; }
+  .section-head { margin:17px 0 9px; }
+  .card { margin:10px 0; }
+  .ref-tools-grid { gap:11px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .page { animation:none; }
+}
+/* Keep decorative glass flare inside the real preview frame: old 160px
+   circle at right:-50px enlarged scrollWidth even though it was clipped. */
+.page-widget .widget-stage::before {
+  left:0!important;right:0!important;top:0!important;
+  width:100%!important;height:100%!important;
+  transform:none!important;border-radius:inherit!important;
+  clip-path:inset(0 round 20px)!important;pointer-events:none;
+}

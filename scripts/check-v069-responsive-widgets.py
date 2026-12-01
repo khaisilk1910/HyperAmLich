@@ -20,7 +20,8 @@ assert 'onAppWidgetOptionsChanged' in provider
 assert 'fallbackDpDimensions' in provider
 assert 'android:scaleType="fitCenter"' in layout
 xmls=list((root/'android/app/src/main/res/xml').glob('widget_info*.xml'))
-assert len(xmls)==10,len(xmls)
+assert len(xmls)==11,len(xmls)
+assert any(p.name=="widget_info_icon_tile.xml" for p in xmls)
 for file in xmls:
     r=ET.parse(file).getroot()
     name='{http://schemas.android.com/apk/res/android}'
@@ -37,4 +38,4 @@ for height in (300,320,360,400,520,720):
     foot_line=height-26-7
     assert lunar_baseline+4 < current_border_bottom,(height,'lunar outside highlight')
     assert current_border_bottom < foot_line,(height,'highlight overlaps footer')
-print('PASS: all 10 XML widgets resizable; optical lunar alignment; size-aware RemoteViews and geometry.')
+print('PASS: 10 original layouts plus 1 tiny lunar icon widget resizable; optical lunar alignment; size-aware RemoteViews and geometry.')

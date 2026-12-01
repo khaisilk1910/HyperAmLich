@@ -10,7 +10,7 @@ css=(assets/'jade-app-v064.css').read_text()
 java=(root/'android/app/src/main/java/com/hyperlicham/app/MainActivity.java').read_text()
 gradle=(root/'android/app/build.gradle.kts').read_text()
 assert '<link rel="stylesheet" href="luxe-ui.css">\n<link rel="stylesheet" href="jade-app-v064.css">' in html
-assert 'Content-Security-Policy' in html and '<use href="#i-calendar"' in html
+assert 'Content-Security-Policy' in html and ('<use href="#i-calendar"' in html or '<img src="brand-icon.png"' in html)
 assert 'data-jade-hero="1"' in js and 'function homeWeatherCard(){' in js
 assert 'Number.isFinite(w.temperature)' in js and "weather.city===cfg.city" in js
 assert 'w.city===cfg.city' in js and 'Date.now()-w.updated<6*3600_000' in js

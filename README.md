@@ -1,3 +1,17 @@
+## Bản v0.7.6 — Icon số 8 cố định và giao diện tối ưu
+
+- **Biểu tượng ứng dụng:** số **8** vàng lớn căn giữa; ngựa trang trí phía trước góc dưới bên phải; chữ **LỊCH ÂM / LỊCH VIỆT**, nền kem và viền vàng bo tròn. Không hiện hoặc cố thay ngày âm trên icon gốc, không ghim shortcut ngày âm, không xuất/chạy theme MAML. Giữ 24 tên `activity-alias` cũ nhưng tất cả dùng chung artwork tĩnh để hỗ trợ nâng cấp từ v0.7.4/v0.7.5.
+- **5 tab:** rút gọn khoảng trắng thừa, thống nhất tiêu đề/nhóm/thẻ, giữ cỡ chữ đủ đọc và nút thao tác ít nhất khoảng 44 px trên điện thoại. Sửa nút chọn màu widget không nhận click do thuộc tính HTML bị lỗi.
+- **10 widget:** giữ đủ các mẫu, dữ liệu Rust, lin.h vật theo ngày và hai chất liệu; đảm bảo vẽ cùng tỷ lệ ngang-dọc và bố cục rút gọn theo kích thước. Mảng trang trí trong xem trước được cắt vừa khung, không còn làm tăng chiều ngang nội dung.
+- Widget lịch âm 1×1 vẫn là widget độc lập dành cho người cần ngày/tháng cập nhật ngoài màn hình chính; không phải icon ứng dụng.
+- Xem `docs/CHANGES_0_7_6.md` để biết kiểm thử và giới hạn.
+
+**Lưu ý:** Bản v0.7.5 chứa bản thử nghiệm MAML, nhưng tính năng này đã bị loại khỏi luồng ứng dụng kể từ v0.7.6 theo yêu cầu. Các tài liệu cũ phía dưới chỉ mang tính lịch sử.
+
+## Bổ sung v0.7.5 — Icon âm lịch trên HyperOS
+
+Gói thử nghiệm Xiaomi MAML + bộ widget 1×1 dùng lịch Rust, đọc hướng dẫn tại `docs/CHANGES_0_7_5.md`. Ứng dụng có nút xuất MTZ; không thể tự cài theme hoặc bảo đảm HyperOS 4 cập nhật biểu tượng gốc.
+
 **Bản cập nhật v0.7.4:** Linh vật 12 con giáp lớn hơn, bảo vệ vùng chữ khi resize và đổi mẫu icon gốc bằng `activity-alias`. Xem [CHANGELOG-v0.7.4.md](CHANGELOG-v0.7.4.md).
 
 ## v0.7.3 — Biểu tượng lịch âm động cho màn hình chính

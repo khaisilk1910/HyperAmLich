@@ -61,7 +61,6 @@ function todayVN(){
   return {year:get('year'),month:get('month'),day:get('day')};
 }
 const TODAY=todayVN();
-let lunarIconStyle = native && typeof AndroidApp.lunarIconStyle === 'function' ? AndroidApp.lunarIconStyle() : (localStorage.getItem('lunar-icon-style')||'jade');
 const defaults={m1:true,ram:true,lead:1,reminderTime1:'08:00',reminderTime2:'19:00',reminderTime2Enabled:true,theme:'dark',appMaterial:'jade',widgetTheme:'jade',widgetStyle:'hero',widgetColor:'#126F60',widgetOpacity:94,widgetTransparent:false,widgetText:'auto',city:'Hà Nội'};
 let stored = native ? parse(AndroidApp.loadState(),{}) : parse(localStorage.getItem('hyper-preview')||'{}',{});
 let cfg = {...defaults,...(stored.cfg||{})};
@@ -572,33 +571,13 @@ function widgetPreview(){
   const face=arr=>`rgba(${arr.map(v=>Math.round(v)).join(',')},${opacity})`;
   return `<div class="widget-stage ${h(type)} ${textMode} ${opacity===0?'transparent':''} ${cfg.widgetTheme==='liquid'?'liquid-glass':'jade-glass'}" data-bg="${bg}" data-accent="${valid}" data-top="${face(top)}" data-bottom="${face(bottom)}">${inner}${mascotForDay(info)&&!['month','week'].includes(type)?mascotImg(info,'wp-mascot-floating'):''}</div>`;
 }
-function dynamicLunarIconCard(){
-  const lunar=dayData(TODAY)?.lunar;
-  const name=String(lunar?.yearName||'Bính Ngọ').toUpperCase();
-  const chi=name.split(/\s+/).at(-1);
-  const animal=VIET_ZODIAC.find(row=>row[0].toUpperCase()===chi);
-  const mascot=animal?.[2]||'ngo';
-  const status=native&&typeof AndroidApp.launcherIconStatus==='function'?
-    parse(AndroidApp.launcherIconStatus(),{}):{};
-  const icon='launcher-icons/launcher_'+lunarIconStyle+'_'+mascot+'.png';
-  return `<section class="card dynamic-icon-card" aria-label="Đổi biểu tượng ứng dụng">
-    <div class="dynamic-icon-header"><div><b>${ic('calendar')} Biểu tượng ứng dụng HyperLichAm</b>
-      <p>Đổi <strong>icon gốc</strong> trong danh sách ứng dụng, không tạo lối tắt khác. Linh vật chọn theo <strong>năm âm lịch</strong> từ Rust (Mão là mèo).</p></div></div>
-    <div class="dynamic-icon-row">
-      <img class="launcher-icon-preview" src="${icon}" alt="Xem trước biểu tượng ứng dụng: ${h(name)}" />
-      <div class="dynamic-icon-meta"><b>${h(name)} · ${h(lunar?.year||2026)}</b>
-        <span>Linh vật năm: ${h(animal?.[1]||'—')}</span>
-        <span>Ngày ${h(lunar?.day||1)} / tháng ${h(lunar?.month||1)}${lunar?.leap?' nhuận':''}</span>
-        <small>Ngày và tháng âm cập nhật trong widget; icon ứng dụng là mẫu đóng gói sẵn.</small>
-        <small>${status.applied?'Icon đang dùng: '+(status.style==='ivory'?'Sáng · vàng đỏ':'Ngọc lục bảo'):'Chọn mẫu rồi bấm Áp dụng.'}</small></div>
-    </div>
-    <div class="dynamic-icon-styles" role="group" aria-label="Chọn mẫu biểu tượng ứng dụng">
-      <button type="button" data-action="lunar-icon-style" data-style="jade" class="${lunarIconStyle==='jade'?'active':''}">Ngọc lục bảo</button>
-      <button type="button" data-action="lunar-icon-style" data-style="ivory" class="${lunarIconStyle==='ivory'?'active':''}">Sáng · vàng đỏ</button>
-    </div>
-    <button type="button" class="button full" data-action="apply-lunar-launcher-icon">${ic('check')} Áp dụng icon ứng dụng</button>
-    <p class="dynamic-icon-note">Không tạo biểu tượng phụ. Android chỉ cho chuyển giữa các icon đã đóng gói sẵn; không thể vẽ lại số ngày/tháng âm tùy ý trên icon gốc hằng ngày. HyperOS có thể lưu icon cũ hoặc thay vị trí icon màn hình chính khi đổi mẫu. Để xem ngày âm thay đổi hằng ngày trực tiếp ngoài màn hình, dùng widget.</p>
-  </section>`;
+/** Stable launcher branding. Lunar date information is intentionally NOT embedded in the app icon. */
+function staticAppIconCard(){
+  return `<details class="card brand-static-details"><summary>${ic('calendar')} Biểu tượng ứng dụng cố định</summary>
+  <div class="brand-static-content"><img src="brand-icon.png" alt="Biểu tượng số 8 và linh vật ngựa" width="108" height="108" loading="lazy">
+  <p>Biểu tượng <b>số 8 · linh vật ngựa</b> dùng cố định trong danh sách ứng dụng.
+  Ngày/tháng âm và linh vật theo ngày vẫn cập nhật chính xác trong <b>Lịch</b> và các widget từ Rust.</p></div>
+  </details>`;
 }
 
 function widgetScreen(){
@@ -621,7 +600,7 @@ function widgetScreen(){
     <div class="card material-settings" aria-label="Chất liệu widget"><b>Chất liệu widget</b><p>Giữ 10 bố cục hiện có; chỉ thay chất liệu, phản chiếu và viền kính.</p>
     <div class="material-choices" role="group" aria-label="Chọn chất liệu widget">
     ${[['jade','Ngọc lục bảo','Nền ngọc trầm ấm'],['liquid','Liquid Glass 3D','Kính mờ · phản chiếu ánh sáng']].map(([id,label,sub])=>`<button type="button" data-action="set-widget-material" data-material="${id}" class="material-choice ${cfg.widgetTheme===id?'active':''}" aria-pressed="${cfg.widgetTheme===id}"><span class="material-gem ${id}"></span><b>${label}</b><small>${sub}</small></button>`).join('')}</div></div>
-    <div class="card widget-controls luxe-controls"><button class="color-picker-open data-action="open-color-picker" type="button">
+    <div class="card widget-controls luxe-controls"><button class="color-picker-open" data-action="open-color-picker" type="button">
       <span class="color-picker-swatch" data-widget-color="${h(cfg.widgetColor)}"></span>
       <span class="grow"><b>Chọn màu từ bảng màu</b><small>Kéo bảng sắc độ, chọn màu và nhập HEX</small></span>
       <code>${h(cfg.widgetColor.toUpperCase())}</code>${ic('chevron-right')}</button>
@@ -645,7 +624,7 @@ function widgetScreen(){
     <div class="material-choices" role="group" aria-label="Chọn chất liệu ứng dụng">
     ${[['jade','Ngọc lục bảo','Giữ giao diện hiện tại'],['liquid','Liquid Glass 3D','Kính mờ · phản chiếu 3D']].map(([id,label,sub])=>`<button type="button" data-action="set-app-material" data-material="${id}" class="material-choice ${cfg.appMaterial===id?'active':''}" aria-pressed="${cfg.appMaterial===id}"><span class="material-gem ${id}"></span><b>${label}</b><small>${sub}</small></button>`).join('')}</div>
     <button type="button" class="button full material-apply" data-action="sync-material">${ic('sparkles')} Đồng bộ chất liệu này cho ứng dụng và 10 widget</button></div>
-    ${dynamicLunarIconCard()}
+    ${staticAppIconCard()}
     <div class="section-head"><h2>${ic('shield')} Dữ liệu & thiết bị</h2></div>
     <div class="card"><div class="settings-row"><div class="icon-circle">${ic('download')}</div><div class="grow"><b>Sao lưu sự kiện</b><small>Xuất dữ liệu JSON do bạn quản lý.</small></div><button class="button tiny ghost" data-action="export">${ic('download')} Xuất</button></div>
       <div class="settings-row"><div class="icon-circle gold">${ic('upload')}</div><div class="grow"><b>Khôi phục sự kiện</b><small>Nhập tệp sao lưu Hyper Lịch Âm.</small></div><button class="button tiny ghost" data-action="import">${ic('upload')} Nhập</button></div>
@@ -840,19 +819,6 @@ function handleAction(el){
     render();toast('Đã chọn nền ngọc nổi bật và đồng bộ widget');return;
   }
   if(a==='widget-apply-all'){if(!persist())return;if(native){AndroidApp.applyWidgetStyles();toast('Đã đồng bộ màu, chất liệu và độ tương phản với widget đã cài');}else toast('Chỉ dùng trên Android');return;}
-  if(a==='lunar-icon-style'){
-    lunarIconStyle=el.dataset.style==='ivory'?'ivory':'jade';
-    if(!native)localStorage.setItem('lunar-icon-style',lunarIconStyle);
-    render();return;
-  }
-  if(a==='apply-lunar-launcher-icon'){
-    if(native&&typeof AndroidApp.applyLunarLauncherIcon==='function'){
-      const message=AndroidApp.applyLunarLauncherIcon(lunarIconStyle);
-      toast(message||'Đã gửi yêu cầu đổi biểu tượng ứng dụng.');
-      render();
-    }else toast('Chỉ áp dụng icon ứng dụng khi cài APK trên Android.');
-    return;
-  }
   if(a==='pin-widget'){if(native){AndroidApp.pinWidget();}else toast('Widget chỉ có trong ứng dụng Android');return;}
   if(a==='refresh-weather'){if(native){AndroidApp.refreshWeather();toast('Đang làm mới thời tiết');}else toast('Chỉ cập nhật trên điện thoại Android');return;}
   if(a==='export'){const backup=JSON.stringify({format:'hyperlicham-backup',version:2,exportedAt:new Date().toISOString(),events,cfg},null,2);
