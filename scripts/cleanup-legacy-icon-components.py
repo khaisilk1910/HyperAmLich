@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Remove *retired* icon-changing files from repositories updated by ZIP overlay.
+"""Remove retired icon/pin components left by an overlay upload to GitHub.
 
-Only old application icon components and the retired icon-shaped 1x1 widget
-are deleted. The native ten calendar widgets and /assets/zodiac mascots are
-intentionally never modified. Safe to run repeatedly before Android compilation.
+A ZIP upload does not delete tracked files that disappeared from the new ZIP.
+The static app icon, eleven native calendar widgets, Rust and all twelve
+zodiac mascots are preserved. Safe to run before Gradle on every build.
 """
 from pathlib import Path
+import re
 root=Path(__file__).resolve().parents[1]
 main=root/'android/app/src/main'
 java=main/'java/com/hyperlicham/app'
@@ -14,9 +15,26 @@ retired_classes=(
     'LunarIconRefreshReceiver.java','LunarIconDataProvider.java',
     'LunarIconTileArtwork.java','LunarIconTileProvider.java',
     'LauncherAppIcon.java',
+    'WidgetPinReceiver.java',  # retired in v0.7.9 (in-app pin/preview removed)
 )
 active=[p for p in java.glob('*.java') if p.name not in retired_classes]
-xml=(main/'AndroidManifest.xml').read_text(encoding='utf-8')
+manifest=main/'AndroidManifest.xml'
+xml=manifest.read_text(encoding='utf-8')
+# Previous versions declared the retired receiver as a self-closing <receiver>.
+# Remove ONLY that exact manifest entry if it survived a GitHub overlay upload.
+old_pin_entry=re.compile(
+    r'(?m)^[ \t]*<receiver\b(?=[^>]*\bandroid:name\s*=\s*[\"\']'
+    r'(?:\.|com\.hyperlicham\.app\.)WidgetPinReceiver[\"\'])'
+    r'[^>]*/>[ \t]*(?:\r?\n)?'
+)
+xml_clean, count=old_pin_entry.subn('', xml)
+if 'WidgetPinReceiver' in xml_clean:
+    raise SystemExit('Obsolete WidgetPinReceiver still referenced in manifest; '
+                     'remove its registration manually before compiling')
+if count:
+    manifest.write_text(xml_clean,encoding='utf-8')
+    print('Removed obsolete WidgetPinReceiver manifest entry')
+xml=xml_clean
 for name in retired_classes:
     symbol=name.removesuffix('.java')
     if symbol in xml or any(symbol in p.read_text(encoding='utf-8') for p in active):
@@ -48,4 +66,4 @@ for p in remove:
 for p in (main/'assets/zodiac').glob('*.webp'):
     assert p.is_file()
 assert len(list((main/'assets/zodiac').glob('*.webp')))==12
-print('PASS legacy icon clean-up; all 12 lunar zodiac mascots retained')
+print('PASS retired icon/pin clean-up; all 12 zodiac mascots retained')

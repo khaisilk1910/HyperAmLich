@@ -12,9 +12,13 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
       # Uploading a ZIP onto an existing GitHub repository does not delete old
-      # tracked files. Remove legacy icon-changing classes, 1x1 tile and duplicate images before compilation.
-      - name: Clean obsolete calendar app-icon artifacts
-        run: python3 -I -S scripts/cleanup-legacy-icon-components.py
+      # tracked files. Clean retired icon code AND WidgetPinReceiver (removed in
+      # v0.7.9) before compiling; preserve 11 registered widgets and mascots.
+      - name: Clean retired icon and widget-pin files
+        run: |
+          python3 -I -S scripts/cleanup-legacy-icon-components.py
+          python3 -I -S scripts/test-legacy-widget-pin-cleanup.py
+          python3 -I -S scripts/check-v050-features.py
       # Restore identical preview PNG assets if they were skipped by a GitHub web upload.
       # Uses only Python stdlib and 100% source-controlled data; runs before Gradle.
       - name: Restore and verify 11 widget previews
