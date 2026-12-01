@@ -36,5 +36,6 @@ gradle=(root/'android/app/build.gradle.kts').read_text()
 # Accept later build-fix releases with the exact same Sắc Ngọc UI.
 vm=re.search(r'versionCode\s*=\s*(\d+)',gradle)
 assert vm and int(vm.group(1))>=16
-assert re.search(r'versionName\s*=\s*"(?:0\.6\.\d+|0\.7\.\d+)"',gradle)
+version_match = re.search(r'versionName\s*=\s*"(\d+(?:\.\d+){2,3})"', gradle)
+assert version_match and tuple(map(int, version_match.group(1).split(".")[:3])) >= (0, 6, 0)
 print('PASS: five premium tab skins, header, icon assets, 10-widget UI, original features, version and CSP.')

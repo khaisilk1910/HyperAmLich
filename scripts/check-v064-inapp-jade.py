@@ -25,6 +25,8 @@ for token in ('jade-weather-stats','jade-weather-main','.page-heading','.page-ev
     assert token in css,token
 assert 'overflow:hidden' in css and '#7bffe3' in css
 assert 'Color.rgb(4,19,22)' in java and 'view.setBackgroundColor(Color.rgb(4,19,22))' in java
-assert re.search(r'versionCode\s*=\s*(2[0-9]|[3-9][0-9])',gradle) and re.search(r'versionName\s*=\s*"(?:0\.6\.[4-9]|0\.7\.\d+)"',gradle)
+assert re.search(r'versionCode\s*=\s*(2[0-9]|[3-9][0-9])',gradle)
+version_match = re.search(r'versionName\s*=\s*"(\d+(?:\.\d+){2,3})"', gradle)
+assert version_match and tuple(map(int, version_match.group(1).split(".")[:3])) >= (0, 6, 4)
 assert len(re.findall(r"\{id:'(?:calendar|events|convert|good|widget)'",js))==5
 print('PASS: v0.6.4 in-app five-tab emerald/gold skin, real weather, centered lunar date, functional navigation, dark status bars.')
