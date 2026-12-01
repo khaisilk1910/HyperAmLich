@@ -213,6 +213,21 @@ final class WidgetArtwork {
         drawCardFrame();
         return bitmap;
     }
+    /** Rightmost visible ink of the centred lunar number after fitting it
+     * between the two captions. Used to keep the mascot physically OUTSIDE
+     * the important date, not merely behind it. */
+    private float lunarNumberInkRight(float cx,float titleBaseline,float titleSize,
+                                      float monthBaseline,float monthSize,
+                                      float preferredSize,float maxWidth){
+        Rect top=inkBounds("ÂM LỊCH",titleSize,true,false);
+        Rect bottom=inkBounds(lunarMonthText(),monthSize,true,false);
+        float upper=titleBaseline+top.bottom;
+        float lower=monthBaseline+bottom.top;
+        Rect num=inkBounds(lunarDayText(),preferredSize,true,true);
+        float scale=Math.min(1f,Math.min(Math.max(1f,lower-upper-16f)/Math.max(1,num.height()),
+                    Math.max(1f,maxWidth-14f)/Math.max(1,num.width())));
+        return cx+num.width()*scale*.5f;
+    }
     /** Centre complete compositions without stretching their fonts. */
     private void drawNormalAtHeight(float normalHeight){
         float factor=Math.min(1f,Math.max(.4f,(H-8f)/normalHeight));
@@ -265,7 +280,16 @@ final class WidgetArtwork {
             weatherIcon(rx+10f,H-28f,.5f);
             truncate(temp()+" "+city(),rx+26f,H-23f,rw-29f,11.5f,secondary,true);
         }
-            mascotBadge(leftRight-9f,H-18f,Math.min(40f,Math.max(24f,H*.24f)));
+            // Anchor the RIGHT edge at the inner plate; grow LEFT as space allows.
+        // The lunar number and month caption stay exactly where they were.
+        float desired=Math.min(68f,Math.max(36f,H*.345f));
+        float rightEdge=leftRight+10f;
+        float numberRight=lunarNumberInkRight(cx,headingY,11.7f,
+            monthY,captionSize,Math.min(105f,H*.58f),leftRight-18f);
+        float monthRight=cx+inkBounds(lunarMonthText(),captionSize,true,false).width()*.5f;
+        float maxSafeSize=rightEdge-Math.max(numberRight+3f,monthRight+5f);
+        float size=Math.min(desired,Math.max(0f,maxSafeSize));
+        if(size>=24f)mascotBadge(rightEdge-size*.5f,H-6f-size*.5f,size);
     }
     /** Portrait and tall resized widgets gain a vertically stacked layout. */
     private void tallDailyCard(){
@@ -285,7 +309,9 @@ final class WidgetArtwork {
         if(H-y>93f)truncate("Ngày "+dayStem()+" · Tháng "+monthStem(),27,y+76f,348,12.5f,secondary,true);
         if(H-y>122f)truncate(goodDay(),27,y+99f,346,12.5f,blue,true);
         if(H-y>147f)truncate("Sao "+today.optString("star",""),27,y+122f,345,12,gold,false);
-            mascotBadge(350f,lunarBottom-20f,47f);
+            // The tall plate has a large empty lower-right corner; use it.
+        float tallSize=Math.min(80f,Math.max(48f,(lunarBottom-top)*.36f));
+        mascotBadge(378f-tallSize*.52f,lunarBottom-tallSize*.53f,tallSize);
     }
     /** At a very short calendar height, show an accurate seven-day strip. */
     private void compactMonthCard(){
@@ -742,7 +768,10 @@ final class WidgetArtwork {
         // Transparent mascot art only: no opaque badge disc, label or border.
         // The renderer already uses a uniform coordinate scale for resizing.
         // Limit the mascot on very short widgets; never grow it over text.
-        float renderSize=Math.min(size,Math.max(18f,Math.min(59f,H*.275f)));
+        // Uniform-coordinate scaling follows widget resize without stretching art.
+        // Upper cap is large enough for modern 4x2, 4x3 widgets, while a
+        // short widget naturally reduces the mascot to protect the date text.
+        float renderSize=Math.min(size,Math.max(18f,Math.min(86f,H*.40f)));
         if(H<105f || renderSize<19f)return;
         p.reset();p.setAntiAlias(true);p.setFilterBitmap(true);
         float actualAspect=(float)image.getWidth()/Math.max(1,image.getHeight());
@@ -781,7 +810,14 @@ final class WidgetArtwork {
         truncate("Ngày "+dayStem(),232,135,147,10.8f,secondary,true);
         truncate("Tháng "+monthStem(),232,148,148,10.6f,secondary,false);
         truncate(today.optString("label","")+"  |  Trực "+today.optString("truc",""),232,162,149,9.5f,blue,false);
-            mascotBadge(200f,141f,48f);
+            // Grow into the blank area to the LEFT of the divider, never rightward
+        // into weather/Can Chi. The main lunar captions remain untouched.
+        float mascotRight=227f; // the right column begins at x=232
+        float numberRight=lunarNumberInkRight(109f,22.5f,13f,140f,16f,91f,184f);
+        float monthRight=109f+inkBounds(lunarMonthText(),16f,true,false).width()*.5f;
+        float mascotSize=Math.min(68f,mascotRight-Math.max(numberRight+4f,monthRight+6f));
+        if(mascotSize>=27f)
+            mascotBadge(mascotRight-mascotSize*.5f,166f-mascotSize*.5f,mascotSize);
     }
     private void minimalCard(){
         // Editorial composition: oversized centered numeral, slim vertical divider,

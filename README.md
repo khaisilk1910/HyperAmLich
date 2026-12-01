@@ -1,3 +1,5 @@
+**Bản cập nhật v0.7.4:** Linh vật 12 con giáp lớn hơn, bảo vệ vùng chữ khi resize và đổi mẫu icon gốc bằng `activity-alias`. Xem [CHANGELOG-v0.7.4.md](CHANGELOG-v0.7.4.md).
+
 ## v0.7.3 — Biểu tượng lịch âm động cho màn hình chính
 
 Thêm **lối tắt icon lịch âm tự cập nhật** theo `lunar.day`, `lunar.month`, `lunar.year`, `lunar.yearName`, `lunar.leap` từ Rust: số ngày lớn, năm Can Chi + năm âm và linh vật **theo năm âm lịch** (Mão = mèo). Hai kiểu **Ngọc lục bảo** và **Sáng đỏ–vàng**. Bật tại **Tiện ích → Widget & giao diện → Ứng dụng & dữ liệu → Biểu tượng lịch âm động** rồi xác nhận ghim từ launcher. Dùng `ShortcutManager` cập nhật icon đã ghim, receiver explicit + alarm nhẹ hằng ngày, kiểm tra lại khi mở app. **Lưu ý:** Đây là lối tắt icon, Android không cho đổi trực tiếp bitmap icon gốc của APK hằng ngày và HyperOS có thể cache ảnh. Chưa kiểm thử APK trên thiết bị thật. Xem [chi tiết](CHANGELOG-v0.7.3.md).

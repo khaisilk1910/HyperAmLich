@@ -140,7 +140,7 @@ public final class LunarDynamicIcon {
         if(Build.VERSION.SDK_INT<26)return;
         try{
             ShortcutManager sm=context.getSystemService(ShortcutManager.class);
-            if(sm==null || (!hasId(sm.getPinnedShortcuts())&&!hasId(sm.getDynamicShortcuts())))return;
+            if(sm==null)return; // The inexact alarm also refreshes the real app icon at lunar New Year.
             AlarmManager alarms=(AlarmManager)context.getSystemService(Context.ALARM_SERVICE);
             if(alarms==null)return;
             Calendar date=Calendar.getInstance(VIETNAM,new Locale("vi","VN"));

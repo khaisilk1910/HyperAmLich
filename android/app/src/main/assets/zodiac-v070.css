@@ -60,3 +60,14 @@
 .page-widget .widget-stage.minimal>.wp-mascot-floating,
 .page-widget .widget-stage.neon>.wp-mascot-floating{left:37%;bottom:20%;width:10%}
 @media(prefers-reduced-motion:reduce){[data-jade-hero] .hero-corner-mascot,.page-widget .widget-stage>.wp-mascot-floating{animation:none!important}}
+
+/* v0.7.4: The responsive layout engine chooses a safe width and left anchor.
+   This is intentionally an upper cap, not a fixed mascot size. */
+[data-jade-hero] .hero-corner-mascot{
+  width:clamp(44px,20vw,96px);max-width:none;
+  transform-origin:50% 100%;
+}
+.page-widget .widget-stage>.wp-mascot-floating{
+  width:clamp(43px,19%,89px);max-width:24%;
+  transform-origin:50% 100%;
+}

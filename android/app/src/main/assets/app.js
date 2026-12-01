@@ -181,29 +181,83 @@ function render(){
 }
 // Preserve the existing two-column lunar card. Float the image against the
 // lower-right edge of the left lunar plate, but never on top of actual text.
+function mascotInkRect(element){
+  const range=document.createRange();
+  range.selectNodeContents(element);
+  return range.getBoundingClientRect();
+}
+// A small transparent pixel may enter a text bounding box without covering it.
+// Check the actual mascot alpha rather than rejecting its entire transparent
+// rectangular PNG; this allows a visibly larger mascot without obscuring ink.
+const mascotAlphaCache=new WeakMap();
+function mascotVisibleAt(img,rect,blocked){
+  let mask=mascotAlphaCache.get(img);
+  if(!mask && img.naturalWidth && img.naturalHeight){
+    try{
+      const cvs=document.createElement('canvas');
+      cvs.width=img.naturalWidth;cvs.height=img.naturalHeight;
+      const context=cvs.getContext('2d',{willReadFrequently:true});
+      context.drawImage(img,0,0);
+      mask={width:cvs.width,height:cvs.height,rgba:context.getImageData(0,0,cvs.width,cvs.height).data};
+      mascotAlphaCache.set(img,mask);
+    }catch{mask=null;}
+  }
+  const overlaps=(a,b)=>a.left<b.right+3&&a.right>b.left-3&&a.top<b.bottom+3&&a.bottom>b.top-3;
+  for(const b of blocked){
+    if(!overlaps(rect,b))continue;
+    if(!mask)return true; // Conservative fallback for unusual WebViews.
+    // Include three pixels of safety around text; sample the alpha at every
+    // other physical pixel, with transparent margins ignored.
+    const left=Math.max(rect.left,b.left-3),right=Math.min(rect.right,b.right+3);
+    const top=Math.max(rect.top,b.top-3),bottom=Math.min(rect.bottom,b.bottom+3);
+    for(let sy=top;sy<bottom;sy+=2){
+      const py=Math.max(0,Math.min(mask.height-1,Math.floor((sy-rect.top)*mask.height/rect.height)));
+      for(let sx=left;sx<right;sx+=2){
+        const px=Math.max(0,Math.min(mask.width-1,Math.floor((sx-rect.left)*mask.width/rect.width)));
+        if(mask.rgba[(py*mask.width+px)*4+3]>28)return true;
+      }
+    }
+  }
+  return false;
+}
+// Keep the original 2-column geometry. The mascot anchors to the lower-right
+// of the lunar plate and grows LEFT, never into the solar/Can Chi text.
 function fitHomeMascot(){
   const card=document.querySelector('[data-jade-hero]');
   const img=card?.querySelector('.hero-corner-mascot');
-  if(!card||!img||card.clientWidth<120)return;
-  const forbidden=[...card.querySelectorAll('.hero-date-label,.hero-date strong,.hero-date small,.hero-solar-day,.hero-year,.hero-facts span,.hero-weekday,.hero-holiday')];
-  const r=card.getBoundingClientRect();
-  let size=Math.min(card.clientWidth*.145,card.clientHeight*.22,65);
-  const bottom=Math.max(2,card.clientHeight*.014);
-  const right=card.clientWidth*.487;
-  const collide=(a,b)=>a.left<b.right+2&&a.right>b.left-2&&a.top<b.bottom+2&&a.bottom>b.top-2;
-  let safe=false;
-  for(let i=0;i<18;i++){
-    img.style.width=size+'px';img.style.left=(right-size)+'px';img.style.bottom=bottom+'px';img.style.display='block';
-    const box=img.getBoundingClientRect();
-    safe=forbidden.every(el=>{
-      const ink=document.createRange();ink.selectNodeContents(el);
-      const rect=ink.getBoundingClientRect();return !rect.width||!collide(box,rect);
-    });
-    if(safe)break;
-    size*=.93;
-    if(size<32)break;
+  if(!card||!img)return;
+  const width=card.clientWidth,height=card.clientHeight;
+  if(width<130||height<135){img.style.display='none';return;}
+  const blocked=[...card.querySelectorAll('.hero-date-label,.hero-date strong,.hero-date small,.hero-solar-label,.hero-solar-day,.hero-year,.hero-facts span,.hero-weekday,.hero-holiday')]
+    .map(mascotInkRect).filter(box=>box.width&&box.height);
+  const plate=card.querySelector('.hero-date').getBoundingClientRect();
+  const cardRect=card.getBoundingClientRect();
+  const plateRight=plate.right-cardRect.left;
+  const target=Math.min(96,width*.255,height*.44);
+  const rightAnchors=[plateRight+13,plateRight+10,plateRight+7,plateRight+4];
+  const bottomOffsets=[2,4,8,12];
+  let best=null;
+  for(let size=target;size>=28&&!best;size-=2){
+    for(const right of rightAnchors){
+      for(const bottom of bottomOffsets){
+        img.style.width=size+'px';img.style.height='auto';
+        img.style.left=(right-size)+'px';img.style.bottom=bottom+'px';
+        img.style.display='block';
+        const rect=img.getBoundingClientRect();
+        if(rect.left<cardRect.left+4||rect.right>cardRect.right-4||rect.top<cardRect.top+4||rect.bottom>cardRect.bottom-4)continue;
+        if(!mascotVisibleAt(img,rect,blocked)){
+          best={size,right,bottom};break;
+        }
+      }
+      if(best)break;
+    }
   }
-  img.style.display=safe?'block':'none';
+  if(best){
+    img.style.width=best.size+'px';
+    img.style.left=(best.right-best.size)+'px';
+    img.style.bottom=best.bottom+'px';
+    img.style.display='block';
+  }else img.style.display='none';
   if(!img.complete)img.addEventListener('load',fitHomeMascot,{once:true});
 }
 window.addEventListener('resize',()=>requestAnimationFrame(fitHomeMascot));
@@ -522,37 +576,31 @@ function dynamicLunarIconCard(){
   const lunar=dayData(TODAY)?.lunar;
   const name=String(lunar?.yearName||'Bính Ngọ').toUpperCase();
   const chi=name.split(/\s+/).at(-1);
-  // Lunar year mascot, not the day mascot. For Việt Nam Mão = mèo.
   const animal=VIET_ZODIAC.find(row=>row[0].toUpperCase()===chi);
-  const img=animal?`<img src="zodiac/${animal[2]}.webp" alt="Linh vật ${h(animal[1])} theo năm âm lịch" class="lunar-icon-mascot">`:'';
-  const status=native&&typeof AndroidApp.lunarIconStatus==='function'?
-    parse(AndroidApp.lunarIconStatus(),{}):{};
-  return `<section class="card dynamic-icon-card" aria-label="Biểu tượng lịch âm đổi theo ngày">
-    <div class="dynamic-icon-header"><div><b>${ic('calendar')} Biểu tượng lịch âm động</b>
-      <p>Ngày âm · tháng âm · năm âm và linh vật theo <strong>năm âm lịch</strong> từ Rust.</p></div></div>
+  const mascot=animal?.[2]||'ngo';
+  const status=native&&typeof AndroidApp.launcherIconStatus==='function'?
+    parse(AndroidApp.launcherIconStatus(),{}):{};
+  const icon='launcher-icons/launcher_'+lunarIconStyle+'_'+mascot+'.png';
+  return `<section class="card dynamic-icon-card" aria-label="Đổi biểu tượng ứng dụng">
+    <div class="dynamic-icon-header"><div><b>${ic('calendar')} Biểu tượng ứng dụng HyperLichAm</b>
+      <p>Đổi <strong>icon gốc</strong> trong danh sách ứng dụng, không tạo lối tắt khác. Linh vật chọn theo <strong>năm âm lịch</strong> từ Rust (Mão là mèo).</p></div></div>
     <div class="dynamic-icon-row">
-      <div class="dynamic-icon-tile ${lunarIconStyle==='ivory'?'is-ivory':'is-jade'}" aria-label="Xem trước icon ngày âm lịch">
-        <div class="lunar-icon-yearname">${h(name)}</div>
-        <div class="lunar-icon-yearnumber">${h(lunar?.year||2026)}</div>
-        <div class="lunar-icon-day">${h(lunar?.day||1)}</div>
-        <div class="lunar-icon-rule"></div>
-        <div class="lunar-icon-month">THÁNG ${h(lunar?.month||1)}${lunar?.leap?' NHUẬN':''}</div>
-        ${img}
-      </div>
+      <img class="launcher-icon-preview" src="${icon}" alt="Xem trước biểu tượng ứng dụng: ${h(name)}" />
       <div class="dynamic-icon-meta"><b>${h(name)} · ${h(lunar?.year||2026)}</b>
+        <span>Linh vật năm: ${h(animal?.[1]||'—')}</span>
         <span>Ngày ${h(lunar?.day||1)} / tháng ${h(lunar?.month||1)}${lunar?.leap?' nhuận':''}</span>
-        <span>Linh vật: ${h(animal?.[1]||'—')} theo năm âm.</span>
-        <small>${status.pinned?'Đã ghim lối tắt. Cập nhật khi sang ngày mới.':
-            'Chưa ghim lối tắt lịch âm lên màn hình chính.'}</small></div>
+        <small>Ngày và tháng âm cập nhật trong widget; icon ứng dụng là mẫu đóng gói sẵn.</small>
+        <small>${status.applied?'Icon đang dùng: '+(status.style==='ivory'?'Sáng · vàng đỏ':'Ngọc lục bảo'):'Chọn mẫu rồi bấm Áp dụng.'}</small></div>
     </div>
-    <div class="dynamic-icon-styles" role="group" aria-label="Phong cách biểu tượng lịch âm">
+    <div class="dynamic-icon-styles" role="group" aria-label="Chọn mẫu biểu tượng ứng dụng">
       <button type="button" data-action="lunar-icon-style" data-style="jade" class="${lunarIconStyle==='jade'?'active':''}">Ngọc lục bảo</button>
       <button type="button" data-action="lunar-icon-style" data-style="ivory" class="${lunarIconStyle==='ivory'?'active':''}">Sáng · vàng đỏ</button>
     </div>
-    <button type="button" class="button full" data-action="pin-lunar-icon">${ic('plus')} ${status.pinned?'Cập nhật icon đã ghim':'Thêm icon lịch âm động ra màn hình'}</button>
-    <p class="dynamic-icon-note">Android không hỗ trợ đổi bitmap của icon cài đặt gốc hằng ngày. Đây là lối tắt mở ứng dụng, được hệ thống yêu cầu ghim và cập nhật theo ngày. Launcher HyperOS có thể lưu ảnh cũ hoặc giới hạn làm mới.</p>
+    <button type="button" class="button full" data-action="apply-lunar-launcher-icon">${ic('check')} Áp dụng icon ứng dụng</button>
+    <p class="dynamic-icon-note">Không tạo biểu tượng phụ. Android chỉ cho chuyển giữa các icon đã đóng gói sẵn; không thể vẽ lại số ngày/tháng âm tùy ý trên icon gốc hằng ngày. HyperOS có thể lưu icon cũ hoặc thay vị trí icon màn hình chính khi đổi mẫu. Để xem ngày âm thay đổi hằng ngày trực tiếp ngoài màn hình, dùng widget.</p>
   </section>`;
 }
+
 function widgetScreen(){
   const weather=st.weather||{};
   const temp=weather.city===cfg.city&&weather.updated&&Date.now()-weather.updated<6*3600_000&&Number.isFinite(+weather.temperature)?`${Math.round(weather.temperature)}°C`:'--°C';
@@ -794,13 +842,15 @@ function handleAction(el){
   if(a==='widget-apply-all'){if(!persist())return;if(native){AndroidApp.applyWidgetStyles();toast('Đã đồng bộ màu, chất liệu và độ tương phản với widget đã cài');}else toast('Chỉ dùng trên Android');return;}
   if(a==='lunar-icon-style'){
     lunarIconStyle=el.dataset.style==='ivory'?'ivory':'jade';
-    if(native&&typeof AndroidApp.setLunarIconStyle==='function')AndroidApp.setLunarIconStyle(lunarIconStyle);
-    else localStorage.setItem('lunar-icon-style',lunarIconStyle);
+    if(!native)localStorage.setItem('lunar-icon-style',lunarIconStyle);
     render();return;
   }
-  if(a==='pin-lunar-icon'){
-    if(native&&typeof AndroidApp.pinLunarIcon==='function')AndroidApp.pinLunarIcon();
-    else toast('Hãy mở ứng dụng Android để thêm biểu tượng ra màn hình chính.');
+  if(a==='apply-lunar-launcher-icon'){
+    if(native&&typeof AndroidApp.applyLunarLauncherIcon==='function'){
+      const message=AndroidApp.applyLunarLauncherIcon(lunarIconStyle);
+      toast(message||'Đã gửi yêu cầu đổi biểu tượng ứng dụng.');
+      render();
+    }else toast('Chỉ áp dụng icon ứng dụng khi cài APK trên Android.');
     return;
   }
   if(a==='pin-widget'){if(native){AndroidApp.pinWidget();}else toast('Widget chỉ có trong ứng dụng Android');return;}

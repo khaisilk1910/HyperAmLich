@@ -11,6 +11,7 @@ public final class LunarIconRefreshReceiver extends BroadcastReceiver {
         final PendingResult result=goAsync();
         new Thread(()->{
             try {
+                LauncherAppIcon.refreshIfNeeded(context.getApplicationContext());
                 LunarDynamicIcon.refreshIfNeeded(context.getApplicationContext());
                 LunarDynamicIcon.scheduleNext(context.getApplicationContext());
             }catch(RuntimeException | LinkageError e){Log.w("HyperLunarIcon","Alarm refresh unavailable",e);}

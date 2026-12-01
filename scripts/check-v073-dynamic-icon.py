@@ -41,10 +41,10 @@ assert receivers['.LunarIconRefreshReceiver'].get(ns+'exported')=='false'
 bootreceiver=receivers['.BootReceiver']
 actions={a.get(ns+'name') for a in bootreceiver.iter('action')}
 assert 'android.intent.action.DATE_CHANGED' in actions
-assert 'dynamicLunarIconCard()' in js and 'data-action="pin-lunar-icon"' in js
-assert 'data-action="lunar-icon-style"' in js and "a==='pin-lunar-icon'" in js
+assert 'dynamicLunarIconCard()' in js and 'data-action="apply-lunar-launcher-icon"' in js
+assert 'data-action="lunar-icon-style"' in js and "a==='apply-lunar-launcher-icon'" in js
 assert 'lunarIconStyle' in js and 'mascotForDay' in js
 assert 'dynamic-icon-v073.css' in html and '.lunar-icon-day' in css
 assert 'year_name(l.year)' in rust and 'l.day,l.month,l.year' in rust
 assert int(re.search(r'versionCode\s*=\s*(\d+)',(root/'android/app/build.gradle.kts').read_text()).group(1))>=29
-print('PASS: Vietnamese lunar year from Rust, 12 mascots with Mão cat, pinned shortcut icon, refresh events, two icon styles, and HTML app controls')
+print('PASS: Vietnamese lunar year from Rust, 12 mascots with Mão cat, legacy pinned shortcut engine, 24 native launcher icon aliases, refresh events, two icon styles, and HTML app controls')

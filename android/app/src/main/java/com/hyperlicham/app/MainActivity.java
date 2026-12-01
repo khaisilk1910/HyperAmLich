@@ -136,7 +136,7 @@ public final class MainActivity extends Activity {
         new Thread(()->{
             try {BackgroundJobs.schedule(app);}
             catch(RuntimeException | LinkageError ex){Log.e("HyperLichAm", "Background startup jobs failed", ex);}
-            try {LunarDynamicIcon.refreshIfNeeded(app);LunarDynamicIcon.scheduleNext(app);}
+            try {LauncherAppIcon.refreshIfNeeded(app);LunarDynamicIcon.refreshIfNeeded(app);LunarDynamicIcon.scheduleNext(app);}
             catch(RuntimeException | LinkageError ex){Log.e("HyperLichAm", "Dynamic icon refresh failed", ex);}
             try {ReminderScheduler.reschedule(app);}
             catch(RuntimeException | LinkageError ex){Log.e("HyperLichAm", "Reminders startup failed", ex);}
@@ -205,7 +205,8 @@ public final class MainActivity extends Activity {
     }
 
     @Override public void onResume(){super.onResume();
-        new Thread(()->{LunarDynamicIcon.refreshIfNeeded(getApplicationContext());
+        new Thread(()->{LauncherAppIcon.refreshIfNeeded(getApplicationContext());
+            LunarDynamicIcon.refreshIfNeeded(getApplicationContext());
             LunarDynamicIcon.scheduleNext(getApplicationContext());},"hyper-icon-resume").start();
         if(view!=null)view.evaluateJavascript("window.hyperAppResumed&&window.hyperAppResumed()",null);}
     @Override public void onBackPressed(){
@@ -282,6 +283,10 @@ public final class MainActivity extends Activity {
             }
         }
         @JavascriptInterface public void openAppSettings(){runOnUiThread(()->MainActivity.this.openAppSettings());}
+        @JavascriptInterface public String launcherIconStatus(){return LauncherAppIcon.status(MainActivity.this);}
+        @JavascriptInterface public String applyLunarLauncherIcon(String style){
+            return LauncherAppIcon.apply(getApplicationContext(),style);
+        }
         @JavascriptInterface public String lunarIconStyle(){return LunarDynamicIcon.style(MainActivity.this);}
         @JavascriptInterface public String lunarIconStatus(){
             return "{\"supported\":"+LunarDynamicIcon.supported(MainActivity.this)+

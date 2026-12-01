@@ -27,3 +27,7 @@
 .dynamic-icon-note{font-size:12px;line-height:1.45;opacity:.78;margin:0}
 @media(max-width:355px){.dynamic-icon-tile{width:144px;height:144px;border-radius:30px}.dynamic-icon-row{gap:10px}.dynamic-icon-meta{font-size:12px}.dynamic-icon-meta b{font-size:13px}.lunar-icon-day{font-size:76px}.lunar-icon-yearname{font-size:15px}.lunar-icon-month{font-size:11px}}
 @media(prefers-reduced-motion:no-preference){.lunar-icon-mascot{animation:lunar-icon-float 4.5s ease-in-out infinite}@keyframes lunar-icon-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}}
+
+/* v0.7.4 real Android launcher icon: preview uses EXACT packaged bitmap. */
+.launcher-icon-preview{width:164px;height:164px;flex:none;object-fit:contain;border-radius:36px;box-shadow:0 8px 22px #0004}
+@media(max-width:355px){.launcher-icon-preview{width:140px;height:140px;border-radius:29px}}
