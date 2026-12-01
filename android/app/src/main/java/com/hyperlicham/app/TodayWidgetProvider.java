@@ -218,6 +218,7 @@ public class TodayWidgetProvider extends AppWidgetProvider {
         try{copy=new JSONObject(cfg.toString());}catch(Exception ex){copy=new JSONObject();}
         if(!p.contains("style-"+id)){
             p.edit().putString("style-"+id,providerStyle)
+                .putString("material-"+id,cfg.optString("widgetTheme","jade"))
                 .putString("color-"+id,cfg.optString("widgetColor","#126F60"))
                 .putInt("opacity-"+id,cfg.optInt("widgetOpacity",94))
                 .putBoolean("transparent-"+id,cfg.optBoolean("widgetTransparent",false))
@@ -228,6 +229,7 @@ public class TodayWidgetProvider extends AppWidgetProvider {
             // always render the design that the user selected in Xiaomi's picker.
             String saved=p.getString("style-"+id,providerStyle);
             copy.put("widgetStyle","hero".equals(providerStyle)?saved:providerStyle);
+            copy.put("widgetTheme",p.getString("material-"+id,cfg.optString("widgetTheme","jade")));
             copy.put("widgetColor",p.getString("color-"+id,"#126F60"));
             copy.put("widgetOpacity",p.getInt("opacity-"+id,94));
             copy.put("widgetTransparent",p.getBoolean("transparent-"+id,false));
@@ -245,6 +247,7 @@ public class TodayWidgetProvider extends AppWidgetProvider {
             if(providerStyle==null)return;
             SharedPreferences.Editor e=ctx.getSharedPreferences(PREFS,Context.MODE_PRIVATE).edit();
             e.putString("style-"+id,providerStyle)
+             .putString("material-"+id,cfg.optString("widgetTheme","jade"))
              .putString("color-"+id,cfg.optString("widgetColor","#126F60"))
              .putInt("opacity-"+id,cfg.optInt("widgetOpacity",94))
              .putBoolean("transparent-"+id,cfg.optBoolean("widgetTransparent",false))
@@ -267,6 +270,7 @@ public class TodayWidgetProvider extends AppWidgetProvider {
             // chosen from Xiaomi's picker into a different design.
             e.putString("color-"+id,cfg.optString("widgetColor","#126F60"));
             e.putInt("opacity-"+id,cfg.optInt("widgetOpacity",94));
+            e.putString("material-"+id,cfg.optString("widgetTheme","jade"));
             e.putBoolean("transparent-"+id,cfg.optBoolean("widgetTransparent",false));
             e.putString("text-"+id,cfg.optString("widgetText","auto"));
         }
@@ -289,7 +293,7 @@ public class TodayWidgetProvider extends AppWidgetProvider {
         for(int id:ids){
             edit.remove("year-"+id).remove("month-"+id).remove("style-"+id)
               .remove("color-"+id).remove("opacity-"+id)
-              .remove("transparent-"+id).remove("text-"+id);
+              .remove("transparent-"+id).remove("text-"+id).remove("material-"+id);
         }edit.apply();
     }
     @Override public void onEnabled(Context ctx){BackgroundJobs.schedule(ctx);updateAll(ctx);}

@@ -1,12 +1,14 @@
 package com.hyperlicham.app;
 
 import android.content.Context;
+import android.content.res.Configuration;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Rect;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.LinearGradient;
+import android.graphics.RadialGradient;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.RectF;
@@ -49,6 +51,7 @@ final class WidgetArtwork {
     JSONArray cachedMonth;
     int accent, foreground, secondary, muted, gold, red, blue;
     int backgroundOpacity;
+    final boolean liquidGlass, lightGlass;
     Canvas canvas;
     Paint p = new Paint(Paint.ANTI_ALIAS_FLAG|Paint.FILTER_BITMAP_FLAG);
     float W=400f,H=245f;
@@ -72,6 +75,11 @@ final class WidgetArtwork {
         accent=Color.rgb(Color.red(col),Color.green(col),Color.blue(col));
         backgroundOpacity=Math.max(0,Math.min(100,this.cfg.optInt("widgetOpacity",94)));
         if(this.cfg.optBoolean("widgetTransparent",false))backgroundOpacity=0;
+        liquidGlass="liquid".equals(this.cfg.optString("widgetTheme","jade"));
+        String themePref=this.cfg.optString("theme","dark");
+        boolean nightMode=(context.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
+            == Configuration.UI_MODE_NIGHT_YES;
+        lightGlass=liquidGlass && ("light".equals(themePref) || ("auto".equals(themePref) && !nightMode));
         // The launcher wallpaper is unknown when alpha < 100. Choose foreground
         // using WCAG contrast on both light and dark wallpaper composites,
         // and add an outline for all translucent variants.
@@ -89,10 +97,14 @@ final class WidgetArtwork {
             }
         }
         boolean dark=backgroundOpacity==0 || worstWhite>=worstDark;
+        // Liquid glass has an explicit contrasting frosted substrate. Choose ink
+        // against its real light/dark composite, not the emerald base palette.
+        // For ultra-low alpha, the text outline remains mandatory.
+        if(liquidGlass && backgroundOpacity>0)dark=!lightGlass;
         // On a translucent widget no single ink guarantees contrast against all
         // wallpapers. Prefer bright ink for the gemstone surface, then provide
         // a dark keyline and adaptive scrims where required.
-        if(backgroundOpacity>=75 && contrastRatio(blend(top,bottom,.5f),lightInk)>=4.5d)
+        if(!liquidGlass && backgroundOpacity>=75 && contrastRatio(blend(top,bottom,.5f),lightInk)>=4.5d)
             dark=true;
         String textMode=this.cfg.optString("widgetText","auto");
         if("light".equals(textMode))dark=true;
@@ -103,6 +115,10 @@ final class WidgetArtwork {
         gold=dark?Color.rgb(255,215,128):Color.rgb(164,107,20);
         red=dark?Color.rgb(255,164,154):Color.rgb(173,50,62);
         blue=dark?Color.rgb(137,220,255):Color.rgb(31,110,161);
+        if(liquidGlass && !dark){
+            secondary=Color.rgb(19,55,65);muted=Color.rgb(32,67,77);
+            gold=Color.rgb(126,76,13);red=Color.rgb(155,49,60);blue=Color.rgb(22,80,134);
+        }
         loadEvents(state);
     }
     static double linear(int value){double x=value/255d;return x<=.04045?x/12.92:Math.pow((x+.055)/1.055,2.4);}
@@ -361,49 +377,80 @@ final class WidgetArtwork {
                     200,H-37f,16,gold,true);
         }
     }
+    /** Material is independent of the ten widget compositions and their resize rules. */
     private void paintBase(){
         if(backgroundOpacity<=0)return;
+        if(liquidGlass){paintLiquidBase();return;}
         int alpha=(int)(backgroundOpacity*2.55f);
-        // Teal gemstone surface: deep, glossy, readable against a busy wallpaper.
         int top=blend(accent,Color.rgb(0,18,25),.38f);
         int bottom=blend(accent,Color.rgb(0,13,20),.68f);
-        // Consistent jewel-green surface for EVERY layout; layout-specific strokes
-        // provide variety, never a brown/blue material inconsistent with the reference.
         p.reset();p.setAntiAlias(true);
         p.setShader(new LinearGradient(0,0,W,H,withAlpha(top,alpha),withAlpha(bottom,alpha),Shader.TileMode.CLAMP));
         canvas.drawRect(0,0,W,H,p);p.setShader(null);
-        // These ellipses are clipped to the rounded card and never cross its outer edge.
-        p.setColor(withAlpha(Color.rgb(88,245,209),Math.min(57,alpha/4)));
+        p.setColor(withAlpha(Color.rgb(88,245,209),Math.min(45,alpha/5)));
         canvas.drawCircle(W+13,7,128,p);
-        p.setColor(withAlpha(Color.rgb(202,255,223),Math.min(24,alpha/9)));
-        canvas.drawCircle(W+5,3,71,p);
-        // The diagonal and bottom shine stay entirely within the card clip.
         p.setShader(new LinearGradient(14,0,W*.73f,H*.78f,
-            withAlpha(Color.rgb(99,255,214),Math.min(42,alpha/5)),
+            withAlpha(Color.rgb(99,255,214),Math.min(32,alpha/6)),
             withAlpha(Color.rgb(0,68,59),0),Shader.TileMode.CLAMP));
         canvas.drawRect(0,0,W,H,p);p.setShader(null);
-        p.setShader(new LinearGradient(0,0,W*.80f,H*.63f,
-            withAlpha(Color.rgb(2,55,59),0),withAlpha(Color.rgb(0,5,13),Math.min(80,alpha/3)),Shader.TileMode.CLAMP));
+    }
+    /**
+     * Android RemoteViews cannot sample / blur the wallpaper behind the widget.
+     * Use an alpha-frosted, contrast-controlled glass material with wide soft
+     * reflection lobes. No cyan halo and no square reflections outside clipping.
+     */
+    private void paintLiquidBase(){
+        int a=Math.max(0,Math.min(229,Math.round(backgroundOpacity*2.20f)));
+        int top=lightGlass?Color.rgb(233,247,248):Color.rgb(23,63,79);
+        int bottom=lightGlass?Color.rgb(191,218,227):Color.rgb(8,33,49);
+        p.reset();p.setAntiAlias(true);
+        p.setShader(new LinearGradient(0,0,W,H,withAlpha(top,a),withAlpha(bottom,a),Shader.TileMode.CLAMP));
         canvas.drawRect(0,0,W,H,p);p.setShader(null);
+        // Layered broad highlights simulate a smoothly curved liquid surface.
+        p.setShader(new RadialGradient(W*.05f,-H*.42f,Math.max(150f,W*.82f),
+            new int[]{withAlpha(Color.WHITE,lightGlass?115:83),withAlpha(Color.WHITE,23),Color.TRANSPARENT},
+            new float[]{0f,.43f,1f},Shader.TileMode.CLAMP));
+        canvas.drawRect(0,0,W,H,p);p.setShader(null);
+        p.setShader(new RadialGradient(W*.98f,H*1.20f,Math.max(155f,W*.76f),
+            new int[]{withAlpha(lightGlass?Color.rgb(103,173,195):Color.rgb(76,147,174),lightGlass?64:79),
+                      withAlpha(Color.rgb(64,113,139),13),Color.TRANSPARENT},
+            new float[]{0f,.5f,1f},Shader.TileMode.CLAMP));
+        canvas.drawRect(0,0,W,H,p);p.setShader(null);
+        p.setShader(new LinearGradient(0,0,W*.87f,H*.66f,
+            withAlpha(Color.WHITE,lightGlass?48:31),Color.TRANSPARENT,Shader.TileMode.CLAMP));
+        canvas.drawRect(0,0,W,H,p);p.setShader(null);
+        // Fine curved reflections, inset so the material never forms a fixed rim.
+        p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(1.1f);
+        p.setColor(withAlpha(Color.WHITE,lightGlass?54:59));
+        canvas.drawArc(new RectF(16,11,W*.91f,H*.55f),200,111,false,p);
+        p.setStrokeWidth(.85f);p.setColor(withAlpha(Color.WHITE,lightGlass?22:28));
+        canvas.drawArc(new RectF(W*.44f,H*.14f,W+35,H*1.33f),-70,135,false,p);
+        p.setStyle(Paint.Style.FILL);
     }
     private void drawCardFrame(){
         if(backgroundOpacity<=0)return;
-        // Three inset strokes create a visible cyan halo without drawing outside
-        // the rounded bitmap. This also avoids the square glow on HyperOS.
+        // No permanent neon cyan frame on any style. Neutral specular highlights
+        // outline the top glass edge, and the lower edge dissolves into wallpaper.
         p.reset();p.setAntiAlias(true);p.setStyle(Paint.Style.STROKE);
-        p.setStrokeWidth(8f);p.setColor(withAlpha(Color.rgb(0,218,203),45));
-        canvas.drawRoundRect(new RectF(5f,5f,W-5f,H-5f),25f,25f,p);
-        p.setStrokeWidth(4.2f);p.setColor(withAlpha(Color.rgb(51,255,230),95));
-        canvas.drawRoundRect(new RectF(4f,4f,W-4f,H-4f),25f,25f,p);
-        p.setStrokeWidth(1.65f);
-        p.setShader(new LinearGradient(0,0,W,H,
-            withAlpha(Color.rgb(195,255,240),247),
-            withAlpha(Color.rgb(91,247,228),236),Shader.TileMode.CLAMP));
-        canvas.drawRoundRect(new RectF(2f,2f,W-2f,H-2f),26f,26f,p);
-        p.setShader(null);p.setStyle(Paint.Style.FILL);
-        // A narrow specular reflection at the top and bottom; no sharp corner.
-        line(37,3.5f,W*.62f,3.5f,withAlpha(Color.WHITE,120),1f);
-        line(W*.51f,H-3.5f,W-37,H-3.5f,withAlpha(Color.rgb(155,255,234),140),1.2f);
+        if(liquidGlass){
+            p.setStrokeWidth(1.2f);
+            p.setShader(new LinearGradient(0,0,W,H,
+                withAlpha(Color.WHITE,lightGlass?178:174),
+                withAlpha(Color.WHITE,lightGlass?32:43),Shader.TileMode.CLAMP));
+            canvas.drawRoundRect(new RectF(2.1f,2.1f,W-2.1f,H-2.1f),25.5f,25.5f,p);
+            p.setShader(null);
+            p.setStrokeWidth(.8f);p.setColor(withAlpha(Color.WHITE,lightGlass?56:36));
+            canvas.drawRoundRect(new RectF(5f,5f,W-5f,H-5f),23f,23f,p);
+        }else{
+            p.setStrokeWidth(1.05f);
+            p.setShader(new LinearGradient(0,0,W,H,
+                withAlpha(Color.WHITE,111),withAlpha(Color.WHITE,25),Shader.TileMode.CLAMP));
+            canvas.drawRoundRect(new RectF(2.2f,2.2f,W-2.2f,H-2.2f),25f,25f,p);
+            p.setShader(null);
+        }
+        p.setStyle(Paint.Style.FILL);
+        // Delicate top glint is not a border and does not tint the whole rim.
+        line(40,3.8f,W*.56f,3.8f,withAlpha(Color.WHITE,liquidGlass?115:75),.85f);
     }
         /** All date cells use the same column centre as the weekday heading. */
     private void txt(String value,float x,float y,float size,int color,boolean bold){
@@ -417,10 +464,10 @@ final class WidgetArtwork {
         p.setTextAlign(align);
         p.setTypeface(bold?Typeface.create("sans-serif",Typeface.BOLD):Typeface.create("sans-serif",Typeface.NORMAL));
         final String content=value==null?"":value;
-        if(backgroundOpacity<98 || contrastRatio(accent,foreground)<4.5d){
+        if(liquidGlass || backgroundOpacity<98 || contrastRatio(accent,foreground)<4.5d){
             // Legibility on an arbitrary light/dark wallpaper is not guaranteed
             // by text colour alone; outline both centred and left-aligned text.
-            p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(backgroundOpacity<35?3.2f:backgroundOpacity<75?2.3f:1.15f);
+            p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(backgroundOpacity<35?3.2f:backgroundOpacity<75?2.3f:liquidGlass?1.45f:1.15f);
             p.setStrokeJoin(Paint.Join.ROUND);
             p.setColor(luminance(color)>.42d?Color.argb(196,1,19,25):Color.argb(205,255,255,255));
             canvas.drawText(content,x,y,p);

@@ -61,7 +61,7 @@ function todayVN(){
   return {year:get('year'),month:get('month'),day:get('day')};
 }
 const TODAY=todayVN();
-const defaults={m1:true,ram:true,lead:1,reminderTime1:'08:00',reminderTime2:'19:00',reminderTime2Enabled:true,theme:'dark',widgetTheme:'glass',widgetStyle:'hero',widgetColor:'#126F60',widgetOpacity:94,widgetTransparent:false,widgetText:'auto',city:'Hà Nội'};
+const defaults={m1:true,ram:true,lead:1,reminderTime1:'08:00',reminderTime2:'19:00',reminderTime2Enabled:true,theme:'dark',appMaterial:'jade',widgetTheme:'jade',widgetStyle:'hero',widgetColor:'#126F60',widgetOpacity:94,widgetTransparent:false,widgetText:'auto',city:'Hà Nội'};
 let stored = native ? parse(AndroidApp.loadState(),{}) : parse(localStorage.getItem('hyper-preview')||'{}',{});
 let cfg = {...defaults,...(stored.cfg||{})};
 let events=Array.isArray(stored.events)?stored.events.map(regularizeEvent).filter(Boolean).slice(0,1000):[];
@@ -161,6 +161,7 @@ let lastAppliedNativeTheme='';
 function applyTheme(){
   const theme=cfg.theme==='auto'?(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):cfg.theme;
   document.documentElement.dataset.theme=theme;
+  document.documentElement.dataset.material=cfg.appMaterial==='liquid'?'liquid':'jade';
   // Keep Android 17/HyperOS status-bar ink and safe-area surface in sync with
   // the in-app palette. Avoid redundant bridge calls on ordinary re-renders.
   if(native && theme!==lastAppliedNativeTheme && typeof AndroidApp.setAppTheme==='function'){
@@ -398,7 +399,7 @@ function syncWidgetPreviewCSS(){
     // through the CSSOM, not through an ignored inline attribute.
     stage.style.setProperty('--wp-top',stage.getAttribute('data-top')||'rgba(9,80,69,.94)');
     stage.style.setProperty('--wp-bottom',stage.getAttribute('data-bottom')||'rgba(4,41,43,.94)');
-    stage.classList.toggle('outline-text',cfg.widgetTransparent||Number(cfg.widgetOpacity)<70); }
+    stage.classList.toggle('outline-text',cfg.widgetTransparent||Number(cfg.widgetOpacity)<85); }
   document.querySelectorAll?.('[data-widget-color]').forEach(el=>{
     if(el?.style)el.style.backgroundColor=el.dataset.widgetColor;
   });
@@ -426,7 +427,17 @@ function widgetPreview(){
   }
   const mid=top.map((v,i)=>(v+bottom[i])/2);
   let useLight=opacity===0||worstWhite>=worstDark;
-  if(opacity>=.75&&contrast(mid,[255,255,255])>=4.5)useLight=true;
+  if(cfg.widgetTheme==='liquid' && opacity>0){
+    // Frosted panels are backed by a measured light/dark scrim, not the raw wallpaper.
+    const lightSurface=document.documentElement.dataset.theme==='light';
+    const base=lightSurface?[226,244,244]:[21,51,66];
+    const effective=Math.min(.90,opacity*.87);
+    const candidates=[[255,255,255],[0,0,0]].map(w=>base.map((c,i)=>c*effective+w[i]*(1-effective)));
+    const lowWhite=Math.min(...candidates.map(c=>contrast(c,[255,255,255])));
+    const lowDark=Math.min(...candidates.map(c=>contrast(c,[11,35,32])));
+    useLight=lightSurface?false:lowWhite>=lowDark;
+  }
+  if(cfg.widgetTheme!=='liquid'&&opacity>=.75&&contrast(mid,[255,255,255])>=4.5)useLight=true;
   const textMode=cfg.widgetText==='light'?'light':cfg.widgetText==='dark'?'dark':useLight?'light':'dark';
   const t=weather.city===cfg.city&&weather.updated&&Date.now()-weather.updated<6*3600_000&&Number.isFinite(+weather.temperature)?`${Math.round(weather.temperature)}°`:'--°';
   const desc=weatherDesc(weather.code);
@@ -504,7 +515,7 @@ function widgetPreview(){
   }
   // Use the same opacity on BOTH gradient stops as the native Canvas.
   const face=arr=>`rgba(${arr.map(v=>Math.round(v)).join(',')},${opacity})`;
-  return `<div class="widget-stage ${h(type)} ${textMode} ${opacity===0?'transparent':''}" data-bg="${bg}" data-accent="${valid}" data-top="${face(top)}" data-bottom="${face(bottom)}">${inner}${mascotForDay(info)&&!['month','week'].includes(type)?mascotImg(info,'wp-mascot-floating'):''}</div>`;
+  return `<div class="widget-stage ${h(type)} ${textMode} ${opacity===0?'transparent':''} ${cfg.widgetTheme==='liquid'?'liquid-glass':'jade-glass'}" data-bg="${bg}" data-accent="${valid}" data-top="${face(top)}" data-bottom="${face(bottom)}">${inner}${mascotForDay(info)&&!['month','week'].includes(type)?mascotImg(info,'wp-mascot-floating'):''}</div>`;
 }
 function widgetScreen(){
   const weather=st.weather||{};
@@ -523,7 +534,10 @@ function widgetScreen(){
       <small>${h(widgetTypes.find(t=>t[0]===cfg.widgetStyle)?.[2]||'')}</small></label>
       <button class="icon-button" data-action="widget-style-step" data-delta="1" aria-label="Mẫu tiếp theo">${ic('chevron-right')}</button></div>
     <button type="button" class="button full hub-primary" data-action="pin-widget">${ic('plus')} Thêm widget đã chọn vào màn hình</button>` : st.widgetGroup==='colors'?`    <div class="section-head"><h2>${ic('sun')} Màu nền & độ trong suốt</h2></div>
-    <div class="card widget-controls luxe-controls"><button class="color-picker-open" data-action="open-color-picker" type="button">
+    <div class="card material-settings" aria-label="Chất liệu widget"><b>Chất liệu widget</b><p>Giữ 10 bố cục hiện có; chỉ thay chất liệu, phản chiếu và viền kính.</p>
+    <div class="material-choices" role="group" aria-label="Chọn chất liệu widget">
+    ${[['jade','Ngọc lục bảo','Nền ngọc trầm ấm'],['liquid','Liquid Glass 3D','Kính mờ · phản chiếu ánh sáng']].map(([id,label,sub])=>`<button type="button" data-action="set-widget-material" data-material="${id}" class="material-choice ${cfg.widgetTheme===id?'active':''}" aria-pressed="${cfg.widgetTheme===id}"><span class="material-gem ${id}"></span><b>${label}</b><small>${sub}</small></button>`).join('')}</div></div>
+    <div class="card widget-controls luxe-controls"><button class="color-picker-open data-action="open-color-picker" type="button">
       <span class="color-picker-swatch" data-widget-color="${h(cfg.widgetColor)}"></span>
       <span class="grow"><b>Chọn màu từ bảng màu</b><small>Kéo bảng sắc độ, chọn màu và nhập HEX</small></span>
       <code>${h(cfg.widgetColor.toUpperCase())}</code>${ic('chevron-right')}</button>
@@ -537,11 +551,16 @@ function widgetScreen(){
     <div class="weather-data-grid"><div><b>${h(temp)}</b><small>${h(weatherDesc(weather.code))}</small></div><div><b>${weather.humidity??'--'}%</b><small>Độ ẩm</small></div><div><b>${weather.wind??'--'}</b><small>Gió km/h</small></div><div><b>${weather.max??'--'}°</b><small>Nhiệt độ cao</small></div></div>
     <div class="tiny-line">${ic('clock')} ${weather.updated?`Cập nhật: ${h(new Date(weather.updated).toLocaleString('vi-VN'))}`:'Chưa có bản tin thời tiết.'}</div>
     <div class="tiny-line">${ic('shield')} Không dùng GPS. Thời tiết từ Open-Meteo; cập nhật định kỳ, có thể trễ do giới hạn pin.</div></div>
-    <div class="stack"><button class="button full reference-preset" data-action="widget-reference-preset">${ic('sparkles')} Áp dụng giao diện nổi bật như ảnh mẫu</button>
+    <div class="stack"><button class="button full material-apply" data-action="sync-widget-material">${ic('sparkles')} Áp dụng chất liệu đang chọn cho ứng dụng & widget</button>
+    <button class="button full reference-preset" data-action="widget-reference-preset">${ic('sparkles')} Áp dụng giao diện nổi bật như ảnh mẫu</button>
     <div class="widget-preset-help">Nền xanh ngọc đậm 100%, số âm lịch vàng sáng, chữ trắng rõ ràng. Tự cập nhật cả widget đã cài, giữ nguyên kiểu và kích thước.</div>
-    <button class="button ghost full" data-action="widget-apply-all">${ic('refresh')} Áp dụng màu cho các widget đã cài</button></div>
+    <button class="button ghost full" data-action="widget-apply-all">${ic('refresh')} Áp dụng màu & chất liệu cho các widget đã cài</button></div>
     <div class="notice">${ic('info')} Mẫu lịch tháng có nút « / ‹ / ⌂ / › / » để lùi năm, lùi tháng, trở về hôm nay, tiến tháng và tiến năm. Tô màu hôm nay; Thứ bảy, Chủ nhật, rằm, mùng 1 và ngày có sự kiện dùng ký hiệu riêng. Kéo widget lớn hơn để xem đủ 6 hàng ngày.</div>`:`    <div class="section-head"><h2>${ic('settings')} Giao diện ứng dụng</h2></div>
     <div class="card"><div class="choices">${[['auto','Tự động','sparkles'],['light','Sáng','sun'],['dark','Tối','moon']].map(([id,name,i])=>`<button class="choice ${cfg.theme===id?'active':''}" data-action="app-theme" data-theme="${id}">${ic(i)} ${name}</button>`).join('')}</div></div>
+    <div class="card material-settings"><b>Chất liệu trong ứng dụng</b><p>Giao diện kính mờ hỗ trợ cả theme sáng và tối, tăng độ rõ của chữ trên nền kính.</p>
+    <div class="material-choices" role="group" aria-label="Chọn chất liệu ứng dụng">
+    ${[['jade','Ngọc lục bảo','Giữ giao diện hiện tại'],['liquid','Liquid Glass 3D','Kính mờ · phản chiếu 3D']].map(([id,label,sub])=>`<button type="button" data-action="set-app-material" data-material="${id}" class="material-choice ${cfg.appMaterial===id?'active':''}" aria-pressed="${cfg.appMaterial===id}"><span class="material-gem ${id}"></span><b>${label}</b><small>${sub}</small></button>`).join('')}</div>
+    <button type="button" class="button full material-apply" data-action="sync-material">${ic('sparkles')} Đồng bộ chất liệu này cho ứng dụng và 10 widget</button></div>
     <div class="section-head"><h2>${ic('shield')} Dữ liệu & thiết bị</h2></div>
     <div class="card"><div class="settings-row"><div class="icon-circle">${ic('download')}</div><div class="grow"><b>Sao lưu sự kiện</b><small>Xuất dữ liệu JSON do bạn quản lý.</small></div><button class="button tiny ghost" data-action="export">${ic('download')} Xuất</button></div>
       <div class="settings-row"><div class="icon-circle gold">${ic('upload')}</div><div class="grow"><b>Khôi phục sự kiện</b><small>Nhập tệp sao lưu Hyper Lịch Âm.</small></div><button class="button tiny ghost" data-action="import">${ic('upload')} Nhập</button></div>
@@ -723,13 +742,19 @@ function handleAction(el){
   if(a==='cycle-theme'){cfg.theme=cfg.theme==='auto'?'light':cfg.theme==='light'?'dark':'auto';persist();render();return;}
   if(a==='notify-permission'){if(native){if(st.permissions.notifications)AndroidApp.openAppSettings();else AndroidApp.requestNotifications();}else toast('Chỉ dùng được khi cài trên Android');return;}
   if(a==='exact-permission'){if(native){if(st.permissions.exact)toast('Đã có quyền báo đúng giờ');else AndroidApp.requestExactAlarm();}else toast('Chỉ dùng được khi cài trên Android');return;}
+  if(a==='set-widget-material'){cfg.widgetTheme=el.dataset.material==='liquid'?'liquid':'jade';cfg.widgetText='auto';if(persist()){render();toast('Đã chọn chất liệu widget; chạm Áp dụng để cập nhật widget đã cài');}return;}
+  if(a==='set-app-material'){cfg.appMaterial=el.dataset.material==='liquid'?'liquid':'jade';if(persist())render();return;}
+  if(a==='sync-widget-material'){cfg.appMaterial=cfg.widgetTheme==='liquid'?'liquid':'jade';cfg.widgetText='auto';if(!persist())return;
+    if(native)AndroidApp.applyWidgetStyles();render();toast('Đã áp dụng chất liệu cho ứng dụng và widget');return;}
+  if(a==='sync-material'){cfg.widgetTheme=cfg.appMaterial==='liquid'?'liquid':'jade';cfg.widgetText='auto';if(!persist())return;
+    if(native)AndroidApp.applyWidgetStyles();render();toast('Đã đồng bộ chất liệu và màu chữ tự động');return;}
   if(a==='widget-reference-preset'){
-    cfg.widgetColor='#087564';cfg.widgetOpacity=100;cfg.widgetTransparent=false;cfg.widgetText='light';
+    cfg.widgetColor='#087564';cfg.widgetOpacity=100;cfg.widgetTransparent=false;cfg.widgetText='auto';cfg.widgetTheme='jade';
     if(!persist())return;
     if(native)AndroidApp.applyWidgetStyles();
     render();toast('Đã chọn nền ngọc nổi bật và đồng bộ widget');return;
   }
-  if(a==='widget-apply-all'){if(native){AndroidApp.applyWidgetStyles();toast('Đã gửi lệnh cập nhật widget đã cài');}else toast('Chỉ dùng trên Android');return;}
+  if(a==='widget-apply-all'){if(!persist())return;if(native){AndroidApp.applyWidgetStyles();toast('Đã đồng bộ màu, chất liệu và độ tương phản với widget đã cài');}else toast('Chỉ dùng trên Android');return;}
   if(a==='pin-widget'){if(native){AndroidApp.pinWidget();}else toast('Widget chỉ có trong ứng dụng Android');return;}
   if(a==='refresh-weather'){if(native){AndroidApp.refreshWeather();toast('Đang làm mới thời tiết');}else toast('Chỉ cập nhật trên điện thoại Android');return;}
   if(a==='export'){const backup=JSON.stringify({format:'hyperlicham-backup',version:2,exportedAt:new Date().toISOString(),events,cfg},null,2);
@@ -780,6 +805,8 @@ window.hyperImportData=function(json){
     cfg.widgetOpacity=Math.max(0,Math.min(100,Number(cfg.widgetOpacity??94)));
     cfg.widgetTransparent=Boolean(cfg.widgetTransparent);
     cfg.widgetText=['auto','light','dark'].includes(cfg.widgetText)?cfg.widgetText:'auto';
+    cfg.widgetTheme=cfg.widgetTheme==='liquid'?'liquid':'jade';
+    cfg.appMaterial=cfg.appMaterial==='liquid'?'liquid':'jade';
     cfg.theme=['light','dark','auto'].includes(cfg.theme)?cfg.theme:'auto';
     cfg.lead=[0,1,2,3,7].includes(+cfg.lead)?Number(cfg.lead):1;
     cfg.reminderTime1=/^([01]\d|2[0-3]):[0-5]\d$/.test(cfg.reminderTime1)?cfg.reminderTime1:'08:00';

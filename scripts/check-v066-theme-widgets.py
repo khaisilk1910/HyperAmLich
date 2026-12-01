@@ -16,7 +16,7 @@ assert '--back-mid:#073e38' in css and '--back-mid:#e4f5e9' in css
 assert '#app-shell' in css and 'linear-gradient(161deg' in css
 assert '.topbar:before' in css and '.jade-home-title' in css
 assert "a==='widget-reference-preset'" in js
-for item in ("cfg.widgetColor='#087564'",'cfg.widgetOpacity=100','cfg.widgetTransparent=false',"cfg.widgetText='light'"):
+for item in ("cfg.widgetColor='#087564'",'cfg.widgetOpacity=100','cfg.widgetTransparent=false',"cfg.widgetText='auto'"):
     assert item in js,item
 assert 'AndroidApp.applyWidgetStyles()' in js
 assert 'style="--wp-top:' not in js  # previously blocked by CSP
@@ -35,7 +35,8 @@ assert 'Math.round(189f*backgroundOpacity/100f)' in java
 assert 'Math.round(176f*backgroundOpacity/100f)' in java
 assert 'Math.round(239f*backgroundOpacity/100f)' in java
 assert 'canvas.clipPath(clip);' in java
-assert 'p.setStrokeWidth(8f)' in java and 'p.setStrokeWidth(1.65f)' in java
+assert 'private void drawCardFrame()' in java and 'withAlpha(Color.WHITE' in java
+assert 'p.setStrokeWidth(8f)' not in java  # v0.7.2 removes permanently glowing cyan outline
 assert 'private void goldOutline(' in java and 'private void premiumLunarNumber(' in java
 assert 'Paint.FontMetrics fm=p.getFontMetrics()' in java
 assert 'final float rowH=Math.max(29.6f,(H-133f)/6f);' in java and 'float foot=H-26f;' in java
@@ -43,4 +44,4 @@ assert 'STYLES = {"hero","month","agenda","lunar","minimal"' in java
 assert len(re.findall(r'<receiver android:name="\.',(A/'AndroidManifest.xml').read_text()))>=10
 assert re.search(r'versionCode\s*=\s*(2[2-9]|[3-9][0-9])',gradle) and re.search(r'versionName\s*=\s*"(?:0\.6\.[6-9]|0\.7\.\d+)"',gradle)
 assert 'targetSdk = 37' in gradle and 'minSdk = 26' in gradle
-print('PASS: dark/light gradient themes, Android bars, CSSOM previews, reference preset, 10 rounded widget designs, 6-row month and transparent options.')
+print('PASS: dark/light themes, Android bars, preview CSSOM, 10 rounded widgets without fixed cyan rim, 6-row month and transparent options.')

@@ -1,3 +1,7 @@
+## v0.7.2 — Liquid Glass 3D (tùy chọn, không thay bố cục)
+
+Bỏ viền xanh cyan cố định xung quanh 10 widget; bổ sung vật liệu **Liquid Glass 3D** với nền kính bán trong suốt, phản sáng trắng và chữ tự động tương phản theo theme. Giao diện trong ứng dụng có hiệu ứng `backdrop-filter` với phương án dự phòng; widget launcher chỉ dùng Canvas mô phỏng kính mờ vì RemoteViews không thể lấy hình nền để làm mờ thật. Chọn ở **Tiện ích → Widget & giao diện → Màu & thời tiết / Ứng dụng & dữ liệu**, sau đó **Áp dụng**. Xem [thay đổi và giới hạn](CHANGELOG-v0.7.2.md). Bản nguồn chưa kiểm chứng APK trực tiếp trên HyperOS 4.
+
 ## v0.7.0 — Linh vật 12 con giáp Việt Nam (Mão = Mèo)
 
 Bổ sung 12 ảnh WebP riêng để hiển thị linh vật theo **Địa Chi của ngày** từ lõi lịch Rust, không suy từ số ngày âm. **Mão hiển thị Mèo Việt Nam**; Sửu hiển thị Trâu. Trong ứng dụng có thẻ linh vật bên dưới khối ngày âm, hình nhỏ trong phần thông tin ngày được chọn và bản xem trước của cả 10 widget. Widget launcher Android vẽ hình linh vật tĩnh bằng Canvas sau lớp nền, tránh che chữ và không lặp cập nhật gây hao pin. Trong WebView và bản HTML mẫu, linh vật có chuyển động nổi nhẹ và đốm sáng; tự vô hiệu khi người dùng bật `prefers-reduced-motion`.

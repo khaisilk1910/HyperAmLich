@@ -105,7 +105,9 @@ pub fn normalize(raw: &str) -> Result<Value, String> {
     let cfg = input.get("cfg").unwrap_or(&Value::Null);
     // Migration keeps legacy widgetTheme but new widgets use editable palettes and ten layouts.
     let widget_theme = cfg.get("widgetTheme").and_then(Value::as_str).unwrap_or("glass");
-    let widget_theme = if ["glass", "jade", "dark", "classic", "clear"].contains(&widget_theme) { widget_theme } else { "glass" };
+    let widget_theme = if ["glass", "jade", "dark", "classic", "clear", "liquid"].contains(&widget_theme) { widget_theme } else { "jade" };
+    let app_material = cfg.get("appMaterial").and_then(Value::as_str).unwrap_or("jade");
+    let app_material = if ["jade", "liquid"].contains(&app_material) {app_material} else {"jade"};
     let widget_style = cfg.get("widgetStyle").and_then(Value::as_str).unwrap_or("hero");
     let widget_style = if ["hero", "month", "agenda", "lunar", "minimal", "weather",
             "classic", "neon", "week", "month_pro"].contains(&widget_style) { widget_style } else { "hero" };
@@ -127,7 +129,7 @@ pub fn normalize(raw: &str) -> Result<Value, String> {
     Ok(json!({"version":2,"events":events,"cfg":{
         "m1":cfg.get("m1").and_then(Value::as_bool).unwrap_or(true),
         "ram":cfg.get("ram").and_then(Value::as_bool).unwrap_or(true),
-        "lead":lead,"theme":theme,"widgetTheme":widget_theme,"city":city,
+        "lead":lead,"theme":theme,"appMaterial":app_material,"widgetTheme":widget_theme,"city":city,
         "widgetStyle":widget_style,"widgetColor":widget_color,"widgetOpacity":widget_opacity,
         "widgetTransparent":widget_transparent,"widgetText":widget_text,
         "reminderTime1":time1,"reminderTime2":time2,"reminderTime2Enabled":time2_enabled
