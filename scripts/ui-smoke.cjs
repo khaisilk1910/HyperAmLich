@@ -12,9 +12,9 @@ const elements=new Map();
 function get(s){if(!elements.has(s))elements.set(s,new Element());return elements.get(s)}
 const document={documentElement:{dataset:{}},querySelector:get,getElementById:id=>get('#'+id),querySelectorAll(){return []},
   addEventListener(){},createElement(){return new Element()}};
-const storage=new Map();const window={matchMedia(){return {matches:false,addEventListener(){}}},confirm(){return true}};
+const storage=new Map();const window={matchMedia(){return {matches:false,addEventListener(){}}},addEventListener(){},confirm(){return true}};
 const ctx=vm.createContext({window,document,localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},
- Date,Intl,Math,JSON,Number,String,Array,Map,Set,RegExp,console,setInterval(){},setTimeout(){return 1},clearTimeout(){},
+ Date,Intl,Math,JSON,Number,String,Array,Map,Set,RegExp,console,setInterval(){},setTimeout(){return 1},clearTimeout(){},requestAnimationFrame(){},
  URL,Blob,crypto:require('node:crypto').webcrypto});
 const extraFile=path.resolve(__dirname,'../android/app/src/main/assets/reference-features.js');
 vm.runInContext(fs.readFileSync(extraFile,'utf8'),ctx,{filename:extraFile});

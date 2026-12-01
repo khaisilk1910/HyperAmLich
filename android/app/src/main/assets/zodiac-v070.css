@@ -1,0 +1,62 @@
+/* HyperLichAm v0.7.0 — Vietnamese 12 zodiac mascots (Mão = mèo). */
+[data-jade-hero] .zodiac-day-strip{grid-column:1/-1;display:flex;align-items:center;gap:9px;min-height:61px;
+ margin-top:11px;padding:4px 9px 4px 4px;border-top:1px solid #f5d1888c;border-radius:0 0 15px 15px;
+ background:linear-gradient(90deg,#034c40cc,#07665066);position:relative;z-index:1;min-width:0}
+.zodiac-day-art{width:62px;height:58px;flex:none;display:flex;align-items:center;justify-content:center;
+ border-radius:13px;background:radial-gradient(circle,#0c84733d,#003a310b)}
+.mascot-img{width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 2px 4px #001d26bb)}
+.zodiac-day-art .mascot-img{animation:mascot-float 3.4s ease-in-out infinite;transform-origin:50% 86%}
+.zodiac-day-info{min-width:0;display:flex;flex-direction:column;gap:3px;line-height:1.2}
+.zodiac-day-info small{font-size:9px;color:#fbe5b3;letter-spacing:.6px;font-weight:800}
+.zodiac-day-info strong{font-size:12.5px;color:#fffef0;font-weight:850;overflow-wrap:anywhere}
+.zodiac-day-info>span{font-size:9px;color:#b6e8dd}
+.zodiac-sparkle{font-size:21px;color:#ffe2a6;margin-left:auto;animation:mascot-twinkle 2.9s ease-in-out infinite}
+.detail-top .detail-mascot{width:49px;height:49px;flex:0 0 49px;object-fit:contain;animation:mascot-float 3.4s ease-in-out infinite}
+.page-widget .widget-stage{position:relative}
+.page-widget .widget-stage .wp-mascot-chip{position:absolute;display:flex;align-items:center;gap:1px;
+ width:55px;height:39px;padding:2px 4px 2px 2px;right:6px;bottom:5px;
+ background:linear-gradient(135deg,#074738e8,#05342bcf);border:1px solid #deb96a9e;
+ border-radius:12px;color:#ffdc9e;font-size:10px;font-weight:900;z-index:3;pointer-events:none;
+ box-shadow:0 1px 5px #001818a8}
+.page-widget .wp-mascot-chip img{width:33px;height:33px;object-fit:contain;animation:mascot-float 3.4s ease-in-out infinite}
+.page-widget .widget-stage.month .wp-mascot-chip{bottom:auto;top:53px;right:8px;transform:scale(.72);transform-origin:100% 0}
+.page-widget .widget-stage.week .wp-mascot-chip{bottom:auto;top:44px;right:5px;transform:scale(.74);transform-origin:100% 0}
+.page-widget .widget-stage.hero .wp-mascot-chip{right:auto;left:9px;bottom:5px;transform:scale(.83);transform-origin:0 100%}
+@keyframes mascot-float{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-3px) rotate(1.7deg)}}
+@keyframes mascot-twinkle{0%,100%{opacity:.45;transform:scale(.9)}50%{opacity:1;transform:scale(1.08)}}
+@media(max-width:355px){.zodiac-day-info>span{display:none}.zodiac-day-art{width:51px;height:48px}.zodiac-day-info strong{font-size:11px}}
+@media(prefers-reduced-motion:reduce){.mascot-img,.detail-mascot,.zodiac-sparkle,.wp-mascot-chip img{animation:none!important}}
+
+.ref-zodiac-pair{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:10px 0}
+.ref-zodiac-animal{display:flex;gap:6px;align-items:center;border:1px solid #f2d28d94;
+ border-radius:16px;padding:6px;background:linear-gradient(140deg,#0b7060bb,#03443f)}
+.ref-zodiac-animal .mascot-img{width:59px;height:54px;flex:none;animation:mascot-float 3.4s ease-in-out infinite}
+.ref-zodiac-animal span{display:flex;flex-direction:column;gap:4px;min-width:0}
+.ref-zodiac-animal small{font-size:9px;color:#ffe4aa;font-weight:850}
+.ref-zodiac-animal b{font-size:12px;color:#fff9e6}
+@media(max-width:349px){.ref-zodiac-animal{flex-direction:column;text-align:center}.ref-zodiac-animal b{font-size:11px}}
+
+/* v0.7.1: ONE unobtrusive location, at the lunar plate's lower-right edge.
+   Image is alpha-only. No background chip, circle or visible zodiac caption. */
+[data-jade-hero]{position:relative}
+[data-jade-hero] .hero-corner-mascot{
+  position:absolute;z-index:3;pointer-events:none;object-fit:contain;
+  width:clamp(40px,13vw,63px);height:auto;
+  left:calc(48% - clamp(40px,13vw,63px));bottom:3px;
+  filter:drop-shadow(0 3px 4px #001e1f89);
+  animation:mascot-float 3.5s ease-in-out infinite;
+}
+@media(max-width:360px){[data-jade-hero] .hero-corner-mascot{width:clamp(35px,12vw,45px);left:calc(48% - clamp(35px,12vw,45px));bottom:2px}}
+@media(min-width:680px){[data-jade-hero] .hero-corner-mascot{width:65px;left:calc(45% - 68px);bottom:8px}}
+.page-widget .widget-stage>.wp-mascot-floating{position:absolute;z-index:3;pointer-events:none;
+  object-fit:contain;width:clamp(37px,14%,65px);height:auto;
+  left:calc(46% - clamp(37px,14%,65px));bottom:6px;
+  filter:drop-shadow(0 2px 4px #001f1980);animation:mascot-float 3.5s ease-in-out infinite}
+.page-widget .widget-stage.agenda>.wp-mascot-floating,
+.page-widget .widget-stage.month_pro>.wp-mascot-floating{left:32%;bottom:37%;width:10%}
+.page-widget .widget-stage.weather>.wp-mascot-floating{left:86%;bottom:27%;width:10%}
+.page-widget .widget-stage.lunar>.wp-mascot-floating{left:75%;bottom:24%;width:10%}
+.page-widget .widget-stage.classic>.wp-mascot-floating,
+.page-widget .widget-stage.minimal>.wp-mascot-floating,
+.page-widget .widget-stage.neon>.wp-mascot-floating{left:37%;bottom:20%;width:10%}
+@media(prefers-reduced-motion:reduce){[data-jade-hero] .hero-corner-mascot,.page-widget .widget-stage>.wp-mascot-floating{animation:none!important}}

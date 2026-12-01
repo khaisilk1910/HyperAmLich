@@ -118,8 +118,13 @@ const ReferenceFeatures = (() => {
     const birthdayPassed=TODAY.month>birth.month||(TODAY.month===birth.month&&TODAY.day>=birth.day);
     const age=TODAY.year-birth.year-(birthdayPassed?0:1);
     const ageText=age>=0?`${age} tuổi dương lịch`:'Ngày sinh ở tương lai';
+    const birthYearAnimal=mascotForDay({dayCanChi:info.lunar.yearName});
+    const birthDayAnimal=mascotForDay(info);
+    const mascotCard=(a,label)=>a?`<div class="ref-zodiac-animal"><img class="mascot-img" src="zodiac/${a[2]}.webp" alt="Linh vật ${h(a[1])}"><span><small>${label}</small><b>${h(a[1])} · ${h(a[0])}</b></span></div>`:'';
+
     return `<div class="ref-heading"><h2>${ic('star')} Con giáp & tuổi</h2><p>Tra tuổi âm theo chính ngày sinh (đặc biệt trước/sau Tết), không lấy năm dương làm năm âm.</p></div>
       <label class="field ref-date-field"><span>Ngày sinh dương lịch</span><input type="date" data-action="ref-birth-date" id="ref-birth-date" min="1900-01-01" max="2100-12-31" value="${formDate(birth)}"></label>
+      <div class="ref-zodiac-pair">${mascotCard(birthYearAnimal,'CON GIÁP TUỔI ÂM')}${mascotCard(birthDayAnimal,'LINH VẬT NGÀY SINH')}</div>
       <div class="ref-info-slab"><span>CAN CHI NĂM ÂM</span><strong>${h(info.lunar.yearName)}</strong><small>Âm lịch ngày sinh: ${info.lunar.day}/${info.lunar.month}/${info.lunar.year}${info.lunar.leap?' nhuận':''}</small></div>
       <div class="ref-paired">${labelLine('Tuổi',''+ageText)}${labelLine('Can Chi ngày',info.dayCanChi)}${labelLine('Chi đối xung',info.xungChi||'—')}${labelLine('Cung hoàng đạo Tây',westernSign(birth.day,birth.month))}</div>
       <p class="ref-footnote">Can Chi và con giáp là dữ liệu lịch; các diễn giải vận mệnh chỉ mang tính văn hóa, không dự đoán cuộc sống cá nhân.</p>`;

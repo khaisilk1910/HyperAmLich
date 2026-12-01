@@ -9,6 +9,31 @@ const h = x => String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':
 const ic = (n,extra='') => `<svg class="ico ${extra}" aria-hidden="true"><use href="#i-${n}"></use></svg>`;
 const parse = (s,otherwise={}) => {try{return JSON.parse(s)}catch{return otherwise}};
 const weekdayShort = ['CN','T2','T3','T4','T5','T6','T7'];
+// Vietnamese zodiac: Mão is CAT (mèo), Sửu is water buffalo, not rabbit/ox.
+// Date -> mascot uses Rust's dayCanChi; never infer it from lunar day number.
+const VIET_ZODIAC=[
+  ['Tý','Chuột','ty'],['Sửu','Trâu','suu'],['Dần','Hổ','dan'],['Mão','Mèo','mao'],
+  ['Thìn','Rồng','thin'],['Tỵ','Rắn','tysnake'],['Ngọ','Ngựa','ngo'],['Mùi','Dê','mui'],
+  ['Thân','Khỉ','than'],['Dậu','Gà','dau'],['Tuất','Chó','tuat'],['Hợi','Lợn','hoi']
+];
+function mascotForDay(info){
+  const text=String(info?.dayCanChi||'').trim().normalize('NFC');
+  const chi=text.split(/\s+/).at(-1);
+  return VIET_ZODIAC.find(row=>row[0]===chi)||null;
+}
+function mascotImg(info,extra=''){
+  const z=mascotForDay(info);return z?`<img class="mascot-img ${extra}" src="zodiac/${z[2]}.webp" alt="Linh vật ${h(z[1])} của ngày ${h(z[0])}" loading="lazy">`:'';
+}
+function mascotStrip(info){
+  const z=mascotForDay(info);if(!z)return '';
+  return `<div class="zodiac-day-strip" aria-label="Linh vật ngày ${h(z[0])}: ${h(z[1])}">
+    <span class="zodiac-day-art">${mascotImg(info)}</span>
+    <span class="zodiac-day-info"><small>LINH VẬT NGÀY ${h(z[0].toUpperCase())}</small>
+      <strong>${h(z[1])} · Ngày ${h(info.dayCanChi)}</strong>
+      <span>12 con giáp Việt Nam · Địa Chi ngày từ lịch Rust</span></span>
+    <span class="zodiac-sparkle" aria-hidden="true">✦</span></div>`;
+}
+
 const CACHE = new Map();
 const tabNames = [
   {id:'calendar',title:'Lịch',icon:'calendar'}, {id:'events',title:'Sự kiện',icon:'bell'},
@@ -150,7 +175,36 @@ function render(){
   const views={calendar:calendarScreen,events:eventsScreen,convert:convertScreen,good:goodScreen,widget:widgetScreen};
   $('#screen').innerHTML=`<div class="page page-${st.tab}">${views[st.tab]()}</div>`;
   if(st.tab==='widget'){syncWidgetPreviewCSS();}
+  if(st.tab==='calendar')requestAnimationFrame(fitHomeMascot);
 }
+// Preserve the existing two-column lunar card. Float the image against the
+// lower-right edge of the left lunar plate, but never on top of actual text.
+function fitHomeMascot(){
+  const card=document.querySelector('[data-jade-hero]');
+  const img=card?.querySelector('.hero-corner-mascot');
+  if(!card||!img||card.clientWidth<120)return;
+  const forbidden=[...card.querySelectorAll('.hero-date-label,.hero-date strong,.hero-date small,.hero-solar-day,.hero-year,.hero-facts span,.hero-weekday,.hero-holiday')];
+  const r=card.getBoundingClientRect();
+  let size=Math.min(card.clientWidth*.145,card.clientHeight*.22,65);
+  const bottom=Math.max(2,card.clientHeight*.014);
+  const right=card.clientWidth*.487;
+  const collide=(a,b)=>a.left<b.right+2&&a.right>b.left-2&&a.top<b.bottom+2&&a.bottom>b.top-2;
+  let safe=false;
+  for(let i=0;i<18;i++){
+    img.style.width=size+'px';img.style.left=(right-size)+'px';img.style.bottom=bottom+'px';img.style.display='block';
+    const box=img.getBoundingClientRect();
+    safe=forbidden.every(el=>{
+      const ink=document.createRange();ink.selectNodeContents(el);
+      const rect=ink.getBoundingClientRect();return !rect.width||!collide(box,rect);
+    });
+    if(safe)break;
+    size*=.93;
+    if(size<32)break;
+  }
+  img.style.display=safe?'block':'none';
+  if(!img.complete)img.addEventListener('load',fitHomeMascot,{once:true});
+}
+window.addEventListener('resize',()=>requestAnimationFrame(fitHomeMascot));
 function bannerUpcoming(){
   const next=remindersNext(4).slice(0,2);
   if(!next.length)return '';
@@ -201,6 +255,7 @@ function calendarScreen(){
           <span>${ic('sparkles','s')} Trực ${h(today.truc||'—')}</span>
           ${today.star&&today.star!=='—'?`<span>${ic('star','s')} Sao ${h(today.star)}</span>`:''}</div>
         ${today.holiday?`<span class="hero-holiday">${ic('gift','s')} ${h(today.holiday)}</span>`:''}</div>
+      ${mascotImg(today,'hero-corner-mascot')}
     </section>
     ${homeWeatherCard()}
     ${ReferenceFeatures.dayMini(today)}
@@ -223,7 +278,7 @@ function detailCard(x,actions=false){
   if(!x)return '<div class="card">Ngày không hợp lệ.</div>';
   const l=x.lunar,s=x.solar,eventsToday=eventsOn(x);
   return `<div class="card detail-card luxe-detail"><div class="detail-top"><div class="detail-lunar"><strong>${l.day}</strong><span>THÁNG ${l.month}${l.leap?' N':''}</span></div>
-    <div class="grow"><h3>${h(s.weekday)}, ${pad(s.day)}/${pad(s.month)}/${s.year}</h3><p>Năm ${h(l.yearName)} · ${l.leap?'Tháng nhuận':'Tháng thường'}</p></div></div>
+    <div class="grow"><h3>${h(s.weekday)}, ${pad(s.day)}/${pad(s.month)}/${s.year}</h3><p>Năm ${h(l.yearName)} · ${l.leap?'Tháng nhuận':'Tháng thường'}</p></div>${mascotImg(x,'detail-mascot')}</div>
     <div class="detail-pills"><span class="pill ${x.score>=2?'':'gold'}">${ic('sparkles')} ${h(x.label)}</span>
     <span class="pill ${x.hoangDao?'':'slate'}">${ic('star')} ${x.hoangDao?'Hoàng đạo':'Hắc đạo'}</span>${x.holiday?`<span class="pill gold">${ic('gift')} ${h(x.holiday)}</span>`:''}</div>
     <div class="detail-grid"><div class="detail-field"><div class="field-label">${ic('sun','s')} Can Chi ngày</div><strong>${h(x.dayCanChi)}</strong></div>
@@ -449,7 +504,7 @@ function widgetPreview(){
   }
   // Use the same opacity on BOTH gradient stops as the native Canvas.
   const face=arr=>`rgba(${arr.map(v=>Math.round(v)).join(',')},${opacity})`;
-  return `<div class="widget-stage ${h(type)} ${textMode} ${opacity===0?'transparent':''}" data-bg="${bg}" data-accent="${valid}" data-top="${face(top)}" data-bottom="${face(bottom)}">${inner}</div>`;
+  return `<div class="widget-stage ${h(type)} ${textMode} ${opacity===0?'transparent':''}" data-bg="${bg}" data-accent="${valid}" data-top="${face(top)}" data-bottom="${face(bottom)}">${inner}${mascotForDay(info)&&!['month','week'].includes(type)?mascotImg(info,'wp-mascot-floating'):''}</div>`;
 }
 function widgetScreen(){
   const weather=st.weather||{};

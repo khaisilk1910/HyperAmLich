@@ -28,6 +28,11 @@ import java.util.TimeZone;
  */
 final class WidgetArtwork {
     private static final Map<String,Bitmap> LUXE_ICON_CACHE = new HashMap<>();
+    // Vietnamese Earthly Branches: Mão is mèo (cat), not rabbit.
+    private static final String[] ZODIAC_CHI={"Tý","Sửu","Dần","Mão","Thìn","Tỵ","Ngọ","Mùi","Thân","Dậu","Tuất","Hợi"};
+    private static final String[] ZODIAC_IMG={"ty","suu","dan","mao","thin","tysnake","ngo","mui","than","dau","tuat","hoi"};
+    private static final Map<String,Bitmap> ZODIAC_CACHE=new HashMap<>();
+
     static final String[] STYLES = {"hero","month","agenda","lunar","minimal",
             "weather","classic","neon","week","month_pro"};
     static final int MAX_PIXELS = 520_000; // 2.08 MB ARGB_8888 per update, well below a phone screen budget.
@@ -244,6 +249,7 @@ final class WidgetArtwork {
             weatherIcon(rx+10f,H-28f,.5f);
             truncate(temp()+" "+city(),rx+26f,H-23f,rw-29f,11.5f,secondary,true);
         }
+            mascotBadge(leftRight-9f,H-18f,Math.min(40f,Math.max(24f,H*.24f)));
     }
     /** Portrait and tall resized widgets gain a vertically stacked layout. */
     private void tallDailyCard(){
@@ -263,6 +269,7 @@ final class WidgetArtwork {
         if(H-y>93f)truncate("Ngày "+dayStem()+" · Tháng "+monthStem(),27,y+76f,348,12.5f,secondary,true);
         if(H-y>122f)truncate(goodDay(),27,y+99f,346,12.5f,blue,true);
         if(H-y>147f)truncate("Sao "+today.optString("star",""),27,y+122f,345,12,gold,false);
+            mascotBadge(350f,lunarBottom-20f,47f);
     }
     /** At a very short calendar height, show an accurate seven-day strip. */
     private void compactMonthCard(){
@@ -289,6 +296,7 @@ final class WidgetArtwork {
                 txtCenter(moon.optInt("day")==1?"1/"+moon.optInt("month"):String.valueOf(moon.optInt("day")),
                     x,lunarY,9.5f,secondary,false);
         }
+            mascotBadge(213f,21f,25f);
     }
     private void compactWeekCard(){
         txt("TUẦN NÀY",16,23,14,foreground,true);
@@ -309,6 +317,7 @@ final class WidgetArtwork {
             if(moon!=null && H>105f)
                 txtCenter(String.valueOf(moon.optInt("day")),cx,lunarY,9.5f,secondary,false);
         }
+            mascotBadge(205f,19f,25f);
     }
     /** Narrow, tall resize: a readable vertical week instead of microscopic columns. */
     private void stackedWeekCard(boolean monthMode){
@@ -338,6 +347,7 @@ final class WidgetArtwork {
             }
             if(i<6)line(24,y+rowHeight-2f,376,y+rowHeight-2f,withAlpha(foreground,38),.8f);
         }
+            mascotBadge(monthMode?366f:242f,43f,27f);
     }
     private void tallWeekCard(){
         // The week remains 7 exact columns; only its vertical padding grows.
@@ -657,6 +667,43 @@ final class WidgetArtwork {
         canvas.drawBitmap(icon,new Rect(0,0,icon.getWidth(),icon.getHeight()),
             new RectF(centerX-size/2f,centerY-size/2f,centerX+size/2f,centerY+size/2f),p);
     }
+    /** Static mascot art for RemoteViews; HTML's gentle motion is kept in WebView.
+     * The branch comes ONLY from the Rust-returned dayCanChi string. */
+    private void mascotBadge(float cx,float cy,float size){
+        final String dayStem=today.optString("dayCanChi","").trim();
+        int index=-1;
+        for(int i=0;i<ZODIAC_CHI.length;i++){
+            if(dayStem.equals(ZODIAC_CHI[i]) || dayStem.endsWith(" "+ZODIAC_CHI[i])){index=i;break;}
+        }
+        if(index<0)return; // unknown date: no misleading zodiac image
+        final String name=ZODIAC_IMG[index];
+        Bitmap image;
+        synchronized(ZODIAC_CACHE){
+            image=ZODIAC_CACHE.get(name);
+            if(image==null){
+                try(InputStream stream=context.getAssets().open("zodiac/"+name+".webp")){
+                    BitmapFactory.Options options=new BitmapFactory.Options();
+                    options.inPreferredConfig=Bitmap.Config.ARGB_8888;
+                    image=BitmapFactory.decodeStream(stream,null,options);
+                    if(image!=null)ZODIAC_CACHE.put(name,image);
+                }catch(Exception ex){
+                    android.util.Log.w("HyperLichAmWidget","Mascot unavailable: "+name,ex);
+                }
+            }
+        }
+        if(image==null)return;
+        // Transparent mascot art only: no opaque badge disc, label or border.
+        // The renderer already uses a uniform coordinate scale for resizing.
+        // Limit the mascot on very short widgets; never grow it over text.
+        float renderSize=Math.min(size,Math.max(18f,Math.min(59f,H*.275f)));
+        if(H<105f || renderSize<19f)return;
+        p.reset();p.setAntiAlias(true);p.setFilterBitmap(true);
+        float actualAspect=(float)image.getWidth()/Math.max(1,image.getHeight());
+        float halfWidth=renderSize*.5f;
+        float halfHeight=renderSize/Math.max(.8f,actualAspect)*.5f;
+        canvas.drawBitmap(image,new Rect(0,0,image.getWidth(),image.getHeight()),
+            new RectF(cx-halfWidth,cy-halfHeight,cx+halfWidth,cy+halfHeight),p);
+    }
     private void heroCard(){
         // Reference design: luminous framed lunar date left; neatly stacked
         // real weather, solar date and Can Chi right. No lotus or clock.
@@ -687,6 +734,7 @@ final class WidgetArtwork {
         truncate("Ngày "+dayStem(),232,135,147,10.8f,secondary,true);
         truncate("Tháng "+monthStem(),232,148,148,10.6f,secondary,false);
         truncate(today.optString("label","")+"  |  Trực "+today.optString("truc",""),232,162,149,9.5f,blue,false);
+            mascotBadge(200f,141f,48f);
     }
     private void minimalCard(){
         // Editorial composition: oversized centered numeral, slim vertical divider,
@@ -705,6 +753,7 @@ final class WidgetArtwork {
         line(19,193,381,193,withAlpha(foreground,82),1);
         truncate(solarLine(),23,214,352,14,foreground,true);
         truncate(goodDay(),23,229,350,11,gold,false);
+            mascotBadge(172f,169f,38f);
     }
     private void lunarCard(){
         // Celestial dial: one strong lunar day in a luminous circular medallion.
@@ -721,6 +770,7 @@ final class WidgetArtwork {
         panel(18,197,382,235,13,withAlpha(Color.rgb(103,178,156),40));
         txtCenter(solarDateShort()+"  ·  Ngày "+dayStem(),200,213,12.5f,foreground,true);
         txtCenter("Tháng "+monthStem()+"  ·  Trực "+today.optString("truc",""),200,228,10.8f,gold,false);
+            mascotBadge(306f,169f,47f);
     }
     private void weatherCard(){
         // A proper weather-and-almanac pair: both columns have bounded content,
@@ -747,6 +797,7 @@ final class WidgetArtwork {
                 22,233,355,10.5f,secondary,false);
         }else truncate("Chưa có dữ liệu thời tiết   ·   Trực "+today.optString("truc",""),
                 22,233,355,10.5f,secondary,false);
+            mascotBadge(372f,158f,38f);
     }
     private void classicCard(){
         // Vietnamese traditional almanac ornaments, with the SAME jade/glow
@@ -767,6 +818,7 @@ final class WidgetArtwork {
         line(27,194,374,194,withAlpha(gold,138),1);
         truncate(today.optString("label","")+"  ·  Trực "+today.optString("truc",""),27,212,345,12.5f,foreground,true);
         truncate("Sao "+today.optString("star","")+"  ·  "+goodDay(),27,225,344,10.7f,gold,false);
+            mascotBadge(213f,171f,40f);
     }
     private void neonCard(){
         // Moon orbit has a turquoise light ring, ivory-gold date and the same
@@ -788,6 +840,7 @@ final class WidgetArtwork {
         line(20,190,380,190,withAlpha(gold,95),1);
         truncate("TRỰC "+today.optString("truc","")+"    ·    SAO "+today.optString("star",""),22,212,355,12,gold,true);
         truncate(solarLine(),22,229,355,11.5f,foreground,false);
+            mascotBadge(177f,174f,34f);
     }
     private void agendaCard(){
         // Event ledger with a framed lunar date and secondary facts above it.
@@ -818,6 +871,7 @@ final class WidgetArtwork {
         }
         line(20,367,380,367,withAlpha(foreground,66),1);
         truncate(solarLine(),23,380,352,12,secondary,true);
+            mascotBadge(194f,194f,41f);
     }
     private void proCard(){
         // Tall encyclopedia panel; the 20th lunar day remains the primary item.
@@ -839,6 +893,7 @@ final class WidgetArtwork {
             30,337,340,12,secondary,false);
         line(20,362,380,362,withAlpha(foreground,70),1);
         truncate(solarLine(),22,379,355,12,foreground,true);
+            mascotBadge(199f,229f,42f);
     }
     private void weekCard(){
         txt("TUẦN NÀY",18,29,15.3f,foreground,true);
@@ -867,6 +922,7 @@ final class WidgetArtwork {
         line(18,140,382,140,withAlpha(foreground,65),1f);
         truncate("Hôm nay: "+solarLine(),18,158,280,13,foreground,true);
         statusPill(306,148,380,165);
+            mascotBadge(173f,24f,31f);
     }
     /** A fixed-width weather pill; icon, temperature and city share one baseline. */
     private void compactWeatherPill(float l,float t,float r,float b){
@@ -976,6 +1032,7 @@ final class WidgetArtwork {
         dot(44,foot+5,4,red);txt("Sự kiện",54,foot+10,11,red,false);
         moonMarker(164,foot+5,5,true);txt("Rằm 15",175,foot+10,11,gold,false);
         moonMarker(276,foot+5,5,false);txt("Mùng 1",288,foot+10,11,blue,false);
+            mascotBadge(224f,23f,28f);
     }
     
 }

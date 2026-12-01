@@ -1,3 +1,11 @@
+## v0.7.0 — Linh vật 12 con giáp Việt Nam (Mão = Mèo)
+
+Bổ sung 12 ảnh WebP riêng để hiển thị linh vật theo **Địa Chi của ngày** từ lõi lịch Rust, không suy từ số ngày âm. **Mão hiển thị Mèo Việt Nam**; Sửu hiển thị Trâu. Trong ứng dụng có thẻ linh vật bên dưới khối ngày âm, hình nhỏ trong phần thông tin ngày được chọn và bản xem trước của cả 10 widget. Widget launcher Android vẽ hình linh vật tĩnh bằng Canvas sau lớp nền, tránh che chữ và không lặp cập nhật gây hao pin. Trong WebView và bản HTML mẫu, linh vật có chuyển động nổi nhẹ và đốm sáng; tự vô hiệu khi người dùng bật `prefers-reduced-motion`.
+
+- **HTML xem trước độc lập:** [`docs/mascot-html-preview.html`](docs/mascot-html-preview.html) (đóng gói đủ 12 ảnh dưới dạng data URI, mở được ngoại tuyến).
+- **Tài nguyên cho ứng dụng:** `android/app/src/main/assets/zodiac/*.webp` (12 file).
+- **Lưu ý:** HTML mẫu dùng ngày 29/11/2026 Đinh Mùi làm mốc và khí tượng minh họa, không thay thế tính toán thực tế. Trong APK, ngày Can Chi/âm lịch lấy từ Rust; thời tiết lấy từ nguồn sẵn có. Widget ngoài màn hình là ảnh tĩnh do giới hạn RemoteViews. **Chưa build APK hoặc kiểm thử thực tế trên HyperOS 4/Android 17.**
+
 ## v0.6.9 — Widget tự thích ứng khi thay đổi kích thước
 
 Cả **10 widget** được vẽ lại khi bạn kéo resize trên màn hình chính. Nội dung không còn bị kéo giãn méo theo hai chiều; các bố cục hẹp/thấp/cao tự thu gọn hoặc chuyển sang danh sách dễ đọc. Số ngày âm được căn theo phần chữ thực giữa **ÂM LỊCH** và **THÁNG**, và khung hôm nay trong lịch tháng giữ cả hai dòng ngày. Android 12+ sử dụng `OPTION_APPWIDGET_SIZES`/`RemoteViews(SizeF)` khi launcher hỗ trợ; có cách vẽ lại qua `onAppWidgetOptionsChanged` khi không có danh sách kích thước. **Chưa kiểm thử APK trên thiết bị Xiaomi thực tế.** [Chi tiết và giới hạn](docs/CHANGES_0_6_9.md).
