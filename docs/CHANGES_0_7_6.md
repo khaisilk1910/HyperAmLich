@@ -3,7 +3,7 @@
 ## Biểu tượng ứng dụng
 
 - Tạo một bitmap icon 432x432 với nền kem, viền vàng, chữ `LỊCH ÂM` trên, số `8` vàng ở tâm, linh vật ngựa phủ trước phần dưới bên phải và chữ `LỊCH VIỆT` bên dưới.
-- Tất cả 24 activity-alias đã có của các phiên bản trước chia sẻ **một icon tĩnh** để tránh thay mất tên component trên thiết bị cài đè. Không gọi `ShortcutManager`, không tạo lịch làm mới icon và không xuất MAML. Android launcher vẫn có thể cache ảnh icon cũ.
+- Tại v0.7.7 còn đúng một alias launcher tĩnh `.Launcher_jade_ngo` (đang dùng trong v0.7.6) để giảm mất biểu tượng khi cài đè. 23 alias cũ đã được loại bỏ. Không gọi `ShortcutManager`, không tạo lịch làm mới icon và không xuất MAML. Android launcher vẫn có thể cache ảnh icon cũ.
 - Xóa public ContentProvider thử nghiệm dùng riêng cho MAML, không có dữ liệu lịch riêng tư đi qua provider.
 
 ## 5 tab & 10 widget
@@ -17,7 +17,7 @@
 
 - `node scripts/ui-smoke.cjs` — đạt.
 - `node --check android/app/src/main/assets/app.js` — đạt.
-- `python3 scripts/check-v076-static-icon-layout.py` — đạt.
+- `python3 scripts/check-v077-clean-icon-preserve-mascots.py` — đạt.
 - Các kiểm tra Python hồi quy trừ bộ kiểm tra tính năng icon đã bỏ (16 tập) — đạt.
 - HTML/CSS/JS offline trên Chromium với viewport 320, 360, 393, 430px: 5 tab không tràn ngang, 10 bố cục preview không tràn ngang. Dùng `page.set_content` vì truy cập file/URL thật bị chính sách môi trường chặn.
 - Bấm thực tế trong trình duyệt: 5 tab, chuyển sang nhóm tiện ích, mở/đóng HSV, chọn 10 widget — đạt.

@@ -11,6 +11,10 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      # Uploading a ZIP onto an existing GitHub repository does not delete old
+      # tracked files. Remove legacy icon-changing classes, 1x1 tile and duplicate images before compilation.
+      - name: Clean obsolete calendar app-icon artifacts
+        run: python3 -I -S scripts/cleanup-legacy-icon-components.py
       # Restore identical preview PNG assets if they were skipped by a GitHub web upload.
       # Uses only Python stdlib and 100% source-controlled data; runs before Gradle.
       - name: Restore and verify 10 widget previews
@@ -93,9 +97,9 @@ jobs:
           python3 scripts/check-v066-theme-widgets.py
       - name: v0.7.2 Liquid Glass, native and WebView material persistence, contrast
         run: python3 scripts/check-v072-liquid-glass.py
-      - name: v0.7.6 fixed number-8 launcher icon, five compact tabs and ten responsive widgets
+      - name: v0.7.7 fixed number-8 icon; retired dynamic icons; preserve 12 mascots and 10 widgets
         # Run without site-packages: the icon regression test must be self-contained.
-        run: python3 -I -S scripts/check-v076-static-icon-layout.py
+        run: python3 -I -S scripts/check-v077-clean-icon-preserve-mascots.py
       - name: Rust calendar and event engine tests
         run: cargo test --manifest-path rust-core/Cargo.toml
       - name: Validate build entrypoints

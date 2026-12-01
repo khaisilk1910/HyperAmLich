@@ -136,8 +136,6 @@ public final class MainActivity extends Activity {
         new Thread(()->{
             try {BackgroundJobs.schedule(app);}
             catch(RuntimeException | LinkageError ex){Log.e("HyperLichAm", "Background startup jobs failed", ex);}
-            try {LunarIconTileProvider.updateAll(app);}
-            catch(RuntimeException | LinkageError ex){Log.e("HyperLichAm", "1x1 lunar widget refresh failed", ex);}
             try {ReminderScheduler.reschedule(app);}
             catch(RuntimeException | LinkageError ex){Log.e("HyperLichAm", "Reminders startup failed", ex);}
         },"hyper-startup").start();
@@ -205,7 +203,6 @@ public final class MainActivity extends Activity {
     }
 
     @Override public void onResume(){super.onResume();
-        new Thread(()->LunarIconTileProvider.updateAll(getApplicationContext()),"hyper-tile-resume").start();
         if(view!=null)view.evaluateJavascript("window.hyperAppResumed&&window.hyperAppResumed()",null);}
     @Override public void onBackPressed(){
         if(view!=null){view.evaluateJavascript("window.hyperBack&&window.hyperBack()",null);}
@@ -281,19 +278,6 @@ public final class MainActivity extends Activity {
             }
         }
         @JavascriptInterface public void openAppSettings(){runOnUiThread(()->MainActivity.this.openAppSettings());}
-        @JavascriptInterface public void pinLunarIconTile(){runOnUiThread(()->{
-            try{
-                if(Build.VERSION.SDK_INT<26){showWidgetGuide();return;}
-                AppWidgetManager manager=AppWidgetManager.getInstance(MainActivity.this);
-                if(manager==null||!manager.isRequestPinAppWidgetSupported()){
-                    Toast.makeText(MainActivity.this,"Hãy mở bộ chọn widget Hyper Lịch Âm và thêm 'Icon ngày âm 1×1'.",Toast.LENGTH_LONG).show();
-                    return;
-                }
-                ComponentName component=new ComponentName(MainActivity.this,LunarIconTileProvider.class);
-                boolean accepted=manager.requestPinAppWidget(component,null,null);
-                if(!accepted)Toast.makeText(MainActivity.this,"Launcher không hỗ trợ ghim trực tiếp. Thêm widget Icon ngày âm 1×1 từ màn hình chính.",Toast.LENGTH_LONG).show();
-            }catch(RuntimeException e){Log.w("HyperLichAm","Cannot pin lunar icon tile",e);}
-        });}
         @JavascriptInterface public void pinWidget(){runOnUiThread(()->{
             try{
                 if(Build.VERSION.SDK_INT<26){showWidgetGuide();return;}

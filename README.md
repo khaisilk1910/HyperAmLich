@@ -1,22 +1,10 @@
-## Bản v0.7.6 — Icon số 8 cố định và giao diện tối ưu
+## HyperLichAm v0.7.7 – Icon cố định, giữ 12 linh vật và 10 widget
 
-- **Biểu tượng ứng dụng:** số **8** vàng lớn căn giữa; ngựa trang trí phía trước góc dưới bên phải; chữ **LỊCH ÂM / LỊCH VIỆT**, nền kem và viền vàng bo tròn. Không hiện hoặc cố thay ngày âm trên icon gốc, không ghim shortcut ngày âm, không xuất/chạy theme MAML. Giữ 24 tên `activity-alias` cũ nhưng tất cả dùng chung artwork tĩnh để hỗ trợ nâng cấp từ v0.7.4/v0.7.5.
-- **5 tab:** rút gọn khoảng trắng thừa, thống nhất tiêu đề/nhóm/thẻ, giữ cỡ chữ đủ đọc và nút thao tác ít nhất khoảng 44 px trên điện thoại. Sửa nút chọn màu widget không nhận click do thuộc tính HTML bị lỗi.
-- **10 widget:** giữ đủ các mẫu, dữ liệu Rust, lin.h vật theo ngày và hai chất liệu; đảm bảo vẽ cùng tỷ lệ ngang-dọc và bố cục rút gọn theo kích thước. Mảng trang trí trong xem trước được cắt vừa khung, không còn làm tăng chiều ngang nội dung.
-- Widget lịch âm 1×1 vẫn là widget độc lập dành cho người cần ngày/tháng cập nhật ngoài màn hình chính; không phải icon ứng dụng.
-- Xem `docs/CHANGES_0_7_6.md` để biết kiểm thử và giới hạn.
-
-**Lưu ý:** Bản v0.7.5 chứa bản thử nghiệm MAML, nhưng tính năng này đã bị loại khỏi luồng ứng dụng kể từ v0.7.6 theo yêu cầu. Các tài liệu cũ phía dưới chỉ mang tính lịch sử.
-
-## Bổ sung v0.7.5 — Icon âm lịch trên HyperOS
-
-Gói thử nghiệm Xiaomi MAML + bộ widget 1×1 dùng lịch Rust, đọc hướng dẫn tại `docs/CHANGES_0_7_5.md`. Ứng dụng có nút xuất MTZ; không thể tự cài theme hoặc bảo đảm HyperOS 4 cập nhật biểu tượng gốc.
-
-**Bản cập nhật v0.7.4:** Linh vật 12 con giáp lớn hơn, bảo vệ vùng chữ khi resize và đổi mẫu icon gốc bằng `activity-alias`. Xem [CHANGELOG-v0.7.4.md](CHANGELOG-v0.7.4.md).
-
-## v0.7.3 — Biểu tượng lịch âm động cho màn hình chính
-
-Thêm **lối tắt icon lịch âm tự cập nhật** theo `lunar.day`, `lunar.month`, `lunar.year`, `lunar.yearName`, `lunar.leap` từ Rust: số ngày lớn, năm Can Chi + năm âm và linh vật **theo năm âm lịch** (Mão = mèo). Hai kiểu **Ngọc lục bảo** và **Sáng đỏ–vàng**. Bật tại **Tiện ích → Widget & giao diện → Ứng dụng & dữ liệu → Biểu tượng lịch âm động** rồi xác nhận ghim từ launcher. Dùng `ShortcutManager` cập nhật icon đã ghim, receiver explicit + alarm nhẹ hằng ngày, kiểm tra lại khi mở app. **Lưu ý:** Đây là lối tắt icon, Android không cho đổi trực tiếp bitmap icon gốc của APK hằng ngày và HyperOS có thể cache ảnh. Chưa kiểm thử APK trên thiết bị thật. Xem [chi tiết](CHANGELOG-v0.7.3.md).
+- **Icon ứng dụng:** duy nhất hình số **8** vàng và **ngựa** trên nền kem; không tự thay đổi theo ngày/tháng/năm âm lịch. Giữ một điểm mở launcher đã dùng ở v0.7.6 để giảm lỗi cập nhật.
+- **Đã dọn sạch:** mã MAML, lối tắt, nguồn dữ liệu icon động, widget hình icon 1×1, tài nguyên icon 24 con giáp trùng lặp và các bản thử nghiệm icon ngày âm.
+- **Giữ nguyên 100%:** 12 linh vật `/assets/zodiac/*.webp` (Mão = mèo), cách hiển thị trong giao diện và 10 widget, Liquid Glass 3D, resize, 5 tab và lõi lịch Rust/JNI.
+- **Tài liệu cập nhật:** `CHANGELOG-v0.7.7.md`. Các ảnh xem trước/tài liệu thiết kế cũ khác không chạy trong APK.
+- **Để tránh lỗi build khi tải đè ZIP vào repository cũ:** CI chạy `scripts/cleanup-legacy-icon-components.py` trước khi biên dịch Java.
 
 ## v0.7.2 — Liquid Glass 3D (tùy chọn, không thay bố cục)
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """v0.7.6: generate a permanent branded launcher icon; never show stale lunar dates.
-Existing launcher aliases are kept as compatibility entry points and share this icon.
+One stable launcher alias remains for existing installations; no dynamic icons.
 """
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageChops
@@ -63,13 +63,8 @@ bg.putalpha(ImageChops.multiply(bg.getchannel('A'),mask))
 DRAW.mkdir(parents=True,exist_ok=True)
 main=bg.resize((432,432),Image.Resampling.LANCZOS)
 main.save(DRAW/'launcher_static_8_horse.png',optimize=True)
-# Backwards-compatible aliases: keep every old component enabled-state intact,
-# but the icon is now always the same permanent brand rather than a zodiac-year image.
-keys=['ty','suu','dan','mao','thin','tysnake','ngo','mui','than','dau','tuat','hoi']
-
-for style in ('jade','ivory'):
- for key in keys:
-  main.save(DRAW/f'launcher_{style}_{key}.png',optimize=True)
+# Keep exactly one launcher icon; the manifest's legacy alias points to
+# @mipmap/ic_launcher and does not need another bitmap resource.
 # Fixed app icon for OS settings, system shares and any component without aliases.
 for name in ['mdpi','hdpi','xhdpi','xxhdpi','xxxhdpi']:
  size={'mdpi':48,'hdpi':72,'xhdpi':96,'xxhdpi':144,'xxxhdpi':192}[name]
@@ -84,4 +79,4 @@ for name in ['mdpi','hdpi','xhdpi','xxhdpi','xxxhdpi']:
 # The header brand asset uses identical brand artwork, not a separate old calendar symbol.
 main.resize((192,192),Image.Resampling.LANCZOS).save(BASE/'assets/brand-icon.png',optimize=True)
 main.save(ROOT/'docs/icon_tinh_viet_8.png',optimize=True)
-print('PASS static 8 + horse icon, 24 alias resources, 5 launcher mipmap densities')
+print('PASS fixed 8 + horse launcher icon, 5 launcher mipmap densities')

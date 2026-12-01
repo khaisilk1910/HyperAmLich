@@ -1,0 +1,8 @@
+/* Permanent launcher icon only: golden number 8 and white horse. */
+.brand-static-details{padding:10px 12px!important;margin:9px 0!important}
+.brand-static-details summary{display:flex;align-items:center;gap:7px;min-height:42px;cursor:pointer;font-weight:800;font-size:13px;color:var(--ink)}
+.brand-static-details summary .ico{color:var(--gold)}
+.brand-static-content{display:flex;align-items:center;gap:11px;padding:6px 0 5px}
+.brand-static-content img{border-radius:24px;flex:0 0 auto;width:86px;height:86px;object-fit:contain}
+.brand-static-content p{margin:0;line-height:1.43;color:var(--muted);font-size:12px}
+@media(max-width:340px){.brand-static-content img{width:70px;height:70px}}

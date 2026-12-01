@@ -14,14 +14,14 @@ public class BootReceiver extends BroadcastReceiver {
            ||"android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED".equals(action)){
             if(Intent.ACTION_DATE_CHANGED.equals(action)){
                 final PendingResult datePending=goAsync();
-                new Thread(()->{try{LunarIconTileProvider.updateAll(ctx.getApplicationContext());}
-                    finally{datePending.finish();}},"hyper-icon-midnight").start();
+                new Thread(()->{try{TodayWidgetProvider.updateAll(ctx.getApplicationContext());}
+                    finally{datePending.finish();}},"hyper-calendar-midnight").start();
                 return;
             }
             BackgroundJobs.schedule(ctx);
             PendingResult pending=goAsync();
             new Thread(()->{try{ReminderScheduler.reschedule(ctx.getApplicationContext());
-                LunarIconTileProvider.updateAll(ctx.getApplicationContext());}finally{pending.finish();}},"hyper-boot").start();
+                TodayWidgetProvider.updateAll(ctx.getApplicationContext());}finally{pending.finish();}},"hyper-boot").start();
         }
     }
 }
