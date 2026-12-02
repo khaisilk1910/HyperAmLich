@@ -17,11 +17,11 @@ assert 'lunarNumberBetween(plateCenter,lunarYearStem()' in hero
 assert 'truncate(lunarYearText(),232' not in hero
 for required in ('"Ngày: "+stemOrDash(dayStem())', '"Tháng: "+stemOrDash(monthStem())',
                  '" | Trực "', 'weatherIcon(iconX,iconY,iconScale)',
-                 'fittedCenter(weatherLabel(),iconX,captionY,84f',
-                 'fittedCenter(city(),degreeX,captionY,80f',
+                 'fittedCenter(weatherLabel(),iconX,captionY,58f',
+                 'fittedCenter(city(),degreeX,captionY,58f',
                  'fittedCenter("DƯƠNG LỊCH",contentX,labelY'):
     assert required in hero,required
-assert hero.index('fittedCenter(weatherLabel(),iconX,captionY,84f') < hero.index('line(230f,weatherRuleY')
+assert hero.index('fittedCenter(weatherLabel(),iconX,captionY,58f') < hero.index('line(230f,weatherRuleY')
 assert 'lunarHeading=style.equals("hero")?lunarYearStem()' in compact
 assert 'lunarDayPlate(22f,top,378f,lunarBottom,true,' in src
 assert 'style.equals("hero")?lunarYearStem():"ÂM LỊCH"' in src

@@ -12,7 +12,7 @@ assert 'drawCardFrame();' in j and 'drawRoundRect' in j
 assert 'lunarNumberBetween(plateCenter,lunarYearStem()' in j and 'centerTextInBox(' in j
 assert 'lunarNumberBetween(cx,lunarYearStem(),22.5f,13f' in j
 assert 'Paint.FontMetrics fm=p.getFontMetrics()' in j
-assert 'compactWeatherPill(259,10,382,38)' in j
+assert 'compactWeatherPill(259f,Math.max(7f,headerRuleY-33f),382f,headerRuleY-6f)' in j
 assert 'weatherIcon(iconX,iconY,iconScale);' in j
 assert 'monthGrid(boolean agenda,boolean pro)' in j and 'weekdayBaseline=62f, separatorY=72f, gridStart=80f' in j
 assert 'final float rowH=Math.max(1f,(gridEnd-gridStart)/weeks);' in j and 'final float footerDivider=H-32f;' in j

@@ -12,11 +12,11 @@ s=(root/'android/app/src/main/java/com/hyperlicham/app/WidgetArtwork.java').read
 hero=s.split('    private void heroCard(){',1)[1].split('    private void minimalCard(){',1)[0]
 compact=s.split('    private void compactDailyCard(){',1)[1].split('    /** Portrait and tall',1)[0]
 for contract in (
-    'final float iconX=259f,degreeX=337f',
+    'final float iconX=277f,degreeX=337f',
     'final float captionY=weatherRuleY-9f',
-    'fittedCenter(temp(),degreeX,degreeY,84f',
-    'fittedCenter(weatherLabel(),iconX,captionY,84f',
-    'fittedCenter(city(),degreeX,captionY,80f',
+    'fittedCenter(temp(),degreeX,degreeY,67f',
+    'fittedCenter(weatherLabel(),iconX,captionY,58f',
+    'fittedCenter(city(),degreeX,captionY,58f',
     'final float contentX=311f,contentWidth=136f',
     'final float mascotRight=237f',
     'final float mascotSize=Math.min(Math.min(87f,H*.405f)',

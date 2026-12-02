@@ -9,9 +9,9 @@ hero=s.split('private void heroCard(){',1)[1].split('private void minimalCard(){
 compact=s.split('private void compactDailyCard(){',1)[1].split('/** Portrait and tall',1)[0]
 checks=(
  'weatherIcon(iconX,iconY,iconScale);',
- 'fittedCenter(weatherLabel(),iconX,captionY,84f',
- 'fittedCenter(temp(),degreeX,degreeY,84f',
- 'fittedCenter(city(),degreeX,captionY,80f',
+ 'fittedCenter(weatherLabel(),iconX,captionY,58f',
+ 'fittedCenter(temp(),degreeX,degreeY,67f',
+ 'fittedCenter(city(),degreeX,captionY,58f',
  'line(230f,weatherRuleY,382f,weatherRuleY',
  'fittedCenter(solarDateShort(),contentX,dateY,contentWidth',
  'fittedCenter("Ngày: "+stemOrDash(dayStem()),contentX,dayY',
@@ -33,7 +33,7 @@ for h in range(164,277,2):
     assert icon_y+26*scale+1.5 < cap_y-12,(h,icon_y,scale,cap_y)
     assert icon_y-12*scale > 6,(h,icon_y)
     assert degree_y<cap_y-20,(h,degree_y,cap_y)
-    assert cap_y<rule and 230<259<337<382
+    assert cap_y<rule and 230<277<337<382
     free=max(73.,h-11-rule)
     bands=[rule+free*v for v in (.16,.42,.61,.79,.965)]
     assert bands[0]>rule and bands[-1]<=h-8

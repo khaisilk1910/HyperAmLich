@@ -46,7 +46,7 @@ assert all(abs((centres[i+1]-centres[i])-width)<.001 for i in range(6))
 # The weekday rule and all 4-, 5- and 6-week months must fit before the
 # day/month/year Can Chi footer at a range of launcher-provided heights.
 assert 'fittedCenter(monthCanChiFooter(),200f,H-12f' in java
-assert 'fittedCenter(weekCanChiFooter(),200f,158f' in java
+assert 'fittedCenter(weekCanChiFooter(),200f,footerTextY' in java
 assert 'float rowH=Math.max(1f,(gridEnd-gridStart)/weeks)' in java
 for height in (300,320,360,400,520,720):
     for week_count in (4,5,6):

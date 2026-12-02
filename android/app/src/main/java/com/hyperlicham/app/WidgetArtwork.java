@@ -206,8 +206,8 @@ final class WidgetArtwork {
         }else if(style.equals("week")){
             if(widthDp>0f && widthDp<210f && H>295f)stackedWeekCard(false);
             else if(H<145f || (widthDp>0f && widthDp<210f))compactWeekCard();
-            else if(H>228f)tallWeekCard();
-            else drawNormalAtHeight(170f);
+            else if(H>375f)stackedWeekCard(false); // Portrait-like tall resize: seven full-width rows.
+            else weekCard(); // Layout directly in actual H; never centre a fixed 170px canvas.
         }else{
             final float normal=style.equals("hero")?170f:
                     (style.equals("agenda")||style.equals("month_pro")?390f:245f);
@@ -283,15 +283,15 @@ final class WidgetArtwork {
                 // Narrow-resize version of the SAME two-column weather design:
                 // pictogram and degrees above, condition and city on ONE row.
                 final float tinyRule=Math.max(66f,Math.min(77f,H*.46f));
-                final float tinyIconX=rx+rw*.24f;
-                final float tinyTempX=rx+rw*.72f;
+                final float tinyIconX=rx+rw*.34f;
+                final float tinyTempX=rx+rw*.67f;
                 final float tinyIconY=tinyRule-41f;
                 weatherIcon(tinyIconX,tinyIconY,.66f);
-                fittedCenter(temp(),tinyTempX,tinyRule-29f,rw*.49f,
+                fittedCenter(temp(),tinyTempX,tinyRule-29f,rw*.36f,
                         22.8f,17f,foreground,true);
-                fittedCenter(weatherLabel(),tinyIconX,tinyRule-8f,rw*.47f,
+                fittedCenter(weatherLabel(),tinyIconX,tinyRule-8f,rw*.34f,
                         10.7f,8f,secondary,true);
-                fittedCenter(city(),tinyTempX,tinyRule-8f,rw*.45f,
+                fittedCenter(city(),tinyTempX,tinyRule-8f,rw*.34f,
                         10.8f,8f,gold,true);
                 line(rx,tinyRule,W-15f,tinyRule,withAlpha(gold,123),1f);
                 final float infoCenter=rx+rw*.5f;
@@ -452,17 +452,9 @@ final class WidgetArtwork {
                     356f,12.3f,9.4f,foreground,true);
         }
     }
+    /** Kept as a compatibility entrypoint, without the old fixed-height translate. */
     private void tallWeekCard(){
-        // The week remains 7 exact columns; only its vertical padding grows.
-        canvas.save();
-        canvas.translate(0f,Math.min((H-170f)/2f,100f));
         weekCard();
-        canvas.restore();
-        if(H>335f){
-            line(20,H-62f,380,H-62f,withAlpha(gold,95),1f);
-            txtCenter("ÂM LỊCH HÔM NAY: "+lunarDayText()+" / "+lunar().optInt("month"),
-                    200,H-37f,16,gold,true);
-        }
     }
     /** Material is independent of the ten widget compositions and their resize rules. */
     private void paintBase(){
@@ -905,17 +897,19 @@ final class WidgetArtwork {
         // right; condition and city sit on the SAME caption baseline below.
         // All vertical coordinates derive from the actual launcher height.
         final float weatherRuleY=Math.max(83f,Math.min(118f,H*.46f));
-        final float iconX=259f,degreeX=337f;
+        // Pull the two pairs inward, centred over the same X as the facts below.
+        // Reserve separate 58px caption bands to prevent city/weather collisions.
+        final float iconX=277f,degreeX=337f;
         final float iconScale=Math.max(.91f,Math.min(1.18f,.91f+(H-164f)*.00242f));
         final float iconY=weatherRuleY-(52f+Math.max(0f,weatherRuleY-83f)*.15f);
         final float degreeY=iconY+12f;
         final float captionY=weatherRuleY-9f;
         weatherIcon(iconX,iconY,iconScale);
-        fittedCenter(temp(),degreeX,degreeY,84f,
+        fittedCenter(temp(),degreeX,degreeY,67f,
                 Math.min(34f,29f+(H-164f)*.046f),22f,foreground,true);
-        fittedCenter(weatherLabel(),iconX,captionY,84f,
+        fittedCenter(weatherLabel(),iconX,captionY,58f,
                 11.9f,9f,secondary,true);
-        fittedCenter(city(),degreeX,captionY,80f,12.3f,9f,gold,true);
+        fittedCenter(city(),degreeX,captionY,58f,12.3f,9f,gold,true);
         line(230f,weatherRuleY,382f,weatherRuleY,withAlpha(gold,148),1.15f);
 
         // Five independent baseline bands. This centres the whole lower
@@ -1244,12 +1238,31 @@ final class WidgetArtwork {
         }
         txtCenter(value,cx,baseline,size,color,bold);
     }
+    /** Seven columns fill the *actual* launcher height, not a centred 170px scene.
+     * Header, calendar and Can Chi footer each own independent proportional bands;
+     * all text uses the original uniform canvas scale (never stretched separately).
+     */
     private void weekCard(){
-        txt("TUẦN NÀY",18,29,15.3f,foreground,true);
-        compactWeatherPill(259,10,382,38);
-        line(18,42,382,42,withAlpha(gold,118),.8f);
-        Calendar start=(Calendar)now.clone();int weekday=(start.get(Calendar.DAY_OF_WEEK)+5)%7;
-        start.add(Calendar.DAY_OF_YEAR,-weekday);
+        // Keep the title and weather at the top edge, also on very tall resizes.
+        final float headerRuleY=Math.max(42f,Math.min(53f,H*.17f));
+        final float titleY=headerRuleY-18f;
+        txt("TUẦN NÀY",18f,titleY,Math.min(17f,15.3f+Math.max(0f,H-180f)*.006f),foreground,true);
+        compactWeatherPill(259f,Math.max(7f,headerRuleY-33f),382f,headerRuleY-6f);
+        line(18f,headerRuleY,382f,headerRuleY,withAlpha(gold,118),.8f);
+        // Footer must reach toward the lower edge as the widget grows.
+        final float footerRuleY=H-Math.max(37f,Math.min(63f,H*.20f));
+        final float gridTop=headerRuleY+7f;
+        final float gridBottom=footerRuleY-7f;
+        final float gridHeight=Math.max(1f,gridBottom-gridTop);
+        final float weekdayY=gridTop+gridHeight*.15f;
+        final float numberY=gridTop+gridHeight*.54f;
+        final float lunarY=gridTop+gridHeight*.78f;
+        final float markerY=gridTop+gridHeight*.91f;
+        final float daySize=Math.min(35f,Math.max(20f,gridHeight*.32f));
+        final float lunarSize=Math.min(13f,Math.max(9.5f,gridHeight*.11f));
+        final float weekdaySize=Math.min(14f,Math.max(10.5f,gridHeight*.105f));
+        Calendar start=(Calendar)now.clone();
+        start.add(Calendar.DAY_OF_YEAR,-(start.get(Calendar.DAY_OF_WEEK)+5)%7);
         final float gridLeft=18f,gridRight=382f,colWidth=(gridRight-gridLeft)/7f;
         for(int i=0;i<7;i++){
             float centerX=gridLeft+(i+.5f)*colWidth;
@@ -1257,19 +1270,24 @@ final class WidgetArtwork {
             int yy=c.get(Calendar.YEAR),mm=c.get(Calendar.MONTH)+1,dd=c.get(Calendar.DAY_OF_MONTH);
             JSONObject o=readDay(yy,mm,dd),l=o.optJSONObject("lunar");
             boolean todayDate=yy==solarY&&mm==solarM&&dd==solarD;
-            if(todayDate)todayHighlight(centerX,45,134,colWidth-9);
-            txtCenter(WEEK[i],centerX,62,11,i==6?red:i==5?blue:secondary,true);
-            txtCenter(String.valueOf(dd),centerX,94,25,i==6?red:i==5?blue:foreground,true);
+            if(todayDate)todayHighlight(centerX,gridTop-2f,gridBottom+3f,colWidth-9f);
+            int ink=i==6?red:i==5?blue:foreground;
+            txtCenter(WEEK[i],centerX,weekdayY,weekdaySize,i==6?red:i==5?blue:secondary,true);
+            txtCenter(String.valueOf(dd),centerX,numberY,daySize,ink,true);
             if(l!=null){
-                txtCenter(l.optInt("day")+"/"+l.optInt("month"),centerX,115,10,secondary,false);
-                if(l.optInt("day")==15)moonMarker(centerX-6,126,4.5f,true);
-                if(l.optInt("day")==1)moonMarker(centerX-6,126,4.5f,false);
+                fittedCenter(l.optInt("day")+"/"+l.optInt("month"),centerX,lunarY,
+                        colWidth-7f,lunarSize,8.8f,secondary,false);
+                if(l.optInt("day")==15)moonMarker(centerX-5f,markerY,4.5f,true);
+                if(l.optInt("day")==1)moonMarker(centerX-5f,markerY,4.5f,false);
             }
             if(o.optString("holiday","").length()>0 ||
-                (yy==year&&mm==month&&eventCounts.containsKey(dd)))dot(centerX+8,126,3.2f,red);
+                (yy==year&&mm==month&&eventCounts.containsKey(dd)))
+                dot(centerX+7f,markerY,3.2f,red);
         }
-        line(18,140,382,140,withAlpha(foreground,65),1f);
-        fittedCenter(weekCanChiFooter(),200f,158f,362f,13.4f,10.6f,foreground,true);
+        line(18f,footerRuleY,382f,footerRuleY,withAlpha(foreground,65),1f);
+        final float footerTextY=footerRuleY+(H-footerRuleY)*.61f;
+        fittedCenter(weekCanChiFooter(),200f,footerTextY,362f,
+                Math.min(16f,13.4f+Math.max(0f,H-180f)*.009f),10.6f,foreground,true);
     }
     /** A fixed-width weather pill; icon, temperature and city share one baseline. */
     private void compactWeatherPill(float l,float t,float r,float b){
