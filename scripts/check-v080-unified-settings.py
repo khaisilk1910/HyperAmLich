@@ -22,7 +22,7 @@ assert 'unified-settings-v080.css' in html
 # No repeated weather details or old year text on right side of 7-day forecast.
 fragment=art.split('private void forecastCard(float widthDp){',1)[1].split('final JSONArray daily=',1)[0]
 for expect in ('weatherIcon(wx,iconY,iconScale)', 'fittedCenter(weatherLabel(),wx',
-               'fittedCenter(temp(),wx','fittedCenter(city(),wx','lunarYearText(),102f'):
+               'fittedCenter(temp(),wx','fittedCenter(city(),wx','fittedCenter("Ngày: "+stemOrDash(dayStem()),102f'):
  assert expect in fragment,expect
 assert fragment.index('weatherIcon(wx,iconY,iconScale)') < fragment.index('fittedCenter(weatherLabel(),wx')
 assert fragment.index('fittedCenter(weatherLabel(),wx') < fragment.index('fittedCenter(temp(),wx')

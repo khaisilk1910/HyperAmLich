@@ -217,10 +217,10 @@ final class WidgetArtwork {
     /** Rightmost visible ink of the centred lunar number after fitting it
      * between the two captions. Used to keep the mascot physically OUTSIDE
      * the important date, not merely behind it. */
-    private float lunarNumberInkRight(float cx,float titleBaseline,float titleSize,
+    private float lunarNumberInkRight(float cx,String heading,float titleBaseline,float titleSize,
                                       float monthBaseline,float monthSize,
                                       float preferredSize,float maxWidth){
-        Rect top=inkBounds("ÂM LỊCH",titleSize,true,false);
+        Rect top=inkBounds(heading,titleSize,true,false);
         Rect bottom=inkBounds(lunarMonthText(),monthSize,true,false);
         float upper=titleBaseline+top.bottom;
         float lower=monthBaseline+bottom.top;
@@ -266,23 +266,40 @@ final class WidgetArtwork {
         float headingY=H<112f?25f:32f;
         float monthY=H-21f;
         float captionSize=H<108f?11.3f:13.5f;
-        txtCenter("ÂM LỊCH",cx,headingY,11.7f,gold,true);
-        lunarNumberBetween(cx,"ÂM LỊCH",headingY,11.7f,lunarMonthText(),monthY,
+        final String lunarHeading=style.equals("hero")?lunarYearStem():"ÂM LỊCH";
+        fittedCenter(lunarHeading,cx,headingY,leftRight-33f,11.7f,9f,gold,true);
+        lunarNumberBetween(cx,lunarHeading,headingY,11.7f,lunarMonthText(),monthY,
                 captionSize,Math.min(105f,H*.58f),leftRight-18f);
         txtCenter(lunarMonthText(),cx,monthY,captionSize,gold,true);
         float rx=leftRight+16f,rw=W-rx-14f;
         if(H>=147f){
-            weatherIcon(rx+16f,31f,.65f);
-            truncate(temp()+" "+city(),rx+38f,35f,rw-42f,14f,foreground,true);
-            line(rx,48f,W-15f,48f,withAlpha(gold,123),1f);
-            txt("DƯƠNG LỊCH",rx,66f,11f,gold,true);
-            truncate(solarDateShort(),rx,89f,rw,19f,foreground,true);
-            truncate(lunarYearText(),rx,109f,rw,12.5f,gold,true);
-            if(H>173f)truncate("Ngày "+dayStem(),rx,129f,rw,11.2f,secondary,false);
-            if(H>193f)truncate("Tháng "+monthStem(),rx,146f,rw,11f,secondary,false);
+            if(style.equals("hero")){
+                // Small hero keeps the city BELOW the weather description.
+                weatherIcon(rx+16f,27f,.59f);
+                truncate(temp(),rx+36f,29f,rw-40f,20f,foreground,true);
+                truncate(weatherLabel(),rx+36f,43f,rw-40f,10.5f,secondary,true);
+                truncate(city(),rx+36f,55f,rw-40f,10.5f,gold,false);
+                line(rx,62f,W-15f,62f,withAlpha(gold,123),1f);
+                txt("DƯƠNG LỊCH",rx,77f,10.6f,gold,true);
+                truncate(solarDateShort(),rx,98f,rw,18f,foreground,true);
+                truncate("Ngày: "+stemOrDash(dayStem()),rx,116f,rw,11.8f,secondary,true);
+                if(H>=155f)truncate("Tháng: "+stemOrDash(monthStem()),rx,133f,rw,11f,secondary,true);
+                if(H>=169f)truncate(stemOrDash(today.optString("label",""))+" | Trực "+
+                    stemOrDash(today.optString("truc","")),rx,150f,rw,10.2f,blue,true);
+            }else{
+                weatherIcon(rx+16f,31f,.65f);
+                truncate(temp()+" "+city(),rx+38f,35f,rw-42f,14f,foreground,true);
+                line(rx,48f,W-15f,48f,withAlpha(gold,123),1f);
+                txt("DƯƠNG LỊCH",rx,66f,11f,gold,true);
+                truncate(solarDateShort(),rx,89f,rw,19f,foreground,true);
+                truncate(lunarYearText(),rx,109f,rw,12.5f,gold,true);
+                if(H>173f)truncate("Ngày "+dayStem(),rx,129f,rw,11.2f,secondary,false);
+                if(H>193f)truncate("Tháng "+monthStem(),rx,146f,rw,11f,secondary,false);
+            }
         }else{
             truncate(solarDateShort(),rx,32f,rw,17.5f,foreground,true);
-            truncate(lunarYearText(),rx,52f,rw,11.8f,gold,true);
+            truncate(style.equals("hero")?"Ngày: "+stemOrDash(dayStem()):lunarYearText(),
+                    rx,52f,rw,11.8f,gold,true);
             weatherIcon(rx+10f,H-28f,.5f);
             truncate(temp()+" "+city(),rx+26f,H-23f,rw-29f,11.5f,secondary,true);
         }
@@ -290,7 +307,7 @@ final class WidgetArtwork {
         // The lunar number and month caption stay exactly where they were.
         float desired=Math.min(68f,Math.max(36f,H*.345f));
         float rightEdge=leftRight+10f;
-        float numberRight=lunarNumberInkRight(cx,headingY,11.7f,
+        float numberRight=lunarNumberInkRight(cx,lunarHeading,headingY,11.7f,
             monthY,captionSize,Math.min(105f,H*.58f),leftRight-18f);
         float monthRight=cx+inkBounds(lunarMonthText(),captionSize,true,false).width()*.5f;
         float maxSafeSize=rightEdge-Math.max(numberRight+3f,monthRight+5f);
@@ -301,19 +318,34 @@ final class WidgetArtwork {
     private void tallDailyCard(){
         float top=14f;
         float lunarBottom=Math.min(H*.55f,H-155f);
-        lunarDayPlate(22f,top,378f,lunarBottom,true);
+        lunarDayPlate(22f,top,378f,lunarBottom,true,
+                style.equals("hero")?lunarYearStem():"ÂM LỊCH");
         line(23,lunarBottom+14f,377f,lunarBottom+14f,withAlpha(gold,106),1f);
         float y=lunarBottom+35f;
         weatherIcon(59,y+6f,.81f);
-        truncate(temp()+"  "+city(),93,y+13f,273,23,foreground,true);
-        truncate(weatherLabel(),93,y+33f,270,12.5f,secondary,false);
-        y+=59f;
+        if(style.equals("hero")){
+            truncate(temp(),93,y+11f,273,22,foreground,true);
+            truncate(weatherLabel(),93,y+30f,270,13f,secondary,true);
+            truncate(city(),93,y+47f,270,12f,gold,false);
+            y+=72f;
+        }else{
+            truncate(temp()+"  "+city(),93,y+13f,273,23,foreground,true);
+            truncate(weatherLabel(),93,y+33f,270,12.5f,secondary,false);
+            y+=59f;
+        }
         line(25,y-9f,375f,y-9f,withAlpha(gold,102),1f);
         txt("DƯƠNG LỊCH",27,y+8f,12,gold,true);
         truncate(solarDateShort(),27,y+34f,345,23,foreground,true);
-        truncate(lunarYearText(),27,y+56f,345,16,gold,true);
-        if(H-y>93f)truncate("Ngày "+dayStem()+" · Tháng "+monthStem(),27,y+76f,348,12.5f,secondary,true);
-        if(H-y>122f)truncate(goodDay(),27,y+99f,346,12.5f,blue,true);
+        if(style.equals("hero")){
+            truncate("Ngày: "+stemOrDash(dayStem()),27,y+56f,345,16,gold,true);
+            if(H-y>93f)truncate("Tháng: "+stemOrDash(monthStem()),27,y+76f,348,12.5f,secondary,true);
+            if(H-y>122f)truncate(stemOrDash(today.optString("label",""))+" | Trực "+
+                    stemOrDash(today.optString("truc","")),27,y+99f,346,12.5f,blue,true);
+        }else{
+            truncate(lunarYearText(),27,y+56f,345,16,gold,true);
+            if(H-y>93f)truncate("Ngày "+dayStem()+" · Tháng "+monthStem(),27,y+76f,348,12.5f,secondary,true);
+            if(H-y>122f)truncate(goodDay(),27,y+99f,346,12.5f,blue,true);
+        }
         if(H-y>147f)truncate("Sao "+today.optString("star",""),27,y+122f,345,12,gold,false);
             // The tall plate has a large empty lower-right corner; use it.
         float tallSize=Math.min(80f,Math.max(48f,(lunarBottom-top)*.36f));
@@ -721,7 +753,7 @@ final class WidgetArtwork {
     private void glossyHeroNumber(float cx){
         // Compute the midpoint from the ACTUAL glyph bounds of both captions.
         // The old fixed y=85 placed "20" below the visual centre on Xiaomi.
-        lunarNumberBetween(cx,"ÂM LỊCH",22.5f,13f,
+        lunarNumberBetween(cx,lunarYearStem(),22.5f,13f,
                 lunarMonthText(),140f,16f,91f,184f);
     }
     /** Emerald-gold inner plates are shared by all seven supplementary designs. */
@@ -733,6 +765,9 @@ final class WidgetArtwork {
         goldOutline(l+.7f,t+.7f,r-.7f,b-.7f,radius);
     }
     private void lunarDayPlate(float left,float top,float right,float bottom,boolean huge){
+        lunarDayPlate(left,top,right,bottom,huge,"ÂM LỊCH");
+    }
+    private void lunarDayPlate(float left,float top,float right,float bottom,boolean huge,String heading){
         panel(left,top,right,bottom,21,withAlpha(Color.rgb(4,71,56),
             Math.round(189f*backgroundOpacity/100f)));
         goldOutline(left+1,top+1,right-1,bottom-1,20);
@@ -744,8 +779,8 @@ final class WidgetArtwork {
             ring((left+right)/2f,cy,dial*.83f,withAlpha(gold,23),.7f);
         }
         float cx=(left+right)/2f;
-        txtCenter("ÂM LỊCH",cx,top+24,12,gold,true);
-        lunarNumberBetween(cx,"ÂM LỊCH",top+24,12,
+        fittedCenter(heading,cx,top+24,right-left-35f,12f,9f,gold,true);
+        lunarNumberBetween(cx,heading,top+24,12,
                 lunarMonthText(),bottom-14,huge?15:12,huge?Math.max(88f,Math.min(156f,(bottom-top)*.63f)):69f,right-left);
         txtCenter(lunarMonthText(),cx,bottom-14,huge?15:12,gold,true);
     }
@@ -819,28 +854,32 @@ final class WidgetArtwork {
             ring(109,86,65,withAlpha(gold,18),.8f);
         }
         // Small breaks in the top border visually frame the title.
-        panel(72,12,146,25,6,withAlpha(Color.rgb(0,57,50),
+        panel(65,12,153,25,6,withAlpha(Color.rgb(0,57,50),
             Math.round(239f*backgroundOpacity/100f)));
-        txtCenter("ÂM LỊCH",109,22.5f,13,gold,true);
+        fittedCenter(lunarYearStem(),109f,22.5f,82f,13.6f,10f,gold,true);
         glossyHeroNumber(109);
         txtCenter(lunarMonthText(),109,140,16,gold,true);
         line(214,14,214,157,withAlpha(gold,192),1.45f);
-        // Do not let the weather span intrude into the right-side text block.
-        weatherIcon(245,29,.76f);
-        txt(temp(),274,35,27,foreground,true);
-        truncate(city(),329,31,53,10.6f,secondary,true);
-        truncate(weatherLabel(),275,49,105,10.5f,secondary,false);
-        line(230,60,381,60,withAlpha(gold,148),1.25f);
-        txt("DƯƠNG LỊCH",232,77,11.5f,gold,true);
-        truncate(solarDateShort(),232,101,148,19,foreground,true);
-        truncate(lunarYearText(),232,119,148,13,gold,true);
-        truncate("Ngày "+dayStem(),232,135,147,10.8f,secondary,true);
-        truncate("Tháng "+monthStem(),232,148,148,10.6f,secondary,false);
-        truncate(today.optString("label","")+"  |  Trực "+today.optString("truc",""),232,162,149,9.5f,blue,false);
+        // Weather occupies a compact three-line zone: condition BELOW the
+        // temperature, and CITY BELOW the condition (never alongside 25°).
+        // Separate baselines preserve legibility on translucent wallpapers.
+        weatherIcon(248f,28f,.73f);
+        txt(temp(),274f,30f,26f,foreground,true);
+        truncate(weatherLabel(),274f,45f,106f,11.7f,secondary,true);
+        truncate(city(),274f,58f,106f,11.4f,gold,false);
+        line(230f,65f,381f,65f,withAlpha(gold,148),1.15f);
+        txt("DƯƠNG LỊCH",232f,80f,11.2f,gold,true);
+        truncate(solarDateShort(),232f,104f,148f,19f,foreground,true);
+        // The year is now displayed ABOVE the oversized lunar numeral.
+        // The right column contains only day, month and daily status.
+        truncate("Ngày: "+stemOrDash(dayStem()),232f,124f,148f,12.4f,secondary,true);
+        truncate("Tháng: "+stemOrDash(monthStem()),232f,142f,148f,11.8f,secondary,true);
+        truncate(stemOrDash(today.optString("label",""))+" | Trực "+
+                stemOrDash(today.optString("truc","")),232f,159f,148f,10.7f,blue,true);
             // Grow into the blank area to the LEFT of the divider, never rightward
         // into weather/Can Chi. The main lunar captions remain untouched.
         float mascotRight=227f; // the right column begins at x=232
-        float numberRight=lunarNumberInkRight(109f,22.5f,13f,140f,16f,91f,184f);
+        float numberRight=lunarNumberInkRight(109f,lunarYearStem(),22.5f,13f,140f,16f,91f,184f);
         float monthRight=109f+inkBounds(lunarMonthText(),16f,true,false).width()*.5f;
         float mascotSize=Math.min(68f,mascotRight-Math.max(numberRight+4f,monthRight+6f));
         if(mascotSize>=27f)
@@ -1019,14 +1058,20 @@ final class WidgetArtwork {
         jewelPlate(13f,11f,195f,headerHeight-7f,18f);
         // Left: the lunar date stays the dominant calendar figure.  At taller
         // sizes the lunar year also belongs to this half, NOT the weather.
-        final boolean detailed=headerHeight>=132f;
+        final boolean detailed=headerHeight>=118f;
         final float headingY=Math.max(22f,headerHeight*.17f);
         final float monthY=headerHeight-(detailed?35f:17f);
-        txtCenter("ÂM LỊCH",102f,headingY,12.5f,gold,true);
-        lunarNumberBetween(102f,"ÂM LỊCH",headingY,12.5f,
+        final String yearHeading=lunarYearStem();
+        // A small inset plaque interrupts the top plate border, as on the
+        // large lunar widget. The Can Chi year remains legible on both themes.
+        panel(60f,Math.max(6f,headingY-14f),144f,headingY+4f,7f,
+                withAlpha(Color.rgb(3,64,54),Math.round(225f*backgroundOpacity/100f)));
+        fittedCenter(yearHeading,102f,headingY,154f,13.2f,9.8f,gold,true);
+        lunarNumberBetween(102f,yearHeading,headingY,13.2f,
             lunarMonthText(),monthY,13f,Math.min(82f,headerHeight*.53f),172f);
         txtCenter(lunarMonthText(),102f,monthY,13f,gold,true);
-        if(detailed)fittedCenter(lunarYearText(),102f,headerHeight-14f,174f,11.5f,8f,secondary,true);
+        if(detailed)fittedCenter("Ngày: "+stemOrDash(dayStem()),102f,headerHeight-14f,
+                158f,11.2f,9f,secondary,true);
         line(209f,15f,209f,headerHeight-10f,withAlpha(gold,148),1.2f);
 
         // Right: the weather condition ICON is the hero. Its own vertical
@@ -1105,7 +1150,14 @@ final class WidgetArtwork {
                 fittedCenter(rain,cx,rainY,cw-5f,9.8f*scale,8f,blue,true);
             }
         }
-        if(headerHeight>=135f)mascotBadge(195f,headerHeight-28f,Math.min(48f,headerHeight*.30f));
+        // Expand the mascot INTO the empty right edge of the lunar plate.
+        // The ink starts beyond the date/day caption, and ends before the
+        // weather facts begin. Its feet remain ABOVE the forecast divider.
+        // As the header shrinks, the mascot shrinks too (never distort image).
+        if(headerHeight>=120f){
+            float mascotSize=Math.min(69f,headerHeight*.42f);
+            mascotBadge(194f,headerHeight-43f,mascotSize);
+        }
     }
     /** Fit forecast values to a single column without cropping adjacent dates. */
     private void fittedCenter(String value,float cx,float baseline,float width,
