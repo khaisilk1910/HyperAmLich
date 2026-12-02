@@ -55,6 +55,8 @@ jobs:
           }
       - name: Forecast icon Java variable regression
         run: python3 -I -S scripts/check-v0801-forecast-icon-variable.py
+      - name: v0.8.0.4 responsive hero weather, centred lunar details
+        run: python3 -I -S scripts/check-v0804-weather-hero.py
       - name: Lunar Can Chi footers, responsive month and compact auspicious hours
         run: |
           python3 -I -S scripts/check-v0802-week-month-can-chi.py

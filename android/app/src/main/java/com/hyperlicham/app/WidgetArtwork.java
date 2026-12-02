@@ -193,6 +193,12 @@ final class WidgetArtwork {
         paintBase();
         if("forecast".equals(style)){
             forecastCard(widthDp);
+        }else if("hero".equals(style) && H>=164f && H<=276f &&
+                (widthDp<=0f || widthDp>=208f)){
+            // This wide lunar/weather design has its OWN responsive geometry.
+            // A fixed 170-unit scene centred inside a taller launcher box used
+            // to leave broad dead space above and below the actual content.
+            heroCard();
         }else if(isMonth){
             if(widthDp>0f && widthDp<225f && H>420f)stackedWeekCard(true);
             else if(H<260f || (widthDp>0f && widthDp<225f))compactMonthCard();
@@ -274,18 +280,28 @@ final class WidgetArtwork {
         float rx=leftRight+16f,rw=W-rx-14f;
         if(H>=147f){
             if(style.equals("hero")){
-                // Small hero keeps the city BELOW the weather description.
-                weatherIcon(rx+16f,27f,.59f);
-                truncate(temp(),rx+36f,29f,rw-40f,20f,foreground,true);
-                truncate(weatherLabel(),rx+36f,43f,rw-40f,10.5f,secondary,true);
-                truncate(city(),rx+36f,55f,rw-40f,10.5f,gold,false);
-                line(rx,62f,W-15f,62f,withAlpha(gold,123),1f);
-                txt("DƯƠNG LỊCH",rx,77f,10.6f,gold,true);
-                truncate(solarDateShort(),rx,98f,rw,18f,foreground,true);
-                truncate("Ngày: "+stemOrDash(dayStem()),rx,116f,rw,11.8f,secondary,true);
-                if(H>=155f)truncate("Tháng: "+stemOrDash(monthStem()),rx,133f,rw,11f,secondary,true);
-                if(H>=169f)truncate(stemOrDash(today.optString("label",""))+" | Trực "+
-                    stemOrDash(today.optString("truc","")),rx,150f,rw,10.2f,blue,true);
+                // Compact resize retains the SAME visual grouping: icon +
+                // condition on the left, degree + city on the right.
+                final float tinyRule=Math.max(62f,Math.min(70f,H*.44f));
+                weatherIcon(rx+18f,tinyRule-30f,.55f);
+                fittedCenter(weatherLabel(),rx+18f,tinyRule-5f,62f,
+                        10f,7.5f,secondary,true);
+                truncate(temp(),rx+43f,tinyRule-27f,rw-48f,19f,foreground,true);
+                truncate(city(),rx+43f,tinyRule-11f,rw-48f,10.5f,gold,true);
+                line(rx,tinyRule,W-15f,tinyRule,withAlpha(gold,123),1f);
+                final float infoCenter=rx+rw*.5f;
+                final float free=Math.max(65f,H-8f-tinyRule);
+                fittedCenter("DƯƠNG LỊCH",infoCenter,tinyRule+free*.16f,rw,
+                        10.4f,9f,gold,true);
+                fittedCenter(solarDateShort(),infoCenter,tinyRule+free*.42f,rw,
+                        17f,14.5f,foreground,true);
+                fittedCenter("Ngày: "+stemOrDash(dayStem()),infoCenter,tinyRule+free*.61f,
+                        rw,11.2f,9f,secondary,true);
+                if(H>=155f)fittedCenter("Tháng: "+stemOrDash(monthStem()),
+                        infoCenter,tinyRule+free*.79f,rw,10.6f,8.8f,secondary,true);
+                if(H>=169f)fittedCenter(stemOrDash(today.optString("label",""))+" | Trực "+
+                        stemOrDash(today.optString("truc","")),infoCenter,
+                        tinyRule+free*.96f,rw,9.5f,8f,blue,true);
             }else{
                 weatherIcon(rx+16f,31f,.65f);
                 truncate(temp()+" "+city(),rx+38f,35f,rw-42f,14f,foreground,true);
@@ -842,48 +858,89 @@ final class WidgetArtwork {
         canvas.drawBitmap(image,new Rect(0,0,image.getWidth(),image.getHeight()),
             new RectF(cx-halfWidth,cy-halfHeight,cx+halfWidth,cy+halfHeight),p);
     }
+    /** Responsive two-column lunar/weather composition.
+     *
+     * Both sections use the actual launcher height.  Text and mascot stay
+     * uniformly scaled by draw(), but their *positions* reflow into the
+     * available space instead of drawing a fixed-height panel in its centre.
+     * The weather pictogram owns the left half of the weather region and the
+     * condition sits directly BELOW it. Temperature and city form the right
+     * half; the detailed Gregorian/almanac group is centred under its rule.
+     */
     private void heroCard(){
-        // Reference design: luminous framed lunar date left; neatly stacked
-        // real weather, solar date and Can Chi right. No lotus or clock.
-        float left=17,right=201;
-        panel(left,16,right,155,21,withAlpha(Color.rgb(4,80,58),
-            Math.round(198f*backgroundOpacity/100f)));
-        goldOutline(left,16,right,155,21);
+        final float inset=Math.max(9f,Math.min(14f,H*.052f));
+        final float plateTop=inset,plateBottom=H-inset;
+        final float plateLeft=17f,plateRight=201f,plateCenter=109f;
+        panel(plateLeft,plateTop,plateRight,plateBottom,21f,
+                withAlpha(Color.rgb(4,80,58),Math.round(198f*backgroundOpacity/100f)));
+        goldOutline(plateLeft,plateTop,plateRight,plateBottom,21f);
         if(backgroundOpacity>0){
-            ring(109,86,56,withAlpha(gold,25),.8f);
-            ring(109,86,65,withAlpha(gold,18),.8f);
+            final float dialY=(plateTop+plateBottom)*.5f;
+            final float dialRadius=Math.min(65f,(plateBottom-plateTop)*.37f);
+            ring(plateCenter,dialY,dialRadius*.87f,withAlpha(gold,25),.8f);
+            ring(plateCenter,dialY,dialRadius,withAlpha(gold,18),.8f);
         }
-        // Small breaks in the top border visually frame the title.
-        panel(65,12,153,25,6,withAlpha(Color.rgb(0,57,50),
-            Math.round(239f*backgroundOpacity/100f)));
-        fittedCenter(lunarYearStem(),109f,22.5f,82f,13.6f,10f,gold,true);
-        glossyHeroNumber(109);
-        txtCenter(lunarMonthText(),109,140,16,gold,true);
-        line(214,14,214,157,withAlpha(gold,192),1.45f);
-        // Weather occupies a compact three-line zone: condition BELOW the
-        // temperature, and CITY BELOW the condition (never alongside 25°).
-        // Separate baselines preserve legibility on translucent wallpapers.
-        weatherIcon(248f,28f,.73f);
-        txt(temp(),274f,30f,26f,foreground,true);
-        truncate(weatherLabel(),274f,45f,106f,11.7f,secondary,true);
-        truncate(city(),274f,58f,106f,11.4f,gold,false);
-        line(230f,65f,381f,65f,withAlpha(gold,148),1.15f);
-        txt("DƯƠNG LỊCH",232f,80f,11.2f,gold,true);
-        truncate(solarDateShort(),232f,104f,148f,19f,foreground,true);
-        // The year is now displayed ABOVE the oversized lunar numeral.
-        // The right column contains only day, month and daily status.
-        truncate("Ngày: "+stemOrDash(dayStem()),232f,124f,148f,12.4f,secondary,true);
-        truncate("Tháng: "+stemOrDash(monthStem()),232f,142f,148f,11.8f,secondary,true);
-        truncate(stemOrDash(today.optString("label",""))+" | Trực "+
-                stemOrDash(today.optString("truc","")),232f,159f,148f,10.7f,blue,true);
-            // Grow into the blank area to the LEFT of the divider, never rightward
-        // into weather/Can Chi. The main lunar captions remain untouched.
-        float mascotRight=227f; // the right column begins at x=232
-        float numberRight=lunarNumberInkRight(109f,lunarYearStem(),22.5f,13f,140f,16f,91f,184f);
-        float monthRight=109f+inkBounds(lunarMonthText(),16f,true,false).width()*.5f;
-        float mascotSize=Math.min(68f,mascotRight-Math.max(numberRight+4f,monthRight+6f));
+        // The header, month and date all belong to the LEFT plate.
+        final float headingY=plateTop+16.5f;
+        final float monthY=plateBottom-16.5f;
+        panel(65f,headingY-10.5f,153f,headingY+3.5f,6f,
+                withAlpha(Color.rgb(0,57,50),Math.round(239f*backgroundOpacity/100f)));
+        fittedCenter(lunarYearStem(),plateCenter,headingY,83f,13.5f,10f,gold,true);
+        lunarNumberBetween(plateCenter,lunarYearStem(),headingY,13.5f,
+                lunarMonthText(),monthY,16f,
+                Math.min(116f,(plateBottom-plateTop)*.60f),184f);
+        txtCenter(lunarMonthText(),plateCenter,monthY,16f,gold,true);
+
+        line(214f,inset+1f,214f,H-inset-1f,withAlpha(gold,192),1.45f);
+        // The horizontal rule is a real layout boundary, not a fixed y=65.
+        // Up to 276 virtual-height units the complete two-column design
+        // expands vertically; beyond that draw() switches to the tall layout.
+        final float weatherRuleY=Math.max(78f,Math.min(108f,H*.445f));
+        final float iconX=252f;
+        final float iconScale=Math.max(.70f,Math.min(.92f,H*.00395f));
+        final float iconY=weatherRuleY-43f;
+        weatherIcon(iconX,iconY,iconScale);
+        // Condition BELOW the pictogram; never overlaid on the degrees/city.
+        fittedCenter(weatherLabel(),iconX,weatherRuleY-8.5f,
+                69f,11.5f,8.4f,secondary,true);
+        truncate(temp(),292f,weatherRuleY-39f,89f,
+                Math.min(27.5f,23.5f+(H-164f)*.035f),foreground,true);
+        truncate(city(),292f,weatherRuleY-18f,89f,12.3f,gold,true);
+        line(230f,weatherRuleY,382f,weatherRuleY,withAlpha(gold,148),1.15f);
+
+        // Five independent baseline bands. This centres the whole lower
+        // column on the rule (not left-biased as in the old fixed layout).
+        final float contentX=306f,contentWidth=149f;
+        final float freeHeight=Math.max(73f,H-11f-weatherRuleY);
+        final float labelY=weatherRuleY+freeHeight*.16f;
+        final float dateY=weatherRuleY+freeHeight*.42f;
+        final float dayY=weatherRuleY+freeHeight*.61f;
+        final float monthInfoY=weatherRuleY+freeHeight*.79f;
+        final float statusY=weatherRuleY+freeHeight*.965f;
+        fittedCenter("DƯƠNG LỊCH",contentX,labelY,contentWidth,11.5f,10f,gold,true);
+        fittedCenter(solarDateShort(),contentX,dateY,contentWidth,
+                Math.min(21.5f,18.5f+(H-164f)*.036f),16.2f,foreground,true);
+        fittedCenter("Ngày: "+stemOrDash(dayStem()),contentX,dayY,contentWidth,
+                Math.min(13.4f,11.7f+(H-164f)*.017f),10f,secondary,true);
+        fittedCenter("Tháng: "+stemOrDash(monthStem()),contentX,monthInfoY,contentWidth,
+                Math.min(12.7f,11.2f+(H-164f)*.015f),9.8f,secondary,true);
+        fittedCenter(stemOrDash(today.optString("label",""))+" | Trực "+
+                stemOrDash(today.optString("truc","")),contentX,statusY,
+                contentWidth,11.7f,9.4f,blue,true);
+
+        // Anchor on the plate edge; extend LEFT, not into the centred facts.
+        // The extra vertical space permits the animal to grow proportionally
+        // without crossing the lunar numeral or month label.
+        final float mascotRight=227f;
+        final float numberRight=lunarNumberInkRight(plateCenter,lunarYearStem(),
+                headingY,13.5f,monthY,16f,
+                Math.min(116f,(plateBottom-plateTop)*.60f),184f);
+        final float monthRight=plateCenter+
+                inkBounds(lunarMonthText(),16f,true,false).width()*.5f;
+        final float safeWidth=mascotRight-Math.max(numberRight+4f,monthRight+6f);
+        final float mascotSize=Math.min(Math.min(74f,H*.32f),Math.max(0f,safeWidth));
         if(mascotSize>=27f)
-            mascotBadge(mascotRight-mascotSize*.5f,166f-mascotSize*.5f,mascotSize);
+            mascotBadge(mascotRight-mascotSize*.5f,plateBottom+4f-mascotSize*.5f,mascotSize);
     }
     private void minimalCard(){
         // Editorial composition: oversized centered numeral, slim vertical divider,
