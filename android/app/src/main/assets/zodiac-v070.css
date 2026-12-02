@@ -11,7 +11,20 @@
 .zodiac-day-info strong{font-size:12.5px;color:#fffef0;font-weight:850;overflow-wrap:anywhere}
 .zodiac-day-info>span{font-size:9px;color:#b6e8dd}
 .zodiac-sparkle{font-size:21px;color:#ffe2a6;margin-left:auto;animation:mascot-twinkle 2.9s ease-in-out infinite}
-.detail-top .detail-mascot{width:49px;height:49px;flex:0 0 49px;object-fit:contain;animation:mascot-float 3.4s ease-in-out infinite}
+/* Detailed calendar: use the empty upper-right space and face inward to
+   the lunar date; leave the title/weekday column in the normal flex flow. */
+.detail-top .grow{min-width:0}
+.detail-top .detail-mascot{width:clamp(75px,24vw,102px);height:clamp(75px,24vw,102px);
+  flex:0 0 clamp(75px,24vw,102px);object-fit:contain;align-self:center;
+  transform:scaleX(-1);transform-origin:center center;
+  animation:detail-mascot-face-left 3.5s ease-in-out infinite}
+@keyframes detail-mascot-face-left{
+  0%,100%{transform:scaleX(-1) translateY(0)}
+  50%{transform:scaleX(-1) translateY(-3px)}
+}
+@media(max-width:350px){.detail-top{gap:7px}.detail-top .detail-mascot{
+  width:70px;height:70px;flex-basis:70px}}
+
 .page-widget .widget-stage{position:relative}
 .page-widget .widget-stage .wp-mascot-chip{position:absolute;display:flex;align-items:center;gap:1px;
  width:55px;height:39px;padding:2px 4px 2px 2px;right:6px;bottom:5px;

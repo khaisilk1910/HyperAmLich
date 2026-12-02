@@ -25,7 +25,9 @@ for id in ids:
  assert p.is_file() and p.stat().st_size>1000,p
  data=p.read_bytes()
  assert data[0:4]==b'RIFF' and data[8:12]==b'WEBP',p
-assert java.count('mascotBadge(')>=16
+assert java.count('mascotBadge(')>=12
+assert 'mascotBadge(' not in java.split('private void weekCard(){',1)[1].split('private void compactWeatherPill(',1)[0]
+assert 'mascotBadge(' not in java.split('private void monthGrid(boolean agenda,boolean pro){',1)[1]
 assert 'canvas.drawCircle(cx,cy,size*.44f,p);' not in java
 assert 'mascotImg(today' in app
 print('PASS: 12 zodiac images, Mão = mèo, dayCanChi mapping from Rust, native 11 widgets, HTML preview and reduced motion')

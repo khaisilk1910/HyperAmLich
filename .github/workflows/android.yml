@@ -55,6 +55,10 @@ jobs:
           }
       - name: Forecast icon Java variable regression
         run: python3 -I -S scripts/check-v0801-forecast-icon-variable.py
+      - name: Lunar Can Chi footers, responsive month and compact auspicious hours
+        run: |
+          python3 -I -S scripts/check-v0802-week-month-can-chi.py
+          node scripts/check-v0802-hour-display.cjs
       # Fail fast on Java checked-exception errors before cross-compiling Rust for 3 ABIs.
       - name: Compile Android Java (catch widget errors early)
         run: |

@@ -19,6 +19,13 @@ const ReferenceFeatures = (() => {
   function formDate(x) { return `${x.year}-${pad(x.month)}-${pad(x.day)}`; }
   function formatted(x) { return `${pad(x.day)}/${pad(x.month)}/${x.year}`; }
   function labelLine(title, value, detail='') { return `<div class="ref-stat"><small>${h(title)}</small><b>${h(value)}</b>${detail?`<span>${h(detail)}</span>`:''}</div>`; }
+  // Hour windows from Rust use HH:MM. In a 3-column mobile grid, show HH–HH
+  // to prevent wrapping (e.g. 03:00–05:00 becomes 03–05).
+  function briefHourRange(from,to){
+    const short = value => { const m=/^(\d{1,2})(?::00)?$/.exec(String(value||'').trim());
+      return m?String(m[1]).padStart(2,'0'):String(value||'—'); };
+    return `${short(from)}–${short(to)}`;
+  }
   function toolChooser(active='') {
     return `<div class="ref-tools-grid" aria-label="Danh sách tiện ích mở rộng">${tools.map(([id,name,icon,subtitle])=>
       `<button type="button" class="ref-tool ${active===id?'selected':''}" data-action="ref-tool" data-tool="${id}">
@@ -33,7 +40,7 @@ const ReferenceFeatures = (() => {
       <div class="ref-mini"><span>${ic('sun')} TIẾT KHÍ</span><b>${h(t?.name||'Chưa có dữ liệu')}</b>
         <small>${t?.startsToday?'Bắt đầu hôm nay':t?.nextDate?`Tiếp: ${h(t.nextName)} · ${h(t.nextDate.split('-').reverse().join('/'))}`:''}</small></div>
       <div class="ref-mini ref-hours-home"><span>${ic('clock')} GIỜ HOÀNG ĐẠO</span>
-        <div class="ref-hours-home-grid">${hours.length?hours.map(x=>`<span><b>${h(x.branch)}</b><small>${h(x.from)}–${h(x.to)}</small></span>`).join(''):'<small>Chưa có dữ liệu</small>'}</div></div></section>`;
+        <div class="ref-hours-home-grid">${hours.length?hours.map(x=>`<span><b>${h(x.branch)}</b><small>${h(briefHourRange(x.from,x.to))}</small></span>`).join(''):'<small>Chưa có dữ liệu</small>'}</div></div></section>`;
   }
   function dayPicker(date, id='ref-date') {
     return `<label class="field ref-date-field"><span>${ic('calendar','s')} Ngày tra cứu</span>
@@ -45,7 +52,7 @@ const ReferenceFeatures = (() => {
     return `<div class="ref-heading"><h2>${ic('clock')} Giờ hoàng đạo</h2><p>Bảng giờ dân gian theo địa chi của ngày, múi giờ Việt Nam.</p></div>
       ${dayPicker(d)}<div class="ref-info-slab"><span>${formatted(d)}</span><strong>Ngày ${h(data?.dayCanChi||'—')}</strong>
         <small>Đối chiếu truyền thống; không phải dự báo khoa học.</small></div>
-      ${hours.length?`<div class="ref-hours-grid">${hours.map(x=>`<div class="ref-hour"><b>${h(x.branch)}</b><span>${h(x.from)} – ${h(x.to)}</span></div>`).join('')}</div>`:
+      ${hours.length?`<div class="ref-hours-grid">${hours.map(x=>`<div class="ref-hour"><b>${h(x.branch)}</b><span>${h(briefHourRange(x.from,x.to))}</span></div>`).join('')}</div>`:
         '<div class="notice">Chưa có dữ liệu giờ hoàng đạo. Bản Android cần tải lõi Rust phiên bản mới.</div>'}
       ${data?.xungChi?`<div class="ref-footnote">Chi đối xung theo dân gian: ${h(data.xungChi)}.</div>`:''}`;
   }

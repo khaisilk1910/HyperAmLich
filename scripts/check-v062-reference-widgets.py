@@ -14,9 +14,9 @@ assert 'lunarNumberBetween(cx,"ÂM LỊCH",22.5f,13f' in j
 assert 'Paint.FontMetrics fm=p.getFontMetrics()' in j
 assert 'compactWeatherPill(259,10,382,38)' in j
 assert 'weatherIcon(245,29,.76f)' in j
-assert 'No weather overlay on month' in j
-assert 'final float rowH=Math.max(29.6f,(H-118f)/6f);' in j and 'float foot=H-26f;' in j
-assert 'lunar.optInt("day")==15' in j and 'lunar.optInt("day")==1' in j
+assert 'monthGrid(boolean agenda,boolean pro)' in j and 'weekdayBaseline=62f, separatorY=72f, gridStart=80f' in j
+assert 'final float rowH=Math.max(1f,(gridEnd-gridStart)/weeks);' in j and 'final float footerDivider=H-32f;' in j
+assert 'moon.optInt("day")==15' in j and 'moon.optInt("day")==1' in j
 assert 'premiumIcon("lotus"' not in j and "icon('lotus')" not in w
 assert 'private void heroCard()' in j and 'compactWeatherPill(' in j
 assert 'jewelPlate(' in j and 'lunarDayPlate(' in j

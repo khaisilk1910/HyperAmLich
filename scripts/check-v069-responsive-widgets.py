@@ -28,14 +28,17 @@ for file in xmls:
     assert r.get(name+'resizeMode')=='horizontal|vertical',file.name
     assert int(r.get(name+'minResizeWidth').removesuffix('dp'))<=160
     assert int(r.get(name+'minResizeHeight').removesuffix('dp'))<=100
-# Check the month highlight's *complete* two-line cell stays separated from
-# the footer, including six-week months and a large resizable widget.
+# Calendar rows expand to fill available height, while the last lunar date
+# remains above the Can Chi footer in 4-, 5- and 6-week months.
 for height in (300,320,360,400,520,720):
-    row_h=max(29.6,(height-118)/6)
-    top=62+8
-    lunar_baseline=top+5*row_h+25.5+(row_h-29.6)*.35
-    current_border_bottom=top+6*row_h+1.5
-    foot_line=height-26-7
-    assert lunar_baseline+4 < current_border_bottom,(height,'lunar outside highlight')
-    assert current_border_bottom < foot_line,(height,'highlight overlaps footer')
-print('PASS: 11 native calendar layouts resizable; optical lunar alignment; size-aware RemoteViews and geometry.')
+    for weeks in (4,5,6):
+        start, divider=80,height-32
+        row_h=(divider-4-start)/weeks
+        last_row=start+(weeks-1)*row_h
+        solar=last_row+row_h*.5
+        lunar=solar+min(16,row_h*.38)
+        assert 72<start
+        assert lunar+2.5<last_row+row_h,(height,weeks,'lunar exceeds date slot')
+        assert last_row+row_h<divider,(height,weeks,'date highlight meets footer')
+assert 'if("month".equals(style))H=normalHeight;' in java
+print('PASS: 11 native layouts, scalable lunar type, 4/5/6-row calendar geometry and Can Chi footer')

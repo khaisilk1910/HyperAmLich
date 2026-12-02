@@ -40,7 +40,7 @@ assert 'private void drawCardFrame()' in java and 'withAlpha(Color.WHITE' in jav
 assert 'p.setStrokeWidth(8f)' not in java  # v0.7.2 removes permanently glowing cyan outline
 assert 'private void goldOutline(' in java and 'private void premiumLunarNumber(' in java
 assert 'Paint.FontMetrics fm=p.getFontMetrics()' in java
-assert 'final float rowH=Math.max(29.6f,(H-118f)/6f);' in java and 'float foot=H-26f;' in java
+assert 'final float rowH=Math.max(1f,(gridEnd-gridStart)/weeks);' in java and 'final float footerDivider=H-32f;' in java
 assert 'STYLES = {"hero","month","agenda","lunar","minimal"' in java
 assert len(re.findall(r'<receiver android:name="\.',(A/'AndroidManifest.xml').read_text()))>=10
 assert re.search(r'versionCode\s*=\s*(2[2-9]|[3-9][0-9])',gradle)

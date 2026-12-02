@@ -195,8 +195,7 @@ final class WidgetArtwork {
             forecastCard(widthDp);
         }else if(isMonth){
             if(widthDp>0f && widthDp<225f && H>420f)stackedWeekCard(true);
-            else if(H<234f || (widthDp>0f && widthDp<225f))compactMonthCard();
-            else if(H<300f)drawNormalAtHeight(300f);
+            else if(H<260f || (widthDp>0f && widthDp<225f))compactMonthCard();
             else monthGrid(false,false);
         }else if(style.equals("week")){
             if(widthDp>0f && widthDp<210f && H>295f)stackedWeekCard(false);
@@ -232,10 +231,14 @@ final class WidgetArtwork {
     }
     /** Centre complete compositions without stretching their fonts. */
     private void drawNormalAtHeight(float normalHeight){
+        final float originalH=H;
         float factor=Math.min(1f,Math.max(.4f,(H-8f)/normalHeight));
         canvas.save();
         canvas.translate((W-W*factor)/2f,(H-normalHeight*factor)/2f);
         canvas.scale(factor,factor);
+        // Month cells must be computed in the SAME virtual height that is
+        // uniformly scaled; otherwise a short resize creates overlapping rows.
+        if("month".equals(style))H=normalHeight;
         switch(style){
             case "agenda":agendaCard();break;
             case "month_pro":proCard();break;
@@ -248,6 +251,7 @@ final class WidgetArtwork {
             case "month":monthGrid(false,false);break;
             default:heroCard();
         }
+        H=originalH;
         canvas.restore();
     }
     /**
@@ -339,7 +343,6 @@ final class WidgetArtwork {
                 txtCenter(moon.optInt("day")==1?"1/"+moon.optInt("month"):String.valueOf(moon.optInt("day")),
                     x,lunarY,9.5f,secondary,false);
         }
-            mascotBadge(213f,21f,25f);
     }
     private void compactWeekCard(){
         txt("TUẦN NÀY",16,23,14,foreground,true);
@@ -360,7 +363,6 @@ final class WidgetArtwork {
             if(moon!=null && H>105f)
                 txtCenter(String.valueOf(moon.optInt("day")),cx,lunarY,9.5f,secondary,false);
         }
-            mascotBadge(205f,19f,25f);
     }
     /** Narrow, tall resize: a readable vertical week instead of microscopic columns. */
     private void stackedWeekCard(boolean monthMode){
@@ -373,7 +375,7 @@ final class WidgetArtwork {
             start.clear();start.set(year,month-1,selected,12,0,0);
         }
         start.add(Calendar.DAY_OF_YEAR,-(start.get(Calendar.DAY_OF_WEEK)+5)%7);
-        float rowHeight=(H-71f)/7f;
+        float rowHeight=(H-(H>330f?101f:71f))/7f;
         for(int i=0;i<7;i++){
             Calendar c=(Calendar)start.clone();c.add(Calendar.DAY_OF_YEAR,i);
             int yy=c.get(Calendar.YEAR),mm=c.get(Calendar.MONTH)+1,dd=c.get(Calendar.DAY_OF_MONTH);
@@ -390,7 +392,12 @@ final class WidgetArtwork {
             }
             if(i<6)line(24,y+rowHeight-2f,376,y+rowHeight-2f,withAlpha(foreground,38),.8f);
         }
-            mascotBadge(monthMode?366f:242f,43f,27f);
+        // In portrait mode keep the calendar rows uncluttered; no header mascot.
+        if(H>330f){
+            line(22f,H-36f,378f,H-36f,withAlpha(foreground,55),.8f);
+            fittedCenter(monthMode?monthCanChiFooter():weekCanChiFooter(),200f,H-15f,
+                    356f,12.3f,9.4f,foreground,true);
+        }
     }
     private void tallWeekCard(){
         // The week remains 7 exact columns; only its vertical padding grows.
@@ -541,6 +548,21 @@ final class WidgetArtwork {
             (l.optBoolean("leap")?" nhuận":"")+"  ·  "+l.optString("yearName","");}
     private String solarLine(){JSONObject s=today.optJSONObject("solar");return (s==null?"Hôm nay":s.optString("weekday","Hôm nay"))+
             ", "+String.format(Locale.ROOT,"%02d/%02d/%04d",solarD,solarM,solarY);}
+    /** Week/month footer is lunar almanac data returned by Rust (not solar dates). */
+    private String lunarYearStem(){
+        String name=lunar().optString("yearName","").trim();
+        return name.isEmpty()?"—":name;
+    }
+    private String stemOrDash(String value){
+        return value==null||value.trim().isEmpty()?"—":value.trim();
+    }
+    private String weekCanChiFooter(){
+        return "Ngày: "+stemOrDash(dayStem())+"  ·  Năm: "+lunarYearStem();
+    }
+    private String monthCanChiFooter(){
+        return "Ngày: "+stemOrDash(dayStem())+"  ·  Tháng: "+
+                stemOrDash(monthStem())+"  ·  Năm: "+lunarYearStem();
+    }
     private String city(){return cfg.optString("city","Hà Nội");}
     private boolean hasWeather(){return weather.optString("city").equals(city()) && weather.has("temperature") &&
         System.currentTimeMillis()-weather.optLong("updated",0)<6L*3600_000;}
@@ -1124,9 +1146,7 @@ final class WidgetArtwork {
                 (yy==year&&mm==month&&eventCounts.containsKey(dd)))dot(centerX+8,126,3.2f,red);
         }
         line(18,140,382,140,withAlpha(foreground,65),1f);
-        truncate("Hôm nay: "+solarLine(),18,158,280,13,foreground,true);
-        statusPill(306,148,380,165);
-            mascotBadge(173f,24f,31f);
+        fittedCenter(weekCanChiFooter(),200f,158f,362f,13.4f,10.6f,foreground,true);
     }
     /** A fixed-width weather pill; icon, temperature and city share one baseline. */
     private void compactWeatherPill(float l,float t,float r,float b){
@@ -1179,63 +1199,61 @@ final class WidgetArtwork {
         }
     }
     private void monthGrid(boolean agenda,boolean pro){
-        // Compact 4x3 calendar, preserving navigation (real RemoteViews), seven
-        // aligned columns, all six possible weeks and live lunar-date markers.
-        // Month and year are enough: omit the decorative calendar type heading.
-        txt(String.format(Locale.ROOT,"%02d / %04d",month,year),18,35,26,foreground,true);
-        // No weather overlay on month: the top-right is reserved for navigation.
-        final float gridLeft=17f,gridRight=383f;
+        // Layout from actual number of visible weeks (4, 5 or 6). The weekday
+        // separator sits BELOW the weekday labels, NEVER across the first dates.
+        txt(String.format(Locale.ROOT,"%02d / %04d",month,year),18f,35f,26f,foreground,true);
+        final float gridLeft=17f, gridRight=383f;
         final float columnWidth=(gridRight-gridLeft)/7f;
-        final float top=62f;
-        final float rowH=Math.max(29.6f,(H-118f)/6f);
+        final float weekdayBaseline=62f, separatorY=72f, gridStart=80f;
         for(int i=0;i<7;i++){
             int cc=i==6?red:i==5?blue:secondary;
-            float centerX=gridLeft+(i+.5f)*columnWidth;
-            txtCenter(WEEK[i],centerX,top,12,cc,true);
+            txtCenter(WEEK[i],gridLeft+(i+.5f)*columnWidth,weekdayBaseline,12f,cc,true);
         }
+        line(18f,separatorY,382f,separatorY,withAlpha(foreground,85),.9f);
         JSONArray days=cachedMonth;
         if(days==null){
             try{days=new JSONArray(NativeCalendar.monthJson(year,month));}
             catch(Exception | LinkageError ex){days=new JSONArray();}
             cachedMonth=days;
         }
-        Calendar first=(Calendar)now.clone();first.clear();first.set(year,month-1,1,12,0,0);
+        Calendar first=(Calendar)now.clone();
+        first.clear();first.set(year,month-1,1,12,0,0);
         int offset=(first.get(Calendar.DAY_OF_WEEK)+5)%7;
-        line(18,83,382,83,withAlpha(Color.rgb(122,244,218),95),.7f);
-        final float gridStart=top+8f;
-        int lastWeek=Math.min(5,(offset+days.length()-1)/7);
+        // Use all of the available vertical room, without pushing a six-week
+        // month into the lunar Can Chi footer. This eliminates the empty band
+        // after a four- or five-week month.
+        final int weeks=Math.max(1,Math.min(6,(offset+days.length()+6)/7));
+        final float footerDivider=H-32f;
+        final float gridEnd=footerDivider-4f;
+        final float rowH=Math.max(1f,(gridEnd-gridStart)/weeks);
         for(int day=1;day<=days.length();day++){
             JSONObject item=days.optJSONObject(day-1);if(item==null)continue;
-            JSONObject lunar=item.optJSONObject("lunar");if(lunar==null)continue;
+            JSONObject moon=item.optJSONObject("lunar");if(moon==null)continue;
             int index=offset+day-1,col=index%7,row=index/7;
             float centerX=gridLeft+(col+.5f)*columnWidth;
-            float y=gridStart+row*rowH;
+            float rowTop=gridStart+row*rowH;
+            final float solarBase=rowTop+rowH*.50f;
+            final float lunarBase=solarBase+Math.min(16f,rowH*.38f);
             boolean current=solarY==year&&solarM==month&&solarD==day;
-            // One row must contain BOTH date baselines inside the selected-day
-            // border. Previously the lunar line was at y+29, while the border
-            // ended at y+26.6; on HyperOS the lunar 20 visibly crossed the frame.
-            final float highlightTop=y-3.5f;
-            final float highlightBottom=y+rowH+1.5f;
-            if(current)todayHighlight(centerX,highlightTop,highlightBottom,columnWidth-7f);
-            int color=col==6?red:col==5?blue:foreground;
-            // FontMetrics-centred solar date keeps two-digit dates aligned.
-            centerTextInBox(String.valueOf(day),centerX,y+10.5f+(rowH-29.6f)*.35f,current?17:16,color,true);
-            String small=lunar.optInt("day")==1?"1/"+lunar.optInt("month"):
-                    String.valueOf(lunar.optInt("day"));
-            txtCenter(small,centerX,y+25.5f+(rowH-29.6f)*.35f,9.8f,current?foreground:muted,current);
-            if(lunar.optInt("day")==15)moonMarker(centerX+columnWidth*.31f,y+10,4.7f,true);
-            else if(lunar.optInt("day")==1)moonMarker(centerX+columnWidth*.31f,y+10,4.7f,false);
+            if(current)todayHighlight(centerX,rowTop+1.2f,rowTop+rowH-1.2f,columnWidth-7f);
+            int ink=col==6?red:col==5?blue:foreground;
+            // Keep both baselines legible in a short six-week resize, without
+            // compressing the entire 400-unit canvas into a smaller width.
+            float dateSize=Math.min(current?17f:16f,rowH*.48f);
+            float lunarSize=Math.min(9.8f,rowH*.34f);
+            centerTextInBox(String.valueOf(day),centerX,solarBase,dateSize,ink,true);
+            String small=moon.optInt("day")==1?"1/"+moon.optInt("month"):
+                    String.valueOf(moon.optInt("day"));
+            txtCenter(small,centerX,lunarBase,lunarSize,current?foreground:muted,current);
+            if(moon.optInt("day")==15)moonMarker(centerX+columnWidth*.31f,solarBase-10f,4.6f,true);
+            else if(moon.optInt("day")==1)moonMarker(centerX+columnWidth*.31f,solarBase-10f,4.6f,false);
             if(eventCounts.containsKey(day)||!item.optString("holiday","").isEmpty())
-                dot(centerX+columnWidth*.30f,y+rowH-6,2.6f,red);
+                dot(centerX+columnWidth*.30f,rowTop+rowH-5f,2.6f,red);
         }
-        // Always reserve the footer below the sixth week, so navigation never
-        // forces a lunar date, event dot or Sunday label outside the card.
-        float foot=H-26f;
-        line(18,foot-7,382,foot-7,withAlpha(foreground,69),1);
-        dot(44,foot+5,4,red);txt("Sự kiện",54,foot+10,11,red,false);
-        moonMarker(164,foot+5,5,true);txt("Rằm 15",175,foot+10,11,gold,false);
-        moonMarker(276,foot+5,5,false);txt("Mùng 1",288,foot+10,11,blue,false);
-            mascotBadge(224f,23f,28f);
+        // One compact information line replaces the event/full/new-moon legend.
+        // Fit the entire day/month/year Can Chi text into the full widget width.
+        line(18f,footerDivider,382f,footerDivider,withAlpha(foreground,75),.9f);
+        fittedCenter(monthCanChiFooter(),200f,H-12f,362f,12.6f,9.3f,foreground,true);
     }
     
 }

@@ -28,10 +28,11 @@ assert 'individualConfig(cfg,dates,id,fixedStyle)' in provider
 assert 'applySettingsToAll' in provider
 assert all(x in provider for x in ['NAV_STEPS={-12,-1,0,1,12}','EXTRA_ID','navigation(ctx,id,','navigate(Context context,Intent intent)'])
 for phrase in ['case "month":','case "agenda":','case "month_pro":','eventCounts.containsKey(day)',
-               'lunar.optInt("day")==15','lunar.optInt("day")==1','current=solarY==year',
+               'moon.optInt("day")==15','moon.optInt("day")==1','current=solarY==year',
                'col==6?red:col==5?blue:foreground']:
     assert phrase in java,phrase
 assert 'NativeCalendar.monthJson(year,month)' in java
+assert 'monthCanChiFooter()' in java and 'weekCanChiFooter()' in java
 assert 'NativeCalendar.scheduleJson(state.toString()' in java
 for key in ['widgetStyle','widgetColor','widgetOpacity','widgetTransparent','widgetText']:
     assert key in rust and key in js and key in java
