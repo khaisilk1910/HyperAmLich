@@ -280,14 +280,19 @@ final class WidgetArtwork {
         float rx=leftRight+16f,rw=W-rx-14f;
         if(H>=147f){
             if(style.equals("hero")){
-                // Compact resize retains the SAME visual grouping: icon +
-                // condition on the left, degree + city on the right.
-                final float tinyRule=Math.max(62f,Math.min(70f,H*.44f));
-                weatherIcon(rx+18f,tinyRule-30f,.55f);
-                fittedCenter(weatherLabel(),rx+18f,tinyRule-5f,62f,
-                        10f,7.5f,secondary,true);
-                truncate(temp(),rx+43f,tinyRule-27f,rw-48f,19f,foreground,true);
-                truncate(city(),rx+43f,tinyRule-11f,rw-48f,10.5f,gold,true);
+                // Narrow-resize version of the SAME two-column weather design:
+                // pictogram and degrees above, condition and city on ONE row.
+                final float tinyRule=Math.max(66f,Math.min(77f,H*.46f));
+                final float tinyIconX=rx+rw*.24f;
+                final float tinyTempX=rx+rw*.72f;
+                final float tinyIconY=tinyRule-41f;
+                weatherIcon(tinyIconX,tinyIconY,.66f);
+                fittedCenter(temp(),tinyTempX,tinyRule-29f,rw*.49f,
+                        22.8f,17f,foreground,true);
+                fittedCenter(weatherLabel(),tinyIconX,tinyRule-8f,rw*.47f,
+                        10.7f,8f,secondary,true);
+                fittedCenter(city(),tinyTempX,tinyRule-8f,rw*.45f,
+                        10.8f,8f,gold,true);
                 line(rx,tinyRule,W-15f,tinyRule,withAlpha(gold,123),1f);
                 final float infoCenter=rx+rw*.5f;
                 final float free=Math.max(65f,H-8f-tinyRule);
@@ -321,8 +326,8 @@ final class WidgetArtwork {
         }
             // Anchor the RIGHT edge at the inner plate; grow LEFT as space allows.
         // The lunar number and month caption stay exactly where they were.
-        float desired=Math.min(68f,Math.max(36f,H*.345f));
-        float rightEdge=leftRight+10f;
+        float desired=Math.min(78f,Math.max(36f,H*.40f));
+        float rightEdge=leftRight+13f;
         float numberRight=lunarNumberInkRight(cx,lunarHeading,headingY,11.7f,
             monthY,captionSize,Math.min(105f,H*.58f),leftRight-18f);
         float monthRight=cx+inkBounds(lunarMonthText(),captionSize,true,false).width()*.5f;
@@ -895,22 +900,27 @@ final class WidgetArtwork {
         // The horizontal rule is a real layout boundary, not a fixed y=65.
         // Up to 276 virtual-height units the complete two-column design
         // expands vertically; beyond that draw() switches to the tall layout.
-        final float weatherRuleY=Math.max(78f,Math.min(108f,H*.445f));
-        final float iconX=252f;
-        final float iconScale=Math.max(.70f,Math.min(.92f,H*.00395f));
-        final float iconY=weatherRuleY-43f;
+        // Two *equal, independently centred* weather columns as in the chosen
+        // phone mock-up. The pictogram dominates the left column, degrees the
+        // right; condition and city sit on the SAME caption baseline below.
+        // All vertical coordinates derive from the actual launcher height.
+        final float weatherRuleY=Math.max(83f,Math.min(118f,H*.46f));
+        final float iconX=259f,degreeX=337f;
+        final float iconScale=Math.max(.91f,Math.min(1.18f,.91f+(H-164f)*.00242f));
+        final float iconY=weatherRuleY-(52f+Math.max(0f,weatherRuleY-83f)*.15f);
+        final float degreeY=iconY+12f;
+        final float captionY=weatherRuleY-9f;
         weatherIcon(iconX,iconY,iconScale);
-        // Condition BELOW the pictogram; never overlaid on the degrees/city.
-        fittedCenter(weatherLabel(),iconX,weatherRuleY-8.5f,
-                69f,11.5f,8.4f,secondary,true);
-        truncate(temp(),292f,weatherRuleY-39f,89f,
-                Math.min(27.5f,23.5f+(H-164f)*.035f),foreground,true);
-        truncate(city(),292f,weatherRuleY-18f,89f,12.3f,gold,true);
+        fittedCenter(temp(),degreeX,degreeY,84f,
+                Math.min(34f,29f+(H-164f)*.046f),22f,foreground,true);
+        fittedCenter(weatherLabel(),iconX,captionY,84f,
+                11.9f,9f,secondary,true);
+        fittedCenter(city(),degreeX,captionY,80f,12.3f,9f,gold,true);
         line(230f,weatherRuleY,382f,weatherRuleY,withAlpha(gold,148),1.15f);
 
         // Five independent baseline bands. This centres the whole lower
         // column on the rule (not left-biased as in the old fixed layout).
-        final float contentX=306f,contentWidth=149f;
+        final float contentX=311f,contentWidth=136f;
         final float freeHeight=Math.max(73f,H-11f-weatherRuleY);
         final float labelY=weatherRuleY+freeHeight*.16f;
         final float dateY=weatherRuleY+freeHeight*.42f;
@@ -931,16 +941,20 @@ final class WidgetArtwork {
         // Anchor on the plate edge; extend LEFT, not into the centred facts.
         // The extra vertical space permits the animal to grow proportionally
         // without crossing the lunar numeral or month label.
-        final float mascotRight=227f;
+        // Maximise the mascot in the genuinely free strip BETWEEN the lunar
+        // numeral/month ink and the right-side fact text (no opaque badge).
+        // Its RIGHT edge is anchored so it grows toward the LEFT on resizing;
+        // unlike a fixed mascot size this also protects narrow launcher cells.
+        final float mascotRight=237f;
         final float numberRight=lunarNumberInkRight(plateCenter,lunarYearStem(),
                 headingY,13.5f,monthY,16f,
                 Math.min(116f,(plateBottom-plateTop)*.60f),184f);
         final float monthRight=plateCenter+
                 inkBounds(lunarMonthText(),16f,true,false).width()*.5f;
-        final float safeWidth=mascotRight-Math.max(numberRight+4f,monthRight+6f);
-        final float mascotSize=Math.min(Math.min(74f,H*.32f),Math.max(0f,safeWidth));
-        if(mascotSize>=27f)
-            mascotBadge(mascotRight-mascotSize*.5f,plateBottom+4f-mascotSize*.5f,mascotSize);
+        final float safeWidth=mascotRight-Math.max(numberRight+6f,monthRight+8f);
+        final float mascotSize=Math.min(Math.min(87f,H*.405f),Math.max(0f,safeWidth));
+        if(mascotSize>=25f)
+            mascotBadge(mascotRight-mascotSize*.5f,plateBottom+2f-mascotSize*.5f,mascotSize);
     }
     private void minimalCard(){
         // Editorial composition: oversized centered numeral, slim vertical divider,

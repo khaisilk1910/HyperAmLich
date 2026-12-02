@@ -17,11 +17,11 @@ assert 'lunarNumberBetween(plateCenter,lunarYearStem()' in hero
 assert 'truncate(lunarYearText(),232' not in hero
 for required in ('"Ngày: "+stemOrDash(dayStem())', '"Tháng: "+stemOrDash(monthStem())',
                  '" | Trực "', 'weatherIcon(iconX,iconY,iconScale)',
-                 'fittedCenter(weatherLabel(),iconX,weatherRuleY-8.5f',
-                 'truncate(city(),292f,weatherRuleY-18f',
+                 'fittedCenter(weatherLabel(),iconX,captionY,84f',
+                 'fittedCenter(city(),degreeX,captionY,80f',
                  'fittedCenter("DƯƠNG LỊCH",contentX,labelY'):
     assert required in hero,required
-assert hero.index('fittedCenter(weatherLabel(),iconX,weatherRuleY-8.5f') < hero.index('line(230f,weatherRuleY')
+assert hero.index('fittedCenter(weatherLabel(),iconX,captionY,84f') < hero.index('line(230f,weatherRuleY')
 assert 'lunarHeading=style.equals("hero")?lunarYearStem()' in compact
 assert 'lunarDayPlate(22f,top,378f,lunarBottom,true,' in src
 assert 'style.equals("hero")?lunarYearStem():"ÂM LỊCH"' in src
@@ -51,17 +51,16 @@ for H in range(120,179,2):
 assert 'else if("hero".equals(style) && H>=164f && H<=276f' in src
 assert 'heroCard();' in src
 for height in (164.,170.,185.,205.,225.,250.,276.):
-    rule=max(78.,min(108.,height*.445))
+    rule=max(83.,min(118.,height*.46))
     free=max(73.,height-11.-rule)
     bases=[rule+free*v for v in (.16,.42,.61,.79,.965)]
-    icon_y=rule-43.
-    scale=max(.70,min(.92,height*.00395))
-    # A cloud with rain has maximum icon ink 26*scale below its centre.
-    assert icon_y+26*scale+7.0 < rule-8.5,(height,icon_y,scale,rule)
-    assert icon_y-12*scale >= 6,(height,icon_y)
+    scale=max(.91,min(1.18,.91+(height-164)*.00242))
+    icon_y=rule-(52+max(0,rule-83)*.15)
+    cap_y=rule-9
+    assert icon_y+26*scale+1.5<cap_y-12,(height,icon_y,scale,rule)
+    assert icon_y-12*scale>=6,(height,icon_y)
     assert bases==sorted(bases)
     assert bases[-1]<height-8,(height,bases)
-    # Header text, date text, day, month, status remain on distinct baselines.
     assert bases[1]-bases[0]>=18
     assert bases[2]-bases[1]>=13
     assert bases[3]-bases[2]>=13
