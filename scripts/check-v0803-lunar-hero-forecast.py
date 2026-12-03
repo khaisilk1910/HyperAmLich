@@ -54,11 +54,13 @@ for height in (164.,170.,185.,205.,225.,250.,276.):
     rule=max(83.,min(118.,height*.46))
     free=max(73.,height-11.-rule)
     bases=[rule+free*v for v in (.16,.42,.61,.79,.965)]
-    scale=max(.91,min(1.18,.91+(height-164)*.00242))
-    icon_y=rule-(52+max(0,rule-83)*.15)
-    cap_y=rule-9
-    assert icon_y+26*scale+1.5<cap_y-12,(height,icon_y,scale,rule)
-    assert icon_y-12*scale>=6,(height,icon_y)
+    scale=max(.85,min(1.08,.85+(height-164)*.002))
+    icon_y=rule-67
+    cap_y=rule-25
+    metrics_y=rule-9
+    assert icon_y+26*scale+2<cap_y-10,(height,'rain/caption collision')
+    assert icon_y-12*scale>=5,(height,'icon clipped')
+    assert metrics_y+3<rule,(height,'measures/divider collision')
     assert bases==sorted(bases)
     assert bases[-1]<height-8,(height,bases)
     assert bases[1]-bases[0]>=18

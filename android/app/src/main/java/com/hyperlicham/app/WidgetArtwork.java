@@ -620,6 +620,38 @@ final class WidgetArtwork {
         if(code>=71&&code<=77||code>=85&&code<=86)return "Có tuyết";
         if(code>=95&&code<=99)return "Mưa dông";return "Thời tiết";
     }
+    /** Compact live weather measures. Daily rainfall is a depth in millimetres,
+     * not millilitres; we only show the DAILY value for today's Vietnamese date.
+     * The current relative humidity is sampled at the latest weather update.
+     * Missing/stale fields show an em dash, never made-up numbers. */
+    private String todayWeatherMeasures(){
+        if(!hasWeather())return "—°/—°  ·  —%  ·  —mm";
+        String dateKey=String.format(Locale.US,"%04d-%02d-%02d",solarY,solarM,solarD);
+        JSONObject todayForecast=null;
+        JSONArray forecast=weather.optJSONArray("daily");
+        if(forecast!=null)for(int i=0;i<forecast.length();i++){
+            JSONObject record=forecast.optJSONObject(i);
+            if(record!=null && dateKey.equals(record.optString("date",""))){
+                todayForecast=record;break;
+            }
+        }
+        // Older cached data may only have root-level max/min. Accept it if
+        // the API's forecastDate confirms the SAME calendar date.
+        boolean datedRoot=dateKey.equals(weather.optString("forecastDate",""));
+        double max=todayForecast!=null?todayForecast.optDouble("max",Double.NaN):
+                (datedRoot?weather.optDouble("max",Double.NaN):Double.NaN);
+        double min=todayForecast!=null?todayForecast.optDouble("min",Double.NaN):
+                (datedRoot?weather.optDouble("min",Double.NaN):Double.NaN);
+        String high=Double.isFinite(max)&&max>=-90d&&max<=65d?Math.round(max)+"°":"—°";
+        String low=Double.isFinite(min)&&min>=-90d&&min<=65d?Math.round(min)+"°":"—°";
+        int humidity=weather.optInt("humidity",-1);
+        String humidityText=humidity>=0&&humidity<=100?humidity+"%":"—%";
+        double rain=todayForecast==null?Double.NaN:todayForecast.optDouble("rain",Double.NaN);
+        String rainText=Double.isFinite(rain)&&rain>=0d&&rain<=1000d?
+                String.format(Locale.US,"%.1fmm",rain):"—mm";
+        return high+"/"+low+"  ·  "+humidityText+"  ·  "+rainText;
+    }
+
     private void weatherIcon(float x,float y,float scale){
         weatherIconCode(x,y,scale,hasWeather()?weather.optInt("code",-1):-1,
                 weather.optInt("isDay",1));
@@ -846,7 +878,9 @@ final class WidgetArtwork {
         // Upper cap is large enough for modern 4x2, 4x3 widgets, while a
         // short widget naturally reduces the mascot to protect the date text.
         float wanted=(style.equals("hero")?size:size*1.16f);
-        float renderSize=Math.min(wanted,Math.max(18f,Math.min(90f,H*.44f)));
+        // The caller of the hero card measures collisions in both X and Y;
+        // do not cap a tall widget's mascot at the old, fixed 90-unit size.
+        float renderSize=Math.min(wanted,Math.max(18f,Math.min(122f,H*.55f)));
         if(H<105f || renderSize<19f)return;
         p.reset();p.setAntiAlias(true);p.setFilterBitmap(true);
         float actualAspect=(float)image.getWidth()/Math.max(1,image.getHeight());
@@ -892,24 +926,30 @@ final class WidgetArtwork {
         // The horizontal rule is a real layout boundary, not a fixed y=65.
         // Up to 276 virtual-height units the complete two-column design
         // expands vertically; beyond that draw() switches to the tall layout.
-        // Two *equal, independently centred* weather columns as in the chosen
-        // phone mock-up. The pictogram dominates the left column, degrees the
-        // right; condition and city sit on the SAME caption baseline below.
-        // All vertical coordinates derive from the actual launcher height.
+        // Three distinct, centre-aligned rows above the rule:
+        // (1) large weather glyph + temperature, (2) condition + city,
+        // (3) CURRENT humidity, today's high/low and today's rain depth.
+        // Positions derive from the divider so even a short resize retains
+        // proper glyph/label separation without nonuniform bitmap scaling.
         final float weatherRuleY=Math.max(83f,Math.min(118f,H*.46f));
-        // Pull the two pairs inward, centred over the same X as the facts below.
-        // Reserve separate 58px caption bands to prevent city/weather collisions.
         final float iconX=277f,degreeX=337f;
-        final float iconScale=Math.max(.91f,Math.min(1.18f,.91f+(H-164f)*.00242f));
-        final float iconY=weatherRuleY-(52f+Math.max(0f,weatherRuleY-83f)*.15f);
-        final float degreeY=iconY+12f;
-        final float captionY=weatherRuleY-9f;
+        final float normalIconScale=Math.max(.85f,Math.min(1.08f,.85f+(H-164f)*.002f));
+        // Thunder has a longer lightning glyph: reduce just that pictogram
+        // so it cannot touch the condition label at the smallest widget size.
+        final int weatherCode=hasWeather()?weather.optInt("code",-1):-1;
+        final float iconScale=weatherCode>=95?Math.min(.78f,normalIconScale):normalIconScale;
+        final float iconY=weatherRuleY-67f;
+        final float degreeY=weatherRuleY-49f;
+        final float captionY=weatherRuleY-25f;
+        final float measuresY=weatherRuleY-9f;
         weatherIcon(iconX,iconY,iconScale);
         fittedCenter(temp(),degreeX,degreeY,67f,
-                Math.min(34f,29f+(H-164f)*.046f),22f,foreground,true);
+                Math.min(33f,28f+(H-164f)*.040f),22f,foreground,true);
         fittedCenter(weatherLabel(),iconX,captionY,58f,
-                11.9f,9f,secondary,true);
-        fittedCenter(city(),degreeX,captionY,58f,12.3f,9f,gold,true);
+                11.8f,9f,secondary,true);
+        fittedCenter(city(),degreeX,captionY,58f,12.0f,7.5f,gold,true);
+        fittedCenter(todayWeatherMeasures(),307f,measuresY,145f,
+                10.0f,8.0f,secondary,true);
         line(230f,weatherRuleY,382f,weatherRuleY,withAlpha(gold,148),1.15f);
 
         // Five independent baseline bands. This centres the whole lower
@@ -932,23 +972,37 @@ final class WidgetArtwork {
                 stemOrDash(today.optString("truc","")),contentX,statusY,
                 contentWidth,11.7f,9.4f,blue,true);
 
-        // Anchor on the plate edge; extend LEFT, not into the centred facts.
-        // The extra vertical space permits the animal to grow proportionally
-        // without crossing the lunar numeral or month label.
-        // Maximise the mascot in the genuinely free strip BETWEEN the lunar
-        // numeral/month ink and the right-side fact text (no opaque badge).
-        // Its RIGHT edge is anchored so it grows toward the LEFT on resizing;
-        // unlike a fixed mascot size this also protects narrow launcher cells.
-        final float mascotRight=237f;
-        final float numberRight=lunarNumberInkRight(plateCenter,lunarYearStem(),
-                headingY,13.5f,monthY,16f,
-                Math.min(116f,(plateBottom-plateTop)*.60f),184f);
-        final float monthRight=plateCenter+
-                inkBounds(lunarMonthText(),16f,true,false).width()*.5f;
-        final float safeWidth=mascotRight-Math.max(numberRight+6f,monthRight+8f);
-        final float mascotSize=Math.min(Math.min(87f,H*.405f),Math.max(0f,safeWidth));
-        if(mascotSize>=25f)
-            mascotBadge(mascotRight-mascotSize*.5f,plateBottom+2f-mascotSize*.5f,mascotSize);
+        // The former X-only clearance pinned the animal to ~40px even when
+        // resizing vertically. Measure the ACTUAL number ink rectangle: the
+        // animal may grow below the number (Y-separated) OR to its right
+        // (X-separated). Month caption always needs right-side clearance.
+        final float mascotRight=237f; // facts start at 243: six-unit safety gap
+        final float mascotBottom=plateBottom+1f;
+        final float numberFont=Math.min(116f,(plateBottom-plateTop)*.60f);
+        final Rect headingInk=inkBounds(lunarYearStem(),13.5f,true,false);
+        final Rect monthInk=inkBounds(lunarMonthText(),16f,true,false);
+        final Rect digitInk=inkBounds(lunarDayText(),numberFont,true,true);
+        final float gapTop=headingY+headingInk.bottom;
+        final float gapBottom=monthY+monthInk.top;
+        final float numberScale=Math.min(1f,Math.min(
+                Math.max(1f,gapBottom-gapTop-16f)/Math.max(1f,digitInk.height()),
+                170f/Math.max(1f,digitInk.width())));
+        final float numeralBottom=(gapTop+gapBottom)*.5f+digitInk.height()*numberScale*.5f;
+        final float numeralRight=plateCenter+digitInk.width()*numberScale*.5f;
+        final float monthRight=plateCenter+monthInk.width()*.5f;
+        // Image assets are all 320x300, drawn with uniform aspect ratio.
+        final float maxBelowNumber=Math.max(0f,
+                (mascotBottom-numeralBottom-5f)*(320f/300f));
+        final float maxRightOfNumber=Math.max(0f,mascotRight-numeralRight-5f);
+        final float maxRightOfMonth=Math.max(0f,mascotRight-monthRight-6f);
+        final float preferredMascot=Math.min(116f,H*.55f);
+        final float mascotSize=Math.max(0f,Math.min(preferredMascot,
+                Math.min(maxRightOfMonth,Math.max(maxBelowNumber,maxRightOfNumber))));
+        if(mascotSize>=24f){
+            final float mascotHeight=mascotSize*300f/320f;
+            mascotBadge(mascotRight-mascotSize*.5f,
+                    mascotBottom-mascotHeight*.5f,mascotSize);
+        }
     }
     private void minimalCard(){
         // Editorial composition: oversized centered numeral, slim vertical divider,
@@ -1245,8 +1299,14 @@ final class WidgetArtwork {
     private void weekCard(){
         // Keep the title and weather at the top edge, also on very tall resizes.
         final float headerRuleY=Math.max(42f,Math.min(53f,H*.17f));
-        final float titleY=headerRuleY-18f;
-        txt("TUẦN NÀY",18f,titleY,Math.min(17f,15.3f+Math.max(0f,H-180f)*.006f),foreground,true);
+        // Centre the VISIBLE title ink between the inside upper edge and the
+        // dividing line. A drawText baseline is not a visual centre: this
+        // recalculation stays correct when HyperOS changes widget height.
+        final float titleSize=Math.min(17f,15.3f+Math.max(0f,H-180f)*.006f);
+        final float titleCenterY=(9f+headerRuleY)*.5f;
+        txt("TUẦN NÀY",18f,
+                centredInkBaseline("TUẦN NÀY",titleCenterY,titleSize,false),
+                titleSize,foreground,true);
         compactWeatherPill(259f,Math.max(7f,headerRuleY-33f),382f,headerRuleY-6f);
         line(18f,headerRuleY,382f,headerRuleY,withAlpha(gold,118),.8f);
         // Footer must reach toward the lower edge as the widget grows.

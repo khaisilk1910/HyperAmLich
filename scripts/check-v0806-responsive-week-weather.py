@@ -19,6 +19,8 @@ assert 'canvas.scale(w/W,w/W);' in art
 assert 'canvas.scale(w/W,h/H)' not in art
 for marker in (
     'final float headerRuleY=Math.max(42f,Math.min(53f,H*.17f));',
+    'final float titleCenterY=(9f+headerRuleY)*.5f;',
+    'centredInkBaseline("TUẦN NÀY",titleCenterY,titleSize,false)',
     'final float footerRuleY=H-Math.max(37f,Math.min(63f,H*.20f));',
     'final float gridHeight=Math.max(1f,gridBottom-gridTop);',
     'txtCenter(WEEK[i],centerX,weekdayY,weekdaySize',
@@ -49,12 +51,13 @@ for height in range(145, 376):
 
 for height in range(164,277):
     rule=max(83,min(118,height*.46))
-    scale=max(.91,min(1.18,.91+(height-164)*.00242))
+    scale=max(.85,min(1.08,.85+(height-164)*.002))
     glyph_right=277 + 19*scale
     degree_left=337-67/2
     assert glyph_right + 1 < degree_left, (height, 'icon and temperature collide')
     assert (277 + 58/2) + 1 <= (337 - 58/2)
     assert (277+337)/2 in (307,)
+    assert (9+rule)/2>9
 
 for marker in (
     'final float iconX=277f,degreeX=337f;',
@@ -62,6 +65,7 @@ for marker in (
     'fittedCenter(weatherLabel(),iconX,captionY,58f',
     'fittedCenter(city(),degreeX,captionY,58f',
     'final float contentX=311f,contentWidth=136f;',
+    'fittedCenter(todayWeatherMeasures(),307f,measuresY,145f',
 ):
     assert marker in hero, marker
 assert 'final float tinyIconX=rx+rw*.34f;' in compact

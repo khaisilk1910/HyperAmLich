@@ -13,34 +13,44 @@ hero=s.split('    private void heroCard(){',1)[1].split('    private void minima
 compact=s.split('    private void compactDailyCard(){',1)[1].split('    /** Portrait and tall',1)[0]
 for contract in (
     'final float iconX=277f,degreeX=337f',
-    'final float captionY=weatherRuleY-9f',
+    'final float captionY=weatherRuleY-25f',
+    'final float measuresY=weatherRuleY-9f',
+    'fittedCenter(todayWeatherMeasures(),307f,measuresY,145f',
     'fittedCenter(temp(),degreeX,degreeY,67f',
     'fittedCenter(weatherLabel(),iconX,captionY,58f',
     'fittedCenter(city(),degreeX,captionY,58f',
     'final float contentX=311f,contentWidth=136f',
     'final float mascotRight=237f',
-    'final float mascotSize=Math.min(Math.min(87f,H*.405f)',
-    'lunarNumberInkRight(plateCenter,lunarYearStem()',
+    'final float mascotSize=Math.max(0f,Math.min(preferredMascot,',
+    'final float maxBelowNumber=Math.max(0f,',
+    'final float maxRightOfMonth=Math.max(0f,',
+    'final Rect digitInk=inkBounds(lunarDayText(),numberFont,true,true);',
 ):
     assert contract in hero,contract
 assert 'fittedCenter(weatherLabel(),tinyIconX,tinyRule-8f' in compact
 assert 'fittedCenter(city(),tinyTempX,tinyRule-8f' in compact
 assert 'canvas.scale(w/W,w/W)' in s
 assert len(list((root/'android/app/src/main/assets/zodiac').glob('*.webp')))==12
-assert 'Math.max(0f,safeWidth)' in hero
+assert 'Math.max(maxBelowNumber,maxRightOfNumber)' in hero
+assert 'todayWeatherMeasures()' in s
+assert 'String.format(Locale.US,"%.1fmm",rain)' in s
 # Rightmost possible mascot pixel stays to the LEFT of the reserved almanac column.
 assert 237+4 < 311-136/2,(237+4,311-136/2)
 for h in range(164,277):
     rule=max(83.,min(118.,h*.46))
-    scale=max(.91,min(1.18,.91+(h-164)*.00242))
-    icon_y=rule-(52.+max(0.,rule-83)*.15)
-    degree_y=icon_y+12.
-    caption_y=rule-9.
-    # Weather glyph ends before the caption begins; degree and glyph share the row.
-    assert icon_y-12*scale>6,(h,'icon top')
-    assert icon_y+26*scale+1.5<caption_y-12,(h,'rain vs condition')
-    assert degree_y<caption_y-20,(h,'degree vs city')
-    assert caption_y<rule
+    scale=max(.85,min(1.08,.85+(h-164)*.002))
+    icon_y=rule-67
+    degree_y=rule-49
+    caption_y=rule-25
+    detail_y=rule-9
+    # Bounding boxes (conservative for the cloud and rain strokes).
+    assert icon_y-12*scale>5,(h,'pictogram clipped at top')
+    assert icon_y+26*scale+2<caption_y-10,(h,'rain vs condition')
+    # A thunderstorm's lightning bolt is 35 units tall; it is capped at .78.
+    assert icon_y+35*.78+1<caption_y-10,(h,'storm vs condition')
+    assert degree_y<caption_y-19,(h,'degree vs city')
+    assert caption_y+3<detail_y-8,(h,'captions vs measures')
+    assert detail_y+3<rule,(h,'measures vs divider')
     free=max(73.,h-11.-rule)
     y=[rule+free*v for v in (.16,.42,.61,.79,.965)]
     assert y==sorted(y)

@@ -61,6 +61,8 @@ jobs:
           python3 -I -S scripts/check-v0805-weather-composition.py
       - name: v0.8.0.6 week resize and centred weather-column regression
         run: python3 -I -S scripts/check-v0806-responsive-week-weather.py
+      - name: v0.8.0.7 optical week title, daily weather details and responsive mascot
+        run: python3 -I -S scripts/check-v0807-title-mascot-daily-weather.py
       - name: Lunar Can Chi footers, responsive month and compact auspicious hours
         run: |
           python3 -I -S scripts/check-v0802-week-month-can-chi.py
